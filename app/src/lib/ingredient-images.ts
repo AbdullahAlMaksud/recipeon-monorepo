@@ -1,0 +1,41 @@
+/** Curated clean food imagery matching FreshBite design */
+export const INGREDIENT_IMAGES: Record<string, string> = {
+  tomato: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=240&auto=format&fit=crop&q=80',
+  onion: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=240&auto=format&fit=crop&q=80',
+  garlic: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=240&auto=format&fit=crop&q=80',
+  potato: 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=240&auto=format&fit=crop&q=80',
+  carrot: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=240&auto=format&fit=crop&q=80',
+  chicken: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=240&auto=format&fit=crop&q=80',
+  beef: 'https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=240&auto=format&fit=crop&q=80',
+  'rui-fish': 'https://images.unsplash.com/photo-1534483509719-3feaee7c30da?w=240&auto=format&fit=crop&q=80',
+  hilsa: 'https://images.unsplash.com/photo-1534483509719-3feaee7c30da?w=240&auto=format&fit=crop&q=80',
+  fish: 'https://images.unsplash.com/photo-1534483509719-3feaee7c30da?w=240&auto=format&fit=crop&q=80',
+  egg: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=240&auto=format&fit=crop&q=80',
+  rice: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=240&auto=format&fit=crop&q=80',
+  'red-lentil': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=240&auto=format&fit=crop&q=80',
+  'moong-dal': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=240&auto=format&fit=crop&q=80',
+  spinach: 'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=240&auto=format&fit=crop&q=80',
+  brinjal: 'https://images.unsplash.com/photo-1605330440072-2432ec4e5d66?w=240&auto=format&fit=crop&q=80',
+  cauliflower: 'https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?w=240&auto=format&fit=crop&q=80',
+  cabbage: 'https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?w=240&auto=format&fit=crop&q=80',
+  'green-peas': 'https://images.unsplash.com/photo-1587735243615-c03f25aaff15?w=240&auto=format&fit=crop&q=80',
+  shrimp: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=240&auto=format&fit=crop&q=80',
+  ginger: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=240&auto=format&fit=crop&q=80',
+  'green-chili': 'https://images.unsplash.com/photo-1588252303782-cb80119abd6d?w=240&auto=format&fit=crop&q=80',
+};
+
+/** Prioritized display order matching the FreshBite screenshot */
+export const FEATURED_ORDER = [
+  'tomato',
+  'onion',
+  'garlic',
+  'potato',
+  'carrot',
+  'chicken',
+  'beef',
+  'rui-fish',
+  'egg',
+  'rice',
+  'red-lentil',
+  'spinach',
+];

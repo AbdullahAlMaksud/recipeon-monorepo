@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Expo
+.expo/
+*/.expo/
+dist/
+web-build/
+
+# Environment files
+.env
+*/.env
+.env.local
+*/.env.local
+.env*.local
+
+# Logs and Debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# macOS
+.DS_Store
+
+# Android build outputs & local config
+.gradle/
+*/.gradle/
+build/
+*/build/
+.cxx/
+*/.cxx/
+local.properties
+*/local.properties
+*.iml
+*.hprof
