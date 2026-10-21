@@ -238,7 +238,7 @@ export const HomeScreen = () => {
 
           {/* Parallax Collapsible Hero Banner */}
           <Animated.View
-            pointerEvents="none"
+            pointerEvents="box-none"
             style={[
               homeStyles.heroBannerWrapper,
               {
