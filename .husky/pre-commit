@@ -1,0 +1,32 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/h"
+
+echo "🧪 Running pre-commit validation..."
+
+# Check if there are changes in the app directory
+if git diff --cached --name-only | grep -q '^app/'; then
+  echo "📱 Validating app (lint & typecheck)..."
+  cd app
+  if command -v bun >/dev/null 2>&1; then
+    bun run validate
+  else
+    npm run validate
+  fi
+  cd ..
+fi
+
+# Check if there are changes in the server directory
+if git diff --cached --name-only | grep -q '^server/'; then
+  echo "🖥️ Validating server (typecheck & test)..."
+  cd server
+  if command -v pnpm >/dev/null 2>&1; then
+    pnpm run typecheck && pnpm test
+  elif command -v bun >/dev/null 2>&1; then
+    bun run typecheck && bun run test
+  else
+    npm run typecheck && npm test
+  fi
+  cd ..
+fi
+
+echo "✅ All pre-commit checks passed!"

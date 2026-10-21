@@ -1,8 +1,10 @@
 import { serve } from '@hono/node-server';
-import app from './app';
+import app, { initApp } from './app';
 
 const port = Number(process.env.PORT ?? 8787);
 
+await initApp();
+
 serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`Fridge Recipe server running on http://localhost:${info.port}`);
+  console.log(`Patil server running on http://localhost:${info.port}`);
 });

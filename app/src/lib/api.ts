@@ -1,4 +1,4 @@
-import { mockIngredients, mockSuggestions } from '@/mock';
+import { mockIngredients, mockSuggestions } from '@/data';
 
 import type { Ingredient, SuggestResponse } from './types';
 
@@ -46,10 +46,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const fetchIngredients = (): Promise<Ingredient[]> =>
-  USE_MOCK ? mockIngredients() : request<Ingredient[]>('/ingredients');
+export const fetchIngredients = async (): Promise<Ingredient[]> => {
+  if (USE_MOCK) return mockIngredients();
+  const res = await request<Ingredient[] | { success: boolean; data: Ingredient[] }>(
+    '/get-all-ingrediants?staple=false&paginate=false',
+  );
+  return Array.isArray(res) ? res : res.data;
+};
 
 export const fetchSuggestions = (items: string[]): Promise<SuggestResponse> =>
   USE_MOCK
     ? mockSuggestions(items)
     : request<SuggestResponse>('/suggest', { method: 'POST', body: JSON.stringify({ items }) });
+
+export const fetchAiRecipes = (): Promise<{ recipes: any[] }> =>
+  USE_MOCK ? Promise.resolve({ recipes: [] }) : request<{ recipes: any[] }>('/ai-recipes');

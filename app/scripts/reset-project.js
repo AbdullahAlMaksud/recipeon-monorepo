@@ -3,7 +3,7 @@
 /**
  * This script is used to reset the project to a blank state.
  * It deletes or moves the /src and /scripts directories to /example based on user input and creates a new /src/app directory with an index.tsx and _layout.tsx file.
- * Demo images in /assets/images are deleted or moved along with them.
+ * Demo images in /public/images are deleted or moved along with them.
  * You can remove the `reset-project` script from package.json and safely delete this file after running it.
  */
 
@@ -65,7 +65,7 @@ const moveDirectories = async (userInput) => {
     if (userInput === "y") {
       // Create the app-example directory
       await fs.promises.mkdir(exampleDirPath, { recursive: true });
-      await fs.promises.mkdir(path.join(exampleDirPath, "assets/images"), { recursive: true });
+      await fs.promises.mkdir(path.join(exampleDirPath, "public/images"), { recursive: true });
       console.log(`📁 /${exampleDir} directory created.`);
     }
 
@@ -88,17 +88,17 @@ const moveDirectories = async (userInput) => {
 
     // Move demo assets to /example or delete them
     for (const asset of exampleAssets) {
-      const assetPath = path.join(root, "assets/images", asset);
+      const assetPath = path.join(root, "public/images", asset);
       if (fs.existsSync(assetPath)) {
         if (userInput === "y") {
-          const newAssetPath = path.join(exampleDirPath, "assets/images", asset);
+          const newAssetPath = path.join(exampleDirPath, "public/images", asset);
           await fs.promises.rename(assetPath, newAssetPath);
           console.log(
-            `➡️ /assets/images/${asset} moved to /${exampleDir}/assets/images/${asset}.`
+            `➡️ /public/images/${asset} moved to /${exampleDir}/public/images/${asset}.`
           );
         } else {
           await fs.promises.rm(assetPath, { recursive: true, force: true });
-          console.log(`❌ /assets/images/${asset} deleted.`);
+          console.log(`❌ /public/images/${asset} deleted.`);
         }
       }
     }

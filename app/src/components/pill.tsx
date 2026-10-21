@@ -3,10 +3,10 @@ import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
 
 import { Text } from './text';
 
-type Props = UnistylesVariants<typeof styles> & { label: string };
+type Props = UnistylesVariants<typeof styles> & { label: string; icon?: React.ReactNode };
 
 /** Small rounded label: meta info, match status, "AI" marker. */
-export function Pill({ label, tone }: Props) {
+export function Pill({ label, icon, tone }: Props) {
   styles.useVariants({ tone });
 
   const textTone =
@@ -14,6 +14,7 @@ export function Pill({ label, tone }: Props) {
 
   return (
     <View style={styles.pill}>
+      {icon ? <View style={{ marginRight: 4 }}>{icon}</View> : null}
       <Text size="caption" weight="semibold" tone={textTone}>
         {label}
       </Text>
@@ -23,6 +24,8 @@ export function Pill({ label, tone }: Props) {
 
 const styles = StyleSheet.create((theme) => ({
   pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     alignSelf: 'flex-start',
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.xs,

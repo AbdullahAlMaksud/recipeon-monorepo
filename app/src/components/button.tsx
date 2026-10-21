@@ -6,8 +6,7 @@ import { Text } from './text';
 type Props = UnistylesVariants<typeof styles> & {
   title: string;
   onPress?: () => void;
-  /** Emoji shown before the title. */
-  icon?: string;
+  icon?: React.ReactNode;
   accessibilityLabel?: string;
 };
 
@@ -24,7 +23,7 @@ export function Button({ title, onPress, icon, variant, size, disabled, accessib
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: Boolean(disabled) }}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-      {icon ? <Text style={styles.icon}>{icon}</Text> : null}
+      {icon ? (typeof icon === 'string' ? <Text style={styles.icon}>{icon}</Text> : icon) : null}
       <Text weight="semibold" tone={tone} size={size === 'lg' ? 'lead' : 'body'}>
         {title}
       </Text>

@@ -6,8 +6,17 @@
       "@/*": [
         "./src/*"
       ],
+      "@/public/*": [
+        "./public/*"
+      ],
       "@/assets/*": [
-        "./assets/*"
+        "./public/*"
+      ],
+      "@/mock": [
+        "./src/data"
+      ],
+      "@/mock/*": [
+        "./src/data/*"
       ]
     }
   },

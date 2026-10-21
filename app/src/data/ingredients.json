@@ -1,0 +1,2183 @@
+{
+  "ingredients": [
+    {
+      "_id": "665a1001e4b0c9d123400001",
+      "slug": "potato",
+      "nameBn": "আলু",
+      "nameEn": "Potato",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400002",
+      "slug": "brinjal",
+      "nameBn": "বেগুন",
+      "nameEn": "Brinjal",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1605330440072-2432ec4e5d66?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400003",
+      "slug": "tomato",
+      "nameBn": "টমেটো",
+      "nameEn": "Tomato",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400004",
+      "slug": "cauliflower",
+      "nameBn": "ফুলকপি",
+      "nameEn": "Cauliflower",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400005",
+      "slug": "cabbage",
+      "nameBn": "বাঁধাকপি",
+      "nameEn": "Cabbage",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400006",
+      "slug": "green-peas",
+      "nameBn": "মটরশুঁটি",
+      "nameEn": "Green peas",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1587735243615-c03f25aaff15?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400007",
+      "slug": "carrot",
+      "nameBn": "গাজর",
+      "nameEn": "Carrot",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400008",
+      "slug": "bottle-gourd",
+      "nameBn": "লাউ",
+      "nameEn": "Bottle gourd",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400009",
+      "slug": "pumpkin",
+      "nameBn": "মিষ্টি কুমড়া",
+      "nameEn": "Pumpkin",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1506917728037-b6af01a7d403?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340000a",
+      "slug": "bitter-gourd",
+      "nameBn": "করলা",
+      "nameEn": "Bitter gourd",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1627916607164-7b20241db935?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340000b",
+      "slug": "pointed-gourd",
+      "nameBn": "পটল",
+      "nameEn": "Pointed gourd",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1584270354949-c26b0d5b4a0c?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340000c",
+      "slug": "okra",
+      "nameBn": "ঢেঁড়স",
+      "nameEn": "Okra",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1425543103986-22abb7d7e8d2?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340000d",
+      "slug": "yardlong-bean",
+      "nameBn": "বরবটি",
+      "nameEn": "Yardlong bean",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340000e",
+      "slug": "raw-papaya",
+      "nameBn": "কাঁচা পেঁপে",
+      "nameEn": "Raw papaya",
+      "category": "vegetable",
+      "image": "https://images.unsplash.com/photo-1517282009859-f000ec3b26fe?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340000f",
+      "slug": "spinach",
+      "nameBn": "পালং শাক",
+      "nameEn": "Spinach",
+      "category": "leafy",
+      "image": "https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400010",
+      "slug": "rui-fish",
+      "nameBn": "রুই মাছ",
+      "nameEn": "Rui (carp)",
+      "category": "fish",
+      "image": "https://images.unsplash.com/photo-1534483509719-3feaee7c30da?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400011",
+      "slug": "hilsa",
+      "nameBn": "ইলিশ মাছ",
+      "nameEn": "Hilsa",
+      "category": "fish",
+      "image": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400012",
+      "slug": "shrimp",
+      "nameBn": "চিংড়ি",
+      "nameEn": "Shrimp",
+      "category": "fish",
+      "image": "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400013",
+      "slug": "egg",
+      "nameBn": "ডিম",
+      "nameEn": "Egg",
+      "category": "meat_egg",
+      "image": "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400014",
+      "slug": "chicken",
+      "nameBn": "মুরগি",
+      "nameEn": "Chicken",
+      "category": "meat_egg",
+      "image": "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400015",
+      "slug": "beef",
+      "nameBn": "গরুর মাংস",
+      "nameEn": "Beef",
+      "category": "meat_egg",
+      "image": "https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400016",
+      "slug": "rice",
+      "nameBn": "চাল",
+      "nameEn": "Rice",
+      "category": "lentil_grain",
+      "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400017",
+      "slug": "red-lentil",
+      "nameBn": "মসুর ডাল",
+      "nameEn": "Red lentil",
+      "category": "lentil_grain",
+      "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400018",
+      "slug": "moong-dal",
+      "nameBn": "মুগ ডাল",
+      "nameEn": "Moong dal",
+      "category": "lentil_grain",
+      "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=240&auto=format&fit=crop&q=80"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400019",
+      "slug": "onion",
+      "nameBn": "পেঁয়াজ",
+      "nameEn": "Onion",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d12340001a",
+      "slug": "garlic",
+      "nameBn": "রসুন",
+      "nameEn": "Garlic",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d12340001b",
+      "slug": "ginger",
+      "nameBn": "আদা",
+      "nameEn": "Ginger",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d12340001c",
+      "slug": "green-chili",
+      "nameBn": "কাঁচা মরিচ",
+      "nameEn": "Green chili",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d12340001d",
+      "slug": "oil",
+      "nameBn": "তেল",
+      "nameEn": "Oil",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d12340001e",
+      "slug": "salt",
+      "nameBn": "লবণ",
+      "nameEn": "Salt",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d12340001f",
+      "slug": "turmeric",
+      "nameBn": "হলুদ গুঁড়া",
+      "nameEn": "Turmeric powder",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d123400020",
+      "slug": "chili-powder",
+      "nameBn": "মরিচ গুঁড়া",
+      "nameEn": "Chili powder",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d123400021",
+      "slug": "cumin-powder",
+      "nameBn": "জিরা গুঁড়া",
+      "nameEn": "Cumin powder",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d123400022",
+      "slug": "coriander-powder",
+      "nameBn": "ধনিয়া গুঁড়া",
+      "nameEn": "Coriander powder",
+      "category": "staple",
+      "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=240&auto=format&fit=crop&q=80",
+      "staple": true
+    },
+    {
+      "_id": "665a1001e4b0c9d123400023",
+      "slug": "atap-rice",
+      "nameBn": "আতপ চাল",
+      "nameEn": "Atap rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400024",
+      "slug": "parboiled-rice",
+      "nameBn": "সিদ্ধ চাল",
+      "nameEn": "Parboiled rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400025",
+      "slug": "kalijira-rice",
+      "nameBn": "কালিজিরা চাল",
+      "nameEn": "Kalijira rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400026",
+      "slug": "chinigura-rice",
+      "nameBn": "চিনিগুঁড়া চাল",
+      "nameEn": "Chinigura rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400027",
+      "slug": "basmati-rice",
+      "nameBn": "বাসমতী চাল",
+      "nameEn": "Basmati rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400028",
+      "slug": "red-rice",
+      "nameBn": "লাল চাল",
+      "nameEn": "Red rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400029",
+      "slug": "brown-rice",
+      "nameBn": "বাদামি চাল",
+      "nameEn": "Brown rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340002a",
+      "slug": "miniket-rice",
+      "nameBn": "মিনিকেট চাল",
+      "nameEn": "Miniket rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340002b",
+      "slug": "rice-flour",
+      "nameBn": "চালের আটা",
+      "nameEn": "Rice flour",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340002c",
+      "slug": "flattened-rice",
+      "nameBn": "চিড়া",
+      "nameEn": "Flattened rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340002d",
+      "slug": "puffed-rice",
+      "nameBn": "মুড়ি",
+      "nameEn": "Puffed rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340002e",
+      "slug": "popped-rice",
+      "nameBn": "খই",
+      "nameEn": "Popped rice",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340002f",
+      "slug": "wheat",
+      "nameBn": "গম",
+      "nameEn": "Wheat",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400030",
+      "slug": "atta",
+      "nameBn": "আটা",
+      "nameEn": "Whole wheat flour",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400031",
+      "slug": "maida",
+      "nameBn": "ময়দা",
+      "nameEn": "All-purpose flour",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400032",
+      "slug": "semolina",
+      "nameBn": "সুজি",
+      "nameEn": "Semolina",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400033",
+      "slug": "corn",
+      "nameBn": "ভুট্টা",
+      "nameEn": "Corn",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400034",
+      "slug": "cornstarch",
+      "nameBn": "কর্নফ্লাওয়ার",
+      "nameEn": "Cornstarch",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400035",
+      "slug": "barley",
+      "nameBn": "যব",
+      "nameEn": "Barley",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400036",
+      "slug": "oats",
+      "nameBn": "ওটস",
+      "nameEn": "Oats",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400037",
+      "slug": "sorghum",
+      "nameBn": "জোয়ার",
+      "nameEn": "Sorghum",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400038",
+      "slug": "pearl-millet",
+      "nameBn": "বাজরা",
+      "nameEn": "Pearl millet",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400039",
+      "slug": "foxtail-millet",
+      "nameBn": "কাউন",
+      "nameEn": "Foxtail millet",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340003a",
+      "slug": "little-millet",
+      "nameBn": "চিনা",
+      "nameEn": "Little millet",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340003b",
+      "slug": "ragi",
+      "nameBn": "রাগি",
+      "nameEn": "Finger millet",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340003c",
+      "slug": "chickpea",
+      "nameBn": "ছোলা",
+      "nameEn": "Chickpea",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340003d",
+      "slug": "chana-dal",
+      "nameBn": "ছোলার ডাল",
+      "nameEn": "Chana dal",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340003e",
+      "slug": "black-gram-dal",
+      "nameBn": "মাষকলাই ডাল",
+      "nameEn": "Black gram dal",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340003f",
+      "slug": "khesari-dal",
+      "nameBn": "খেসারি ডাল",
+      "nameEn": "Grass pea dal",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400040",
+      "slug": "pigeon-pea-dal",
+      "nameBn": "অড়হর ডাল",
+      "nameEn": "Pigeon pea dal",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400041",
+      "slug": "pea-dal",
+      "nameBn": "মটর ডাল",
+      "nameEn": "Split pea dal",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400042",
+      "slug": "dry-peas",
+      "nameBn": "শুকনো মটর",
+      "nameEn": "Dried peas",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400043",
+      "slug": "kidney-beans",
+      "nameBn": "রাজমা",
+      "nameEn": "Kidney beans",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400044",
+      "slug": "soybean",
+      "nameBn": "সয়াবিন",
+      "nameEn": "Soybean",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400045",
+      "slug": "soy-chunks",
+      "nameBn": "সয়া চাঙ্কস",
+      "nameEn": "Soy chunks",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400046",
+      "slug": "tofu",
+      "nameBn": "টোফু",
+      "nameEn": "Tofu",
+      "category": "legume"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400047",
+      "slug": "peanuts",
+      "nameBn": "চিনাবাদাম",
+      "nameEn": "Peanuts",
+      "category": "seed_nut"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400048",
+      "slug": "sesame-seeds",
+      "nameBn": "তিল",
+      "nameEn": "Sesame seeds",
+      "category": "seed_nut"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400049",
+      "slug": "sunflower-seeds",
+      "nameBn": "সূর্যমুখীর বীজ",
+      "nameEn": "Sunflower seeds",
+      "category": "seed_nut"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340004a",
+      "slug": "pumpkin-seeds",
+      "nameBn": "কুমড়ার বীজ",
+      "nameEn": "Pumpkin seeds",
+      "category": "seed_nut"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340004b",
+      "slug": "flaxseed",
+      "nameBn": "তিসি",
+      "nameEn": "Flaxseed",
+      "category": "seed_nut"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340004c",
+      "slug": "chia-seeds",
+      "nameBn": "চিয়া সিড",
+      "nameEn": "Chia seeds",
+      "category": "seed_nut"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340004d",
+      "slug": "sweet-potato",
+      "nameBn": "মিষ্টি আলু",
+      "nameEn": "Sweet potato",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340004e",
+      "slug": "yam",
+      "nameBn": "মেটে আলু",
+      "nameEn": "Yam",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340004f",
+      "slug": "taro",
+      "nameBn": "মুখী কচু",
+      "nameEn": "Taro",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400050",
+      "slug": "large-taro",
+      "nameBn": "মানকচু",
+      "nameEn": "Giant taro",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400051",
+      "slug": "elephant-foot-yam",
+      "nameBn": "ওলকচু",
+      "nameEn": "Elephant foot yam",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400052",
+      "slug": "turnip",
+      "nameBn": "শালগম",
+      "nameEn": "Turnip",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400053",
+      "slug": "radish",
+      "nameBn": "মুলা",
+      "nameEn": "Radish",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400054",
+      "slug": "beetroot",
+      "nameBn": "বিট",
+      "nameEn": "Beetroot",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400055",
+      "slug": "cassava",
+      "nameBn": "শিমুল আলু",
+      "nameEn": "Cassava",
+      "category": "root"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400056",
+      "slug": "shallot",
+      "nameBn": "ছোট পেঁয়াজ",
+      "nameEn": "Shallot",
+      "category": "staple"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400057",
+      "slug": "leek",
+      "nameBn": "লিক",
+      "nameEn": "Leek",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400058",
+      "slug": "capsicum",
+      "nameBn": "ক্যাপসিকাম",
+      "nameEn": "Capsicum",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400059",
+      "slug": "cucumber",
+      "nameBn": "শসা",
+      "nameEn": "Cucumber",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340005a",
+      "slug": "ridge-gourd",
+      "nameBn": "ঝিঙে",
+      "nameEn": "Ridge gourd",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340005b",
+      "slug": "snake-gourd",
+      "nameBn": "চিচিঙ্গা",
+      "nameEn": "Snake gourd",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340005c",
+      "slug": "sponge-gourd",
+      "nameBn": "ধুন্দল",
+      "nameEn": "Sponge gourd",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340005d",
+      "slug": "spiny-gourd",
+      "nameBn": "কাঁকরোল",
+      "nameEn": "Spiny gourd",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340005e",
+      "slug": "ash-gourd",
+      "nameBn": "চালকুমড়া",
+      "nameEn": "Ash gourd",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340005f",
+      "slug": "broad-bean",
+      "nameBn": "শিম",
+      "nameEn": "Hyacinth bean",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400060",
+      "slug": "french-bean",
+      "nameBn": "ফরাসি শিম",
+      "nameEn": "French bean",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400061",
+      "slug": "raw-banana",
+      "nameBn": "কাঁচা কলা",
+      "nameEn": "Green banana",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400062",
+      "slug": "banana-blossom",
+      "nameBn": "মোচা",
+      "nameEn": "Banana blossom",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400063",
+      "slug": "banana-stem",
+      "nameBn": "থোড়",
+      "nameEn": "Banana stem",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400064",
+      "slug": "tender-corn",
+      "nameBn": "কচি ভুট্টা",
+      "nameEn": "Baby corn",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400065",
+      "slug": "broccoli",
+      "nameBn": "ব্রকলি",
+      "nameEn": "Broccoli",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400066",
+      "slug": "kohlrabi",
+      "nameBn": "ওলকপি",
+      "nameEn": "Kohlrabi",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400067",
+      "slug": "mushroom",
+      "nameBn": "মাশরুম",
+      "nameEn": "Mushroom",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400068",
+      "slug": "raw-jackfruit",
+      "nameBn": "কাঁচা কাঁঠাল",
+      "nameEn": "Green jackfruit",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400069",
+      "slug": "bamboo-shoot",
+      "nameBn": "বাঁশের কোড়ল",
+      "nameEn": "Bamboo shoot",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340006a",
+      "slug": "water-lily-stem",
+      "nameBn": "শাপলা ডাঁটা",
+      "nameEn": "Water lily stem",
+      "category": "vegetable"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340006b",
+      "slug": "red-amaranth",
+      "nameBn": "লালশাক",
+      "nameEn": "Red amaranth",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340006c",
+      "slug": "green-amaranth",
+      "nameBn": "ডাঁটাশাক",
+      "nameEn": "Green amaranth",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340006d",
+      "slug": "malabar-spinach",
+      "nameBn": "পুঁইশাক",
+      "nameEn": "Malabar spinach",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340006e",
+      "slug": "water-spinach",
+      "nameBn": "কলমিশাক",
+      "nameEn": "Water spinach",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340006f",
+      "slug": "amaranth-greens",
+      "nameBn": "নটে শাক",
+      "nameEn": "Amaranth greens",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400070",
+      "slug": "bathua-greens",
+      "nameBn": "বথুয়া শাক",
+      "nameEn": "Bathua greens",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400071",
+      "slug": "mustard-greens",
+      "nameBn": "সরিষাশাক",
+      "nameEn": "Mustard greens",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400072",
+      "slug": "jute-leaves",
+      "nameBn": "পাটশাক",
+      "nameEn": "Jute leaves",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400073",
+      "slug": "radish-greens",
+      "nameBn": "মুলাশাক",
+      "nameEn": "Radish greens",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400074",
+      "slug": "bottle-gourd-leaves",
+      "nameBn": "লাউশাক",
+      "nameEn": "Bottle gourd leaves",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400075",
+      "slug": "pumpkin-leaves",
+      "nameBn": "কুমড়াশাক",
+      "nameEn": "Pumpkin leaves",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400076",
+      "slug": "sweet-potato-leaves",
+      "nameBn": "মিষ্টি আলুর শাক",
+      "nameEn": "Sweet potato leaves",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400077",
+      "slug": "fenugreek-leaves",
+      "nameBn": "মেথিশাক",
+      "nameEn": "Fenugreek leaves",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400078",
+      "slug": "colocasia-leaves",
+      "nameBn": "কচুশাক",
+      "nameEn": "Taro leaves",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400079",
+      "slug": "helencha-greens",
+      "nameBn": "হেলেঞ্চা শাক",
+      "nameEn": "Helencha greens",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340007a",
+      "slug": "hinche-greens",
+      "nameBn": "হিঞ্চে শাক",
+      "nameEn": "Hinche greens",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340007b",
+      "slug": "gima-greens",
+      "nameBn": "গিমা শাক",
+      "nameEn": "Gima greens",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340007c",
+      "slug": "thankuni-leaves",
+      "nameBn": "থানকুনি পাতা",
+      "nameEn": "Thankuni leaves",
+      "category": "herb"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340007d",
+      "slug": "telakucha-leaves",
+      "nameBn": "তেলাকুচা পাতা",
+      "nameEn": "Telakucha leaves",
+      "category": "leafy"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340007e",
+      "slug": "coriander-leaves",
+      "nameBn": "ধনেপাতা",
+      "nameEn": "Coriander leaves",
+      "category": "herb"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340007f",
+      "slug": "mint-leaves",
+      "nameBn": "পুদিনাপাতা",
+      "nameEn": "Mint leaves",
+      "category": "herb"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400080",
+      "slug": "curry-leaves",
+      "nameBn": "কারিপাতা",
+      "nameEn": "Curry leaves",
+      "category": "herb"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400081",
+      "slug": "lemon-leaves",
+      "nameBn": "লেবুপাতা",
+      "nameEn": "Lemon leaves",
+      "category": "herb"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400082",
+      "slug": "parsley",
+      "nameBn": "পার্সলে",
+      "nameEn": "Parsley",
+      "category": "herb"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400083",
+      "slug": "katla-fish",
+      "nameBn": "কাতলা মাছ",
+      "nameEn": "Catla carp",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400084",
+      "slug": "mrigal-fish",
+      "nameBn": "মৃগেল মাছ",
+      "nameEn": "Mrigal carp",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400085",
+      "slug": "kalibaus-fish",
+      "nameBn": "কালিবাউশ মাছ",
+      "nameEn": "Kalibaus",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400086",
+      "slug": "pangasius-fish",
+      "nameBn": "পাঙ্গাশ মাছ",
+      "nameEn": "Pangasius",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400087",
+      "slug": "tilapia-fish",
+      "nameBn": "তেলাপিয়া মাছ",
+      "nameEn": "Tilapia",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400088",
+      "slug": "silver-carp",
+      "nameBn": "সিলভার কার্প",
+      "nameEn": "Silver carp",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400089",
+      "slug": "grass-carp",
+      "nameBn": "গ্রাস কার্প",
+      "nameEn": "Grass carp",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340008a",
+      "slug": "mirror-carp",
+      "nameBn": "মিরর কার্প",
+      "nameEn": "Mirror carp",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340008b",
+      "slug": "koi-fish",
+      "nameBn": "কৈ মাছ",
+      "nameEn": "Climbing perch",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340008c",
+      "slug": "shing-fish",
+      "nameBn": "শিং মাছ",
+      "nameEn": "Stinging catfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340008d",
+      "slug": "magur-fish",
+      "nameBn": "মাগুর মাছ",
+      "nameEn": "Walking catfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340008e",
+      "slug": "taki-fish",
+      "nameBn": "টাকি মাছ",
+      "nameEn": "Spotted snakehead",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340008f",
+      "slug": "shol-fish",
+      "nameBn": "শোল মাছ",
+      "nameEn": "Striped snakehead",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400090",
+      "slug": "gojar-fish",
+      "nameBn": "গজার মাছ",
+      "nameEn": "Giant snakehead",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400091",
+      "slug": "boal-fish",
+      "nameBn": "বোয়াল মাছ",
+      "nameEn": "Wallago catfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400092",
+      "slug": "aair-fish",
+      "nameBn": "আইড় মাছ",
+      "nameEn": "Aor catfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400093",
+      "slug": "bata-fish",
+      "nameBn": "বাটা মাছ",
+      "nameEn": "Bata fish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400094",
+      "slug": "puti-fish",
+      "nameBn": "পুঁটি মাছ",
+      "nameEn": "Punti fish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400095",
+      "slug": "mola-fish",
+      "nameBn": "মলা মাছ",
+      "nameEn": "Mola carplet",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400096",
+      "slug": "dhela-fish",
+      "nameBn": "ঢেলা মাছ",
+      "nameEn": "Dhela fish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400097",
+      "slug": "chanda-fish",
+      "nameBn": "চান্দা মাছ",
+      "nameEn": "Chanda fish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400098",
+      "slug": "tengra-fish",
+      "nameBn": "টেংরা মাছ",
+      "nameEn": "Tengra catfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400099",
+      "slug": "pabda-fish",
+      "nameBn": "পাবদা মাছ",
+      "nameEn": "Pabda catfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340009a",
+      "slug": "gulsha-fish",
+      "nameBn": "গুলশা মাছ",
+      "nameEn": "Gulsha catfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340009b",
+      "slug": "baim-fish",
+      "nameBn": "বাইন মাছ",
+      "nameEn": "Eel fish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340009c",
+      "slug": "chital-fish",
+      "nameBn": "চিতল মাছ",
+      "nameEn": "Clown knifefish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340009d",
+      "slug": "foli-fish",
+      "nameBn": "ফলি মাছ",
+      "nameEn": "Foli fish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340009e",
+      "slug": "bele-fish",
+      "nameBn": "বেলে মাছ",
+      "nameEn": "Gobies",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340009f",
+      "slug": "poa-fish",
+      "nameBn": "পোয়া মাছ",
+      "nameEn": "Poa croaker",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a0",
+      "slug": "vetki-fish",
+      "nameBn": "ভেটকি মাছ",
+      "nameEn": "Barramundi",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a1",
+      "slug": "parshe-fish",
+      "nameBn": "পারশে মাছ",
+      "nameEn": "Mullet",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a2",
+      "slug": "faisa-fish",
+      "nameBn": "ফাইস্যা মাছ",
+      "nameEn": "Faisa fish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a3",
+      "slug": "loitta-fish",
+      "nameBn": "লইট্টা মাছ",
+      "nameEn": "Bombay duck",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a4",
+      "slug": "rupchanda-fish",
+      "nameBn": "রূপচাঁদা মাছ",
+      "nameEn": "Pomfret",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a5",
+      "slug": "coral-fish",
+      "nameBn": "কোরাল মাছ",
+      "nameEn": "Black kingfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a6",
+      "slug": "surma-fish",
+      "nameBn": "সুরমা মাছ",
+      "nameEn": "Seer fish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a7",
+      "slug": "tuna-fish",
+      "nameBn": "টুনা মাছ",
+      "nameEn": "Tuna",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a8",
+      "slug": "mackerel-fish",
+      "nameBn": "ম্যাকারেল মাছ",
+      "nameEn": "Mackerel",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000a9",
+      "slug": "sardine-fish",
+      "nameBn": "সার্ডিন মাছ",
+      "nameEn": "Sardine",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000aa",
+      "slug": "knife-fish",
+      "nameBn": "ছুরি মাছ",
+      "nameEn": "Ribbonfish",
+      "category": "fish"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ab",
+      "slug": "small-shrimp",
+      "nameBn": "ছোট চিংড়ি",
+      "nameEn": "Small shrimp",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ac",
+      "slug": "golda-shrimp",
+      "nameBn": "গলদা চিংড়ি",
+      "nameEn": "Giant freshwater prawn",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ad",
+      "slug": "bagda-shrimp",
+      "nameBn": "বাগদা চিংড়ি",
+      "nameEn": "Black tiger shrimp",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ae",
+      "slug": "harina-shrimp",
+      "nameBn": "হরিণা চিংড়ি",
+      "nameEn": "Harina shrimp",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000af",
+      "slug": "crab",
+      "nameBn": "কাঁকড়া",
+      "nameEn": "Crab",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b0",
+      "slug": "snail",
+      "nameBn": "শামুক",
+      "nameEn": "Snail",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b1",
+      "slug": "mussel",
+      "nameBn": "ঝিনুক",
+      "nameEn": "Mussel",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b2",
+      "slug": "eel-kuchia",
+      "nameBn": "কুঁচিয়া",
+      "nameEn": "Swamp eel",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b3",
+      "slug": "dried-fish",
+      "nameBn": "শুঁটকি মাছ",
+      "nameEn": "Dried fish",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b4",
+      "slug": "dried-shrimp",
+      "nameBn": "শুকনো চিংড়ি",
+      "nameEn": "Dried shrimp",
+      "category": "seafood"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b5",
+      "slug": "mutton",
+      "nameBn": "খাসির মাংস",
+      "nameEn": "Mutton",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b6",
+      "slug": "goat-meat",
+      "nameBn": "ছাগলের মাংস",
+      "nameEn": "Goat meat",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b7",
+      "slug": "lamb",
+      "nameBn": "ভেড়ার মাংস",
+      "nameEn": "Lamb",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b8",
+      "slug": "buffalo-meat",
+      "nameBn": "মহিষের মাংস",
+      "nameEn": "Buffalo meat",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000b9",
+      "slug": "broiler-chicken",
+      "nameBn": "ব্রয়লার মুরগি",
+      "nameEn": "Broiler chicken",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ba",
+      "slug": "sonali-chicken",
+      "nameBn": "সোনালি মুরগি",
+      "nameEn": "Sonali chicken",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000bb",
+      "slug": "duck-meat",
+      "nameBn": "হাঁসের মাংস",
+      "nameEn": "Duck meat",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000bc",
+      "slug": "quail-meat",
+      "nameBn": "কোয়েলের মাংস",
+      "nameEn": "Quail meat",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000bd",
+      "slug": "pigeon-meat",
+      "nameBn": "কবুতরের মাংস",
+      "nameEn": "Pigeon meat",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000be",
+      "slug": "turkey-meat",
+      "nameBn": "টার্কির মাংস",
+      "nameEn": "Turkey meat",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000bf",
+      "slug": "chicken-liver",
+      "nameBn": "মুরগির কলিজা",
+      "nameEn": "Chicken liver",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c0",
+      "slug": "beef-liver",
+      "nameBn": "গরুর কলিজা",
+      "nameEn": "Beef liver",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c1",
+      "slug": "beef-tripe",
+      "nameBn": "গরুর ভুঁড়ি",
+      "nameEn": "Beef tripe",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c2",
+      "slug": "minced-meat",
+      "nameBn": "কিমা",
+      "nameEn": "Minced meat",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c3",
+      "slug": "sausage",
+      "nameBn": "সসেজ",
+      "nameEn": "Sausage",
+      "category": "processed"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c4",
+      "slug": "chicken-nuggets",
+      "nameBn": "চিকেন নাগেটস",
+      "nameEn": "Chicken nuggets",
+      "category": "processed"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c5",
+      "slug": "chicken-egg",
+      "nameBn": "মুরগির ডিম",
+      "nameEn": "Chicken egg",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c6",
+      "slug": "duck-egg",
+      "nameBn": "হাঁসের ডিম",
+      "nameEn": "Duck egg",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c7",
+      "slug": "quail-egg",
+      "nameBn": "কোয়েলের ডিম",
+      "nameEn": "Quail egg",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c8",
+      "slug": "goose-egg",
+      "nameBn": "রাজহাঁসের ডিম",
+      "nameEn": "Goose egg",
+      "category": "meat_egg"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000c9",
+      "slug": "milk",
+      "nameBn": "দুধ",
+      "nameEn": "Milk",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ca",
+      "slug": "buffalo-milk",
+      "nameBn": "মহিষের দুধ",
+      "nameEn": "Buffalo milk",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000cb",
+      "slug": "goat-milk",
+      "nameBn": "ছাগলের দুধ",
+      "nameEn": "Goat milk",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000cc",
+      "slug": "yogurt",
+      "nameBn": "দই",
+      "nameEn": "Yogurt",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000cd",
+      "slug": "sour-yogurt",
+      "nameBn": "টক দই",
+      "nameEn": "Sour yogurt",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ce",
+      "slug": "sweet-yogurt",
+      "nameBn": "মিষ্টি দই",
+      "nameEn": "Sweet yogurt",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000cf",
+      "slug": "chhana",
+      "nameBn": "ছানা",
+      "nameEn": "Chhana",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d0",
+      "slug": "paneer",
+      "nameBn": "পনির",
+      "nameEn": "Paneer",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d1",
+      "slug": "cheese",
+      "nameBn": "চিজ",
+      "nameEn": "Cheese",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d2",
+      "slug": "butter",
+      "nameBn": "মাখন",
+      "nameEn": "Butter",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d3",
+      "slug": "cream",
+      "nameBn": "দুধের সর",
+      "nameEn": "Cream",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d4",
+      "slug": "condensed-milk",
+      "nameBn": "কনডেন্সড মিল্ক",
+      "nameEn": "Condensed milk",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d5",
+      "slug": "powdered-milk",
+      "nameBn": "গুঁড়া দুধ",
+      "nameEn": "Milk powder",
+      "category": "dairy"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d6",
+      "slug": "mango",
+      "nameBn": "আম",
+      "nameEn": "Mango",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d7",
+      "slug": "jackfruit",
+      "nameBn": "কাঁঠাল",
+      "nameEn": "Jackfruit",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d8",
+      "slug": "banana",
+      "nameBn": "কলা",
+      "nameEn": "Banana",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000d9",
+      "slug": "lychee",
+      "nameBn": "লিচু",
+      "nameEn": "Lychee",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000da",
+      "slug": "guava",
+      "nameBn": "পেয়ারা",
+      "nameEn": "Guava",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000db",
+      "slug": "papaya",
+      "nameBn": "পেঁপে",
+      "nameEn": "Papaya",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000dc",
+      "slug": "pineapple",
+      "nameBn": "আনারস",
+      "nameEn": "Pineapple",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000dd",
+      "slug": "blackberry",
+      "nameBn": "জাম",
+      "nameEn": "Java plum",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000de",
+      "slug": "wax-apple",
+      "nameBn": "জামরুল",
+      "nameEn": "Wax apple",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000df",
+      "slug": "jujube",
+      "nameBn": "কুল",
+      "nameEn": "Jujube",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e0",
+      "slug": "hog-plum",
+      "nameBn": "আমড়া",
+      "nameEn": "Hog plum",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e1",
+      "slug": "star-fruit",
+      "nameBn": "কামরাঙা",
+      "nameEn": "Star fruit",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e2",
+      "slug": "longan",
+      "nameBn": "লটকন",
+      "nameEn": "Longan",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e3",
+      "slug": "sapodilla",
+      "nameBn": "সফেদা",
+      "nameEn": "Sapodilla",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e4",
+      "slug": "pomegranate",
+      "nameBn": "ডালিম",
+      "nameEn": "Pomegranate",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e5",
+      "slug": "wood-apple",
+      "nameBn": "বেল",
+      "nameEn": "Wood apple",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e6",
+      "slug": "tamarind",
+      "nameBn": "তেঁতুল",
+      "nameEn": "Tamarind",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e7",
+      "slug": "elaeocarpus",
+      "nameBn": "চালতা",
+      "nameEn": "Elephant apple",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e8",
+      "slug": "olive",
+      "nameBn": "জলপাই",
+      "nameEn": "Olive",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000e9",
+      "slug": "palmyra-fruit",
+      "nameBn": "তাল",
+      "nameEn": "Palmyra fruit",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ea",
+      "slug": "coconut",
+      "nameBn": "নারকেল",
+      "nameEn": "Coconut",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000eb",
+      "slug": "green-coconut",
+      "nameBn": "ডাব",
+      "nameEn": "Green coconut",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ec",
+      "slug": "melon",
+      "nameBn": "বাঙ্গি",
+      "nameEn": "Muskmelon",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ed",
+      "slug": "watermelon",
+      "nameBn": "তরমুজ",
+      "nameEn": "Watermelon",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ee",
+      "slug": "lemon",
+      "nameBn": "লেবু",
+      "nameEn": "Lemon",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ef",
+      "slug": "pomelo",
+      "nameBn": "জাম্বুরা",
+      "nameEn": "Pomelo",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f0",
+      "slug": "orange",
+      "nameBn": "কমলা",
+      "nameEn": "Orange",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f1",
+      "slug": "mandarin",
+      "nameBn": "মাল্টা",
+      "nameEn": "Mandarin orange",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f2",
+      "slug": "citron",
+      "nameBn": "সাতকরা",
+      "nameEn": "Satkara citrus",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f3",
+      "slug": "karonda",
+      "nameBn": "করমচা",
+      "nameEn": "Karonda",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f4",
+      "slug": "phalsa",
+      "nameBn": "ফলসা",
+      "nameEn": "Phalsa",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f5",
+      "slug": "custard-apple",
+      "nameBn": "আতা",
+      "nameEn": "Custard apple",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f6",
+      "slug": "sugar-apple",
+      "nameBn": "শরিফা",
+      "nameEn": "Sugar apple",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f7",
+      "slug": "bilimbi",
+      "nameBn": "বিলিম্বি",
+      "nameEn": "Bilimbi",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f8",
+      "slug": "apple",
+      "nameBn": "আপেল",
+      "nameEn": "Apple",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000f9",
+      "slug": "grape",
+      "nameBn": "আঙুর",
+      "nameEn": "Grape",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000fa",
+      "slug": "pear",
+      "nameBn": "নাশপাতি",
+      "nameEn": "Pear",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000fb",
+      "slug": "date",
+      "nameBn": "খেজুর",
+      "nameEn": "Date",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000fc",
+      "slug": "strawberry",
+      "nameBn": "স্ট্রবেরি",
+      "nameEn": "Strawberry",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000fd",
+      "slug": "dragon-fruit",
+      "nameBn": "ড্রাগন ফল",
+      "nameEn": "Dragon fruit",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000fe",
+      "slug": "kiwi",
+      "nameBn": "কিউই",
+      "nameEn": "Kiwi",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d1234000ff",
+      "slug": "avocado",
+      "nameBn": "অ্যাভোকাডো",
+      "nameEn": "Avocado",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400100",
+      "slug": "peach",
+      "nameBn": "পিচ",
+      "nameEn": "Peach",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400101",
+      "slug": "plum",
+      "nameBn": "প্লাম",
+      "nameEn": "Plum",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400102",
+      "slug": "cherry",
+      "nameBn": "চেরি",
+      "nameEn": "Cherry",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400103",
+      "slug": "passion-fruit",
+      "nameBn": "প্যাশন ফল",
+      "nameEn": "Passion fruit",
+      "category": "fruit"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400104",
+      "slug": "cumin-seeds",
+      "nameBn": "জিরা",
+      "nameEn": "Cumin seeds",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400105",
+      "slug": "coriander-seeds",
+      "nameBn": "ধনিয়া",
+      "nameEn": "Coriander seeds",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400106",
+      "slug": "black-cumin",
+      "nameBn": "কালোজিরা",
+      "nameEn": "Nigella seeds",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400107",
+      "slug": "mustard-seeds",
+      "nameBn": "সরিষা",
+      "nameEn": "Mustard seeds",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400108",
+      "slug": "fenugreek-seeds",
+      "nameBn": "মেথি",
+      "nameEn": "Fenugreek seeds",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400109",
+      "slug": "fennel-seeds",
+      "nameBn": "মৌরি",
+      "nameEn": "Fennel seeds",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340010a",
+      "slug": "black-pepper",
+      "nameBn": "গোলমরিচ",
+      "nameEn": "Black pepper",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340010b",
+      "slug": "cinnamon",
+      "nameBn": "দারুচিনি",
+      "nameEn": "Cinnamon",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340010c",
+      "slug": "cardamom",
+      "nameBn": "এলাচ",
+      "nameEn": "Cardamom",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340010d",
+      "slug": "clove",
+      "nameBn": "লবঙ্গ",
+      "nameEn": "Clove",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340010e",
+      "slug": "bay-leaf",
+      "nameBn": "তেজপাতা",
+      "nameEn": "Bay leaf",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340010f",
+      "slug": "nutmeg",
+      "nameBn": "জয়ফল",
+      "nameEn": "Nutmeg",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400110",
+      "slug": "mace",
+      "nameBn": "জয়ত্রী",
+      "nameEn": "Mace",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400111",
+      "slug": "poppy-seeds",
+      "nameBn": "পোস্তদানা",
+      "nameEn": "Poppy seeds",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400112",
+      "slug": "radhuni",
+      "nameBn": "রাঁধুনী",
+      "nameEn": "Radhuni spice",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400113",
+      "slug": "asafoetida",
+      "nameBn": "হিং",
+      "nameEn": "Asafoetida",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400114",
+      "slug": "five-spice",
+      "nameBn": "পাঁচফোড়ন",
+      "nameEn": "Panch phoron",
+      "category": "spice"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400115",
+      "slug": "mustard-oil",
+      "nameBn": "সরিষার তেল",
+      "nameEn": "Mustard oil",
+      "category": "oil_fat"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400116",
+      "slug": "soybean-oil",
+      "nameBn": "সয়াবিন তেল",
+      "nameEn": "Soybean oil",
+      "category": "oil_fat"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400117",
+      "slug": "sunflower-oil",
+      "nameBn": "সূর্যমুখী তেল",
+      "nameEn": "Sunflower oil",
+      "category": "oil_fat"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400118",
+      "slug": "rice-bran-oil",
+      "nameBn": "চালের কুঁড়ার তেল",
+      "nameEn": "Rice bran oil",
+      "category": "oil_fat"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400119",
+      "slug": "olive-oil",
+      "nameBn": "অলিভ অয়েল",
+      "nameEn": "Olive oil",
+      "category": "oil_fat"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340011a",
+      "slug": "sugar",
+      "nameBn": "চিনি",
+      "nameEn": "Sugar",
+      "category": "staple"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340011b",
+      "slug": "jaggery",
+      "nameBn": "গুড়",
+      "nameEn": "Jaggery",
+      "category": "staple"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340011c",
+      "slug": "honey",
+      "nameBn": "মধু",
+      "nameEn": "Honey",
+      "category": "staple"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340011d",
+      "slug": "vinegar",
+      "nameBn": "ভিনেগার",
+      "nameEn": "Vinegar",
+      "category": "condiment"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340011e",
+      "slug": "soy-sauce",
+      "nameBn": "সয়া সস",
+      "nameEn": "Soy sauce",
+      "category": "condiment"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340011f",
+      "slug": "tomato-sauce",
+      "nameBn": "টমেটো সস",
+      "nameEn": "Tomato sauce",
+      "category": "condiment"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400120",
+      "slug": "chili-sauce",
+      "nameBn": "চিলি সস",
+      "nameEn": "Chili sauce",
+      "category": "condiment"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400121",
+      "slug": "mayonnaise",
+      "nameBn": "মেয়োনিজ",
+      "nameEn": "Mayonnaise",
+      "category": "condiment"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400122",
+      "slug": "tomato-paste",
+      "nameBn": "টমেটো পেস্ট",
+      "nameEn": "Tomato paste",
+      "category": "condiment"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400123",
+      "slug": "chickpea-flour",
+      "nameBn": "বেসন",
+      "nameEn": "Chickpea flour",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400124",
+      "slug": "arrowroot",
+      "nameBn": "অ্যারারুট",
+      "nameEn": "Arrowroot",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400125",
+      "slug": "sago",
+      "nameBn": "সাগুদানা",
+      "nameEn": "Sago pearls",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400126",
+      "slug": "coconut-milk",
+      "nameBn": "নারকেলের দুধ",
+      "nameEn": "Coconut milk",
+      "category": "other"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400127",
+      "slug": "yeast",
+      "nameBn": "ইস্ট",
+      "nameEn": "Yeast",
+      "category": "baking"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400128",
+      "slug": "baking-powder",
+      "nameBn": "বেকিং পাউডার",
+      "nameEn": "Baking powder",
+      "category": "baking"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400129",
+      "slug": "baking-soda",
+      "nameBn": "বেকিং সোডা",
+      "nameEn": "Baking soda",
+      "category": "baking"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340012a",
+      "slug": "gelatin",
+      "nameBn": "জেলাটিন",
+      "nameEn": "Gelatin",
+      "category": "baking"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340012b",
+      "slug": "agar-agar",
+      "nameBn": "আগার-আগার",
+      "nameEn": "Agar agar",
+      "category": "baking"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340012c",
+      "slug": "water",
+      "nameBn": "পানি",
+      "nameEn": "Water",
+      "category": "staple"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340012d",
+      "slug": "pasta",
+      "nameBn": "পাস্তা",
+      "nameEn": "Pasta",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340012e",
+      "slug": "noodles",
+      "nameBn": "নুডলস",
+      "nameEn": "Noodles",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d12340012f",
+      "slug": "bread",
+      "nameBn": "পাউরুটি",
+      "nameEn": "Bread",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400130",
+      "slug": "burger-bun",
+      "nameBn": "বার্গার বান",
+      "nameEn": "Burger bun",
+      "category": "grain"
+    },
+    {
+      "_id": "665a1001e4b0c9d123400131",
+      "slug": "tea-leaves",
+      "nameBn": "চা-পাতা",
+      "nameEn": "Tea leaves",
+      "category": "other"
+    }
+  ]
+}

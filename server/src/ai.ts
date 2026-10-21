@@ -2,7 +2,13 @@ import { GoogleGenAI, Type } from '@google/genai';
 import { AiOutputSchema, type AiOutput, type Ingredient } from './schema';
 import type { Candidate } from './match';
 
-const MODEL = process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
+const CANDIDATE_MODELS = [
+  process.env.GEMINI_MODEL,
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.7-flash',
+].filter(Boolean) as string[];
+const MODELS = [...new Set(CANDIDATE_MODELS)];
 const TIMEOUT_MS = 25_000;
 
 let client: GoogleGenAI | null = null;
@@ -128,32 +134,37 @@ export async function aiRefine(
   const ai = getClient();
   if (!ai) return null;
 
-  try {
-    const res = await withTimeout(
-      ai.models.generateContent({
-        model: MODEL,
-        contents: buildPrompt(selected, staples, candidates),
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-          responseMimeType: 'application/json',
-          responseSchema,
-          temperature: 0.4,
-        },
-      }),
-      TIMEOUT_MS,
-    );
+  const prompt = buildPrompt(selected, staples, candidates);
 
-    const text = res.text;
-    if (!text) return null;
+  for (const model of MODELS) {
+    try {
+      const res = await withTimeout(
+        ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+            responseMimeType: 'application/json',
+            responseSchema,
+            temperature: 0.4,
+          },
+        }),
+        TIMEOUT_MS,
+      );
 
-    const parsed = AiOutputSchema.safeParse(JSON.parse(text));
-    if (!parsed.success) {
-      console.error('[ai] schema validation failed', parsed.error.issues.slice(0, 3));
-      return null;
+      const text = res.text;
+      if (!text) continue;
+
+      const parsed = AiOutputSchema.safeParse(JSON.parse(text));
+      if (!parsed.success) {
+        console.error('[ai] schema validation failed', parsed.error.issues.slice(0, 3));
+        continue;
+      }
+      return parsed.data;
+    } catch (err) {
+      console.warn(`[ai] Model ${model} failed, trying fallback:`, err instanceof Error ? err.message : err);
     }
-    return parsed.data;
-  } catch (err) {
-    console.error('[ai] failed:', err instanceof Error ? err.message : err);
-    return null;
   }
+
+  return null;
 }

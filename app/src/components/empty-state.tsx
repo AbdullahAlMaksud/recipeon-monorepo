@@ -5,18 +5,19 @@ import { Button } from './button';
 import { Text } from './text';
 
 type Props = {
-  emoji: string;
+  icon?: React.ReactNode;
+  emoji?: string;
   title: string;
   message?: string;
   actionLabel?: string;
   onAction?: () => void;
 };
 
-export function EmptyState({ emoji, title, message, actionLabel, onAction }: Props) {
+export function EmptyState({ icon, emoji, title, message, actionLabel, onAction }: Props) {
   return (
     <View style={styles.wrap}>
       <View style={styles.badge}>
-        <Text style={styles.emoji}>{emoji}</Text>
+        {icon ? icon : <Text style={styles.emoji}>{emoji}</Text>}
       </View>
       <Text size="lead" weight="semibold" style={styles.center}>
         {title}

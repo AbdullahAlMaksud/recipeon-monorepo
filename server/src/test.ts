@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import app from './app';
-import { INGREDIENTS, INGREDIENTS_BY_ID } from './data/ingredients';
-import { RECIPES } from './data/recipes';
+import { INGREDIENTS, INGREDIENTS_BY_ID, RECIPES } from './catalog';
 import { matchRecipes, validateCatalog } from './match';
 import { CatalogRecipeSchema, IngredientSchema, SuggestResponseSchema } from './schema';
 
@@ -67,8 +66,8 @@ await test('results are ordered best match first', () => {
   }
 });
 
-await test('GET /ingredients hides pantry staples', async () => {
-  const res = await app.request('/ingredients');
+await test('GET /get-all-ingrediants?staple=false&paginate=false hides pantry staples and returns flat list', async () => {
+  const res = await app.request('/get-all-ingrediants?staple=false&paginate=false');
   const body = (await res.json()) as { staple?: boolean }[];
   assert.equal(res.status, 200);
   assert.ok(body.length > 10);

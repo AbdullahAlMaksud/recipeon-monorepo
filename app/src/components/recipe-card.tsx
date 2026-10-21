@@ -1,15 +1,18 @@
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import { Pressable, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
-import { formatTime, toBn } from '@/lib/format';
+import potIcon from '@/public/images/icon/pot.png';
+import { formatTime, getRecipeName, toLocalizedNumber } from '@/lib/format';
 import type { SuggestedRecipe } from '@/lib/types';
 
 import { Pill } from './pill';
 import { ProgressBar } from './progress-bar';
 import { Text } from './text';
 
-/** Photo if the recipe has one, otherwise a soft tile with its emoji. */
+/** Cover photo if the recipe has one, otherwise a stylized placeholder tile with branded potIcon. */
 export function RecipeThumb({
   recipe,
   width,
@@ -21,61 +24,84 @@ export function RecipeThumb({
   height: number;
   radius?: number;
 }) {
-  if (recipe.image) {
+  const { i18n } = useTranslation();
+  const title = getRecipeName(recipe, i18n.language);
+  const imageUrl = recipe.image || recipe.coverImages?.[0];
+
+  if (imageUrl) {
     return (
       <Image
-        source={{ uri: recipe.image }}
+        source={{ uri: imageUrl }}
         style={{ width, height, borderRadius: radius }}
         contentFit="cover"
         transition={200}
-        accessibilityLabel={recipe.nameBn}
+        accessibilityLabel={title}
       />
     );
   }
+  const iconSize = typeof width === 'number' ? Math.min(width * 0.42, 42) : 42;
   return (
     <View style={[styles.tile, { width, height, borderRadius: radius }]}>
-      <Text style={{ fontSize: Math.round(height * 0.42), lineHeight: Math.round(height * 0.55) }}>
-        {recipe.emoji}
+      <Image
+        source={potIcon}
+        style={{ width: iconSize, height: iconSize }}
+        contentFit="contain"
+        accessibilityLabel={title}
+      />
+      <Text tone="primary" weight="bold" size="caption" style={{ marginTop: 2 }}>
+        Patil
       </Text>
     </View>
   );
 }
 
 export function RecipeCard({ recipe, onPress }: { recipe: SuggestedRecipe; onPress: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { theme } = useUnistyles();
+  const currentLang = i18n.language || 'bn';
   const ready = recipe.missing.length === 0;
+  const title = getRecipeName(recipe, currentLang);
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={recipe.nameBn}
+      accessibilityLabel={title}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <RecipeThumb recipe={recipe} width={96} height={96} />
 
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <Text size="lead" weight="bold" numberOfLines={1} style={styles.title}>
-            {recipe.nameBn}
+            {title}
           </Text>
-          {recipe.source === 'ai' ? <Pill label="✨ AI" tone="primary" /> : null}
+          {recipe.source === 'ai' ? <Pill label={t('results.aiTag')} tone="primary" /> : null}
         </View>
 
-        <Text size="small" tone="muted">
-          ⏱ {formatTime(recipe.cookTimeMin)} · 👤 {toBn(recipe.servings)} জন
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Ionicons name="time-outline" size={13} color={theme.colors.textMuted} />
+          <Text size="small" tone="muted">
+            {formatTime(recipe.cookTimeMin, currentLang)}
+          </Text>
+          <Text size="small" tone="muted">·</Text>
+          <Ionicons name="people-outline" size={13} color={theme.colors.textMuted} />
+          <Text size="small" tone="muted">
+            {toLocalizedNumber(recipe.servings, currentLang)} {t('common.servings')}
+          </Text>
+        </View>
 
         <View style={styles.matchRow}>
           <View style={styles.bar}>
             <ProgressBar value={recipe.matchPercent} ready={ready} />
           </View>
           <Text size="caption" weight="semibold" tone={ready ? 'success' : 'muted'}>
-            {ready ? 'সব আছে' : `${toBn(recipe.matchPercent)}%`}
+            {ready ? t('status.have') : `${toLocalizedNumber(recipe.matchPercent, currentLang)}%`}
           </Text>
         </View>
 
-        {!ready ? (
+        {!ready && recipe.missing.length > 0 ? (
           <Text size="caption" tone="muted" numberOfLines={1}>
-            লাগবে: {recipe.missing.join(', ')}
+            {t('status.missing')}: {recipe.missing.join(', ')}
           </Text>
         ) : null}
       </View>

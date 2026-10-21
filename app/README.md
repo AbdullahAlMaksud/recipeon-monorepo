@@ -1,56 +1,98 @@
-# Welcome to your Expo app 👋
+# Patil (পাতিল) — Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> **Your Ingredients, Our Recipes**  
+> *আপনার উপকরণ, রেসিপি পাতিলের।*
 
-## Get started
+Client codebase for the **Patil** mobile app, built with Expo SDK 58, Expo Router, and React Native Unistyles 3.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## 📱 Features
 
-2. Start the app
+- 🍳 **Smart Ingredient Selector:** Clean, category-based selector to quickly tag produce, leafy greens, fish, meat, eggs, and grains in your kitchen.
+- 💡 **Instant Recipe Matches:** Calculates match percentages and highlights missing items so you know what can be cooked immediately.
+- 📖 **Comprehensive Recipe Details:** Step-by-step instructions in natural Bengali, exact measurements, and chef tips.
+- 🎥 **Integrated Video Guides:** One-tap access to YouTube tutorials matching the dish.
+- 🌐 **Bilingual Support (English & Bangla):** Seamless in-app language switcher powered by `react-i18next`.
+- 🌗 **Adaptive Appearance:** Automatic light and dark themes honoring system preferences with fine-tuned botanical color tokens.
+- 💾 **Offline Demo Mode:** Functions fully offline using a bundled mock catalog when no server is connected.
 
-   ```bash
-   npx expo start
-   ```
+---
 
-In the output, you'll find options to open the app in a
+## 📂 Project Structure
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/
+├── public/                  # App images, icons, and splash assets
+└── src/
+    ├── app/                 # Expo Router file-based routes
+    │   ├── (tabs)/          # Bottom tab navigation (Home, Favorites, History, Profile)
+    │   ├── recipe/[id].tsx  # Detailed recipe view
+    │   └── results.tsx      # Recipe match results screen
+    ├── components/          # Reusable UI components (buttons, cards, chips, headers)
+    ├── data/                # Data layer (locales, bundled catalog, offline mock engine)
+    │   ├── locales/         # i18n JSON files (bn.json & en.json)
+    │   ├── catalog.json     # Offline recipe catalog
+    │   └── mock.ts          # Offline fallback matching logic
+    ├── hooks/               # React Query data hooks
+    ├── lib/                 # Formatting utilities, API client, and TypeScript types
+    ├── store/               # Zustand stores (fridge inventory & bookmarked recipes)
+    └── theme/               # Unistyles 3 theme tokens, typography, and styling config
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+---
 
-### Other setup steps
+## 🛠️ Development Setup
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### 1. Install Dependencies
 
-## Learn more
+Patil uses **Bun** as its package manager.
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+bun install
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### 2. Environment Variables (Optional)
 
-## Join the community
+To connect to a live backend, create a `.env` file:
 
-Join our community of developers creating universal apps.
+```bash
+cp .env.example .env
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Configure `EXPO_PUBLIC_API_URL`:
+- **Android Emulator:** `http://10.0.2.2:8787`
+- **iOS Simulator:** `http://localhost:8787`
+- **Physical Device:** `http://<YOUR_COMPUTER_LAN_IP>:8787`
+- *Leaving it unset runs the app in offline demo mode.*
+
+### 3. Run the App
+
+Unistyles 3 requires native bindings, so running via development build is recommended:
+
+```bash
+# Run on Android
+bun run android
+# or: bunx expo run:android
+
+# Run on iOS (macOS required)
+bun run ios
+# or: bunx expo run:ios
+
+# Start Metro bundler
+bun run start
+# or: bunx expo start
+```
+
+### 4. Code Quality & Verification
+
+```bash
+# TypeScript check
+bun run typecheck
+
+# ESLint check
+bun run lint
+
+# Combined validation (lint & typecheck)
+bun run validate
+```
