@@ -107,4 +107,21 @@ await test('item order does not matter (cache key is normalised)', async () => {
   assert.deepEqual(a, b);
 });
 
+await test('GET /get-recipe?id=dimer-jhol returns ingredients with image property', async () => {
+  const res = await app.request('/get-recipe?id=dimer-jhol');
+  assert.equal(res.status, 200);
+  const json = (await res.json()) as any;
+  assert.equal(json.success, true);
+  assert.ok(Array.isArray(json.data?.ingredients));
+  assert.ok(json.data.ingredients.length > 0);
+  const potato = json.data.ingredients.find(
+    (i: any) => i.ingredientSlug === 'potato' || i.itemId === 'potato',
+  );
+  assert.ok(potato, 'Potato ingredient should be present');
+  assert.ok(potato.image, 'Ingredient image should be present');
+  assert.ok(potato.imageUrl, 'Ingredient imageUrl should be present');
+  assert.ok(potato.nameBn, 'Ingredient nameBn should be present');
+  assert.ok(potato.qtyBn, 'Ingredient qtyBn should be present');
+});
+
 console.log(`\n${passed} tests passed`);

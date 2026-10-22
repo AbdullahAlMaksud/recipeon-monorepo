@@ -63,12 +63,24 @@ function catalogSuggestion(
     difficulty: r.difficulty,
     image: r.image,
     ingredients: r.ingredients.map((i) => {
-      const ing = INGREDIENTS_BY_ID.get(i.itemId);
+      const slug = i.ingredientSlug || i.itemId || '';
+      const ing =
+        INGREDIENTS_BY_ID.get(slug) ||
+        INGREDIENTS_BY_ID.get(slug.toLowerCase()) ||
+        (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId) : undefined) ||
+        (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId.toLowerCase()) : undefined);
+      const img = i.image || i.imageUrl || ing?.image || '';
       return {
-        nameBn: ing?.nameBn ?? i.itemId,
+        ingredientSlug: slug,
+        itemId: i.itemId || slug,
+        nameBn: ing?.nameBn ?? i.nameBn ?? slug,
+        nameEn: ing?.nameEn ?? i.nameEn ?? '',
+        image: img,
+        imageUrl: img,
         qtyBn: i.qtyBn,
         optional: Boolean(i.optional),
-        status: ing?.staple ? 'staple' : selected.has(i.itemId) ? 'have' : 'missing',
+        staple: Boolean(ing?.staple),
+        status: ing?.staple ? 'staple' : selected.has(i.itemId) || selected.has(slug) ? 'have' : 'missing',
       };
     }),
     stepsBn: r.stepsBn,
@@ -102,7 +114,25 @@ function ideaSuggestion(idea: AiIdea): SuggestedRecipe {
     cookTimeMin: idea.cookTimeMin,
     servings: idea.servings,
     difficulty: idea.cookTimeMin <= 30 ? 'easy' : 'medium',
-    ingredients: idea.ingredients.map((i) => ({ ...i, optional: false })),
+    ingredients: idea.ingredients.map((i) => {
+      const ing = INGREDIENTS.find(
+        (item) =>
+          item.nameBn === i.nameBn ||
+          item.nameEn?.toLowerCase() === i.nameBn.toLowerCase() ||
+          item.slug === i.nameBn,
+      );
+      const img = ing?.image || '';
+      return {
+        ...i,
+        ingredientSlug: ing?.slug || '',
+        itemId: ing?.id || ing?.slug || '',
+        nameEn: ing?.nameEn || '',
+        image: img,
+        imageUrl: img,
+        optional: false,
+        staple: Boolean(ing?.staple),
+      };
+    }),
     stepsBn: idea.stepsBn,
     tipsBn: idea.tipsBn,
     videoUrl: youtubeSearchUrl(`${idea.nameBn} রেসিপি`),
@@ -676,15 +706,22 @@ const handleGetSingleRecipe = async (c: Context) => {
 
   const enrichedIngredients = (recipeDoc.ingredients || []).map((i: any) => {
     const slug = i.ingredientSlug || i.itemId || '';
-    const ing = INGREDIENTS_BY_ID.get(slug);
+    const ing =
+      INGREDIENTS_BY_ID.get(slug) ||
+      INGREDIENTS_BY_ID.get(slug.toLowerCase()) ||
+      (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId) : undefined) ||
+      (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId.toLowerCase()) : undefined);
+    const img = i.image || i.imageUrl || ing?.image || '';
     return {
       ingredientSlug: slug,
       itemId: i.itemId || slug,
       nameBn: i.nameBn || ing?.nameBn || slug,
-      nameEn: ing?.nameEn || '',
+      nameEn: ing?.nameEn || i.nameEn || '',
+      image: img,
+      imageUrl: img,
       qtyBn: i.qtyBn || '',
       optional: Boolean(i.optional),
-      staple: Boolean(ing?.staple),
+      staple: Boolean(ing?.staple || i.staple),
     };
   });
 

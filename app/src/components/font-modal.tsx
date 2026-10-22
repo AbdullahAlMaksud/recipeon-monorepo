@@ -1,6 +1,8 @@
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { Pill } from '@/components/pill';
 import { Text } from '@/components/text';
@@ -11,8 +13,9 @@ interface FontModalProps {
   onClose: () => void;
 }
 
-export function FontModal({ visible, onClose }: FontModalProps) {
+export const FontModal = ({ visible, onClose }: FontModalProps) => {
   const { t, i18n } = useTranslation();
+  const { theme } = useUnistyles();
   const { fontPreset, setFontPreset } = useSettings();
   const isBangla = i18n.language === 'bn';
 
@@ -28,13 +31,22 @@ export function FontModal({ visible, onClose }: FontModalProps) {
         <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}>
           {/* Header */}
           <View style={styles.header}>
-            <View style={styles.headerTextCol}>
-              <Text size="lead" weight="bold">
-                ✍️ {t('profile.fontModalTitle')}
-              </Text>
-              <Text size="caption" tone="muted">
-                {t('profile.fontModalDesc')}
-              </Text>
+            <View style={styles.headerLeft}>
+              <View style={styles.iconBox}>
+                <Ionicons
+                  name="text-outline"
+                  size={20}
+                  color={theme.colors.primary}
+                />
+              </View>
+              <View style={styles.headerTextCol}>
+                <Text size="lead" weight="bold">
+                  {t('profile.fontModalTitle')}
+                </Text>
+                <Text size="caption" tone="muted">
+                  {t('profile.fontModalDesc')}
+                </Text>
+              </View>
             </View>
             <Pressable
               onPress={onClose}
@@ -45,7 +57,7 @@ export function FontModal({ visible, onClose }: FontModalProps) {
                 styles.closeBtn,
                 pressed && styles.pressed,
               ]}>
-              <Text style={styles.closeBtnText}>✕</Text>
+              <Ionicons name="close" size={18} color={theme.colors.textMuted} />
             </Pressable>
           </View>
 
@@ -135,7 +147,7 @@ export function FontModal({ visible, onClose }: FontModalProps) {
       </Pressable>
     </Modal>
   );
-}
+};
 
 const styles = StyleSheet.create((theme) => ({
   overlay: {
@@ -163,13 +175,27 @@ const styles = StyleSheet.create((theme) => ({
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: theme.spacing.md,
   },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    flex: 1,
+  },
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: theme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerTextCol: {
     flex: 1,
-    gap: 4,
+    gap: 2,
   },
   closeBtn: {
     width: 32,
@@ -178,11 +204,6 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  closeBtnText: {
-    fontSize: 15,
-    color: theme.colors.textMuted,
-    fontWeight: 'bold',
   },
   scrollView: {
     maxHeight: 420,

@@ -1,3 +1,4 @@
+import React from 'react';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
@@ -5,12 +6,12 @@ import { Text } from '@/components/text';
 import { toLocalizedNumber } from '@/lib/format';
 import type { Nutrition } from '@/lib/types';
 
-interface NutritionTableProps {
+export interface NutritionTableProps {
   nutrition: Nutrition;
   lang?: string;
 }
 
-export function NutritionTable({ nutrition, lang = 'bn' }: NutritionTableProps) {
+export const NutritionTable = ({ nutrition, lang = 'bn' }: NutritionTableProps) => {
   const isBn = lang !== 'en';
 
   const rows = [
@@ -60,7 +61,7 @@ export function NutritionTable({ nutrition, lang = 'bn' }: NutritionTableProps) 
           </Text>
         </View>
 
-        {/* Big Calorie Box */}
+        {/* Calorie Box */}
         <View style={styles.calorieBox}>
           <Text size="heading" weight="bold" style={styles.calorieNumber}>
             {toLocalizedNumber(nutrition.calories, lang)}
@@ -76,10 +77,7 @@ export function NutritionTable({ nutrition, lang = 'bn' }: NutritionTableProps) 
         {rows.map((row, idx) => (
           <View
             key={`nut-${idx}`}
-            style={[
-              styles.row,
-              idx < rows.length - 1 && styles.rowDivider,
-            ]}>
+            style={[styles.row, idx < rows.length - 1 && styles.rowDivider]}>
             <View style={styles.rowLeft}>
               <View style={styles.bullet} />
               <Text weight={row.highlight ? 'semibold' : 'regular'} style={styles.rowLabel}>
@@ -100,7 +98,7 @@ export function NutritionTable({ nutrition, lang = 'bn' }: NutritionTableProps) 
       </Text>
     </View>
   );
-}
+};
 
 const styles = StyleSheet.create((theme) => ({
   container: {

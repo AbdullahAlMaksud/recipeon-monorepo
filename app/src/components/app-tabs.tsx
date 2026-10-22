@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
+import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import {
   HistoryTabIcon,
@@ -14,29 +15,29 @@ import { Text } from '@/components/text';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-function PatilTabBar({ state, navigateToTab, emitter }: TabBarProps) {
+const PatilTabBar = ({ state, navigateToTab, emitter }: TabBarProps) => {
   const { t } = useTranslation();
-  const theme = UnistylesRuntime.getTheme();
+  const { theme } = useUnistyles();
 
   const tabConfigs: Record<
     string,
     { label: string; renderIcon: (props: { color: string; focused: boolean }) => React.ReactNode }
   > = {
     index: {
-      label: t('tabs.home'),
-      renderIcon: ({ color }) => <HomeTabIcon color={color} />,
+      label: t('tabs.home', 'হোম'),
+      renderIcon: ({ color, focused }) => <HomeTabIcon color={color} focused={focused} size={23} />,
     },
     favorites: {
-      label: t('tabs.favorites'),
-      renderIcon: ({ color, focused }) => <SavedTabIcon color={color} focused={focused} />,
+      label: t('tabs.favorites', 'পছন্দ'),
+      renderIcon: ({ color, focused }) => <SavedTabIcon color={color} focused={focused} size={23} />,
     },
     history: {
-      label: t('tabs.history'),
-      renderIcon: ({ color }) => <HistoryTabIcon color={color} />,
+      label: t('tabs.history', 'ইতিহাস'),
+      renderIcon: ({ color, focused }) => <HistoryTabIcon color={color} focused={focused} size={23} />,
     },
     profile: {
-      label: t('tabs.profile'),
-      renderIcon: ({ color, focused }) => <ProfileTabIcon color={color} focused={focused} />,
+      label: t('tabs.profile', 'প্রোফাইল'),
+      renderIcon: ({ color, focused }) => <ProfileTabIcon color={color} focused={focused} size={23} />,
     },
   };
 
@@ -47,7 +48,7 @@ function PatilTabBar({ state, navigateToTab, emitter }: TabBarProps) {
           const isFocused = state.index === index;
           const config = tabConfigs[route.name] ?? {
             label: route.name,
-            renderIcon: ({ color }) => <HomeTabIcon color={color} />,
+            renderIcon: ({ color, focused }) => <HomeTabIcon color={color} focused={focused} />,
           };
           const color = isFocused ? theme.colors.primary : theme.colors.tabInactive;
 
@@ -74,7 +75,9 @@ function PatilTabBar({ state, navigateToTab, emitter }: TabBarProps) {
                 styles.tabItem,
                 pressed && styles.tabItemPressed,
               ]}>
-              {config.renderIcon({ color, focused: isFocused })}
+              <View style={[styles.iconBox, isFocused && styles.iconBoxFocused]}>
+                {config.renderIcon({ color, focused: isFocused })}
+              </View>
               <Text
                 size="caption"
                 weight={isFocused ? 'bold' : 'medium'}
@@ -90,10 +93,10 @@ function PatilTabBar({ state, navigateToTab, emitter }: TabBarProps) {
       </View>
     </View>
   );
-}
+};
 
-export default function AppTabs() {
-  const theme = UnistylesRuntime.getTheme();
+export const AppTabs = () => {
+  const { theme } = useUnistyles();
 
   return (
     <Tabs
@@ -113,7 +116,9 @@ export default function AppTabs() {
       <Tabs.Screen name="profile" />
     </Tabs>
   );
-}
+};
+
+export default AppTabs;
 
 const styles = StyleSheet.create((theme, rt) => ({
   barContainer: {
@@ -123,17 +128,23 @@ const styles = StyleSheet.create((theme, rt) => ({
     right: 0,
     paddingBottom: rt.insets.bottom,
     backgroundColor: theme.colors.surface,
-    borderTopWidth: 1,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
     borderTopColor: theme.colors.border,
+    borderLeftColor: theme.colors.border,
+    borderRightColor: theme.colors.border,
     shadowColor: theme.colors.shadow,
-    shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 8,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: theme.isDark ? 0.3 : 0.08,
+    shadowRadius: 10,
+    elevation: 12,
   },
   barInner: {
     flexDirection: 'row',
-    height: 60,
+    height: 68,
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingHorizontal: theme.spacing.md,
@@ -142,14 +153,24 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    gap: 4,
+    paddingVertical: 4,
+    gap: 3,
   },
   tabItemPressed: {
-    opacity: 0.7,
+    opacity: 0.75,
+  },
+  iconBox: {
+    paddingHorizontal: 12,
+    paddingVertical: 3,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBoxFocused: {
+    backgroundColor: theme.isDark ? '#1C3E28' : '#E2EFE3',
   },
   tabLabel: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 11.5,
+    lineHeight: 15,
   },
 }));

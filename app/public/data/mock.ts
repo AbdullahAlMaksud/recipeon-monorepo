@@ -117,9 +117,14 @@ export async function mockSuggestions(items: string[]): Promise<SuggestResponse>
         const hasItem = selected.has(slug) || (ing?._id ? selected.has(ing._id) : false);
         return {
           ingredientSlug: slug,
+          itemId: i.itemId || slug,
           nameBn: ing?.nameBn ?? slug,
+          nameEn: ing?.nameEn ?? '',
+          image: ing?.image || '',
+          imageUrl: ing?.image || '',
           qtyBn: i.qtyBn,
           optional: Boolean(i.optional),
+          staple: Boolean(ing?.staple),
           status: ing?.staple ? 'staple' : hasItem ? 'have' : 'missing',
         };
       }),

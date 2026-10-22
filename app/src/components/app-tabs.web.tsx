@@ -8,7 +8,7 @@ import {
 } from 'expo-router/ui';
 import { Pressable, View, type PressableProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, UnistylesRuntime } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import {
   HistoryTabIcon,
@@ -18,9 +18,9 @@ import {
 } from '@/components/tab-icons';
 import { Text } from './text';
 
-export default function AppTabs() {
+export const AppTabs = () => {
   const { t } = useTranslation();
-  const theme = UnistylesRuntime.getTheme();
+  const { theme } = useUnistyles();
 
   return (
     <Tabs>
@@ -28,30 +28,32 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton icon={(focused) => <HomeTabIcon color={focused ? theme.colors.primary : theme.colors.tabInactive} />}>
-              {t('tabs.home')}
+            <TabButton icon={(focused) => <HomeTabIcon color={focused ? theme.colors.primary : theme.colors.tabInactive} focused={focused} />}>
+              {t('tabs.home', 'হোম')}
             </TabButton>
           </TabTrigger>
           <TabTrigger name="favorites" href="/favorites" asChild>
             <TabButton icon={(focused) => <SavedTabIcon color={focused ? theme.colors.primary : theme.colors.tabInactive} focused={focused} />}>
-              {t('tabs.favorites')}
+              {t('tabs.favorites', 'পছন্দ')}
             </TabButton>
           </TabTrigger>
           <TabTrigger name="history" href="/history" asChild>
-            <TabButton icon={(focused) => <HistoryTabIcon color={focused ? theme.colors.primary : theme.colors.tabInactive} />}>
-              {t('tabs.history')}
+            <TabButton icon={(focused) => <HistoryTabIcon color={focused ? theme.colors.primary : theme.colors.tabInactive} focused={focused} />}>
+              {t('tabs.history', 'ইতিহাস')}
             </TabButton>
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>
             <TabButton icon={(focused) => <ProfileTabIcon color={focused ? theme.colors.primary : theme.colors.tabInactive} focused={focused} />}>
-              {t('tabs.profile')}
+              {t('tabs.profile', 'প্রোফাইল')}
             </TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
     </Tabs>
   );
-}
+};
+
+export default AppTabs;
 
 function TabButton({
   children,
@@ -86,7 +88,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     right: 0,
     paddingBottom: rt.insets.bottom,
     backgroundColor: theme.colors.surface,
-    borderTopWidth: 1,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1.5,
     borderTopColor: theme.colors.border,
     shadowColor: theme.colors.shadow,
     shadowOffset: { width: 0, height: -3 },
@@ -96,7 +100,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   tabListInner: {
     flexDirection: 'row',
-    height: 60,
+    height: 68,
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingHorizontal: theme.spacing.md,

@@ -77,8 +77,12 @@ export const CatalogRecipeSchema = z.object({
       z.object({
         ingredientSlug: z.string().optional(),
         itemId: z.string(),
+        nameBn: z.string().optional(),
+        nameEn: z.string().optional(),
         qtyBn: z.string(),
         optional: z.boolean().optional(),
+        image: z.string().optional(),
+        imageUrl: z.string().optional(),
       }),
     )
     .min(1),
@@ -103,9 +107,14 @@ export const IngredientStatusSchema = z.enum(['have', 'missing', 'staple']);
 
 export const RecipeIngredientViewSchema = z.object({
   ingredientSlug: z.string().optional(),
+  itemId: z.string().optional(),
   nameBn: z.string(),
+  nameEn: z.string().optional(),
+  image: z.string().optional(),
+  imageUrl: z.string().optional(),
   qtyBn: z.string(),
   optional: z.boolean(),
+  staple: z.boolean().optional(),
   status: IngredientStatusSchema,
 });
 

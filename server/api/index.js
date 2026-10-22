@@ -22832,8 +22832,12 @@ var CatalogRecipeSchema = external_exports.object({
     external_exports.object({
       ingredientSlug: external_exports.string().optional(),
       itemId: external_exports.string(),
+      nameBn: external_exports.string().optional(),
+      nameEn: external_exports.string().optional(),
       qtyBn: external_exports.string(),
-      optional: external_exports.boolean().optional()
+      optional: external_exports.boolean().optional(),
+      image: external_exports.string().optional(),
+      imageUrl: external_exports.string().optional()
     })
   ).min(1),
   stepsBn: external_exports.array(external_exports.string().min(1)).min(2),
@@ -22848,9 +22852,14 @@ var SuggestRequestSchema = external_exports.object({
 var IngredientStatusSchema = external_exports.enum(["have", "missing", "staple"]);
 var RecipeIngredientViewSchema = external_exports.object({
   ingredientSlug: external_exports.string().optional(),
+  itemId: external_exports.string().optional(),
   nameBn: external_exports.string(),
+  nameEn: external_exports.string().optional(),
+  image: external_exports.string().optional(),
+  imageUrl: external_exports.string().optional(),
   qtyBn: external_exports.string(),
   optional: external_exports.boolean(),
+  staple: external_exports.boolean().optional(),
   status: IngredientStatusSchema
 });
 var SuggestedRecipeSchema = external_exports.object({
@@ -23163,26 +23172,26 @@ async function saveAiRecipes(aiRecipes, selectedIngredients) {
 
 // src/catalog.ts
 var FALLBACK_INGREDIENTS = [
-  { id: "potato", slug: "potato", nameBn: "\u0986\u09B2\u09C1", nameEn: "Potato", category: "vegetable", emoji: "\u{1F954}" },
-  { id: "brinjal", slug: "brinjal", nameBn: "\u09AC\u09C7\u0997\u09C1\u09A8", nameEn: "Brinjal", category: "vegetable", emoji: "\u{1F346}" },
-  { id: "tomato", slug: "tomato", nameBn: "\u099F\u09AE\u09C7\u099F\u09CB", nameEn: "Tomato", category: "vegetable", emoji: "\u{1F345}" },
-  { id: "cauliflower", slug: "cauliflower", nameBn: "\u09AB\u09C1\u09B2\u0995\u09AA\u09BF", nameEn: "Cauliflower", category: "vegetable", emoji: "\u{1F966}" },
-  { id: "cabbage", slug: "cabbage", nameBn: "\u09AC\u09BE\u0981\u09A7\u09BE\u0995\u09AA\u09BF", nameEn: "Cabbage", category: "vegetable", emoji: "\u{1F96C}" },
-  { id: "carrot", slug: "carrot", nameBn: "\u0997\u09BE\u099C\u09B0", nameEn: "Carrot", category: "vegetable", emoji: "\u{1F955}" },
-  { id: "spinach", slug: "spinach", nameBn: "\u09AA\u09BE\u09B2\u0982 \u09B6\u09BE\u0995", nameEn: "Spinach", category: "leafy", emoji: "\u{1F96C}" },
-  { id: "egg", slug: "egg", nameBn: "\u09A1\u09BF\u09AE", nameEn: "Egg", category: "meat_egg", emoji: "\u{1F95A}" },
-  { id: "chicken", slug: "chicken", nameBn: "\u09AE\u09C1\u09B0\u0997\u09BF", nameEn: "Chicken", category: "meat_egg", emoji: "\u{1F357}" },
-  { id: "beef", slug: "beef", nameBn: "\u0997\u09B0\u09C1\u09B0 \u09AE\u09BE\u0982\u09B8", nameEn: "Beef", category: "meat_egg", emoji: "\u{1F969}" },
-  { id: "rui-fish", slug: "rui-fish", nameBn: "\u09B0\u09C1\u0987 \u09AE\u09BE\u099B", nameEn: "Rui", category: "fish", emoji: "\u{1F41F}" },
-  { id: "shrimp", slug: "shrimp", nameBn: "\u099A\u09BF\u0982\u09A1\u09BC\u09BF", nameEn: "Shrimp", category: "fish", emoji: "\u{1F990}" },
-  { id: "rice", slug: "rice", nameBn: "\u099A\u09BE\u09B2", nameEn: "Rice", category: "lentil_grain", emoji: "\u{1F35A}" },
-  { id: "red-lentil", slug: "red-lentil", nameBn: "\u09AE\u09B8\u09C1\u09B0 \u09A1\u09BE\u09B2", nameEn: "Red lentil", category: "lentil_grain", emoji: "\u{1FAD8}" },
-  { id: "moong-dal", slug: "moong-dal", nameBn: "\u09AE\u09C1\u0997 \u09A1\u09BE\u09B2", nameEn: "Moong dal", category: "lentil_grain", emoji: "\u{1FAD8}" },
-  { id: "onion", slug: "onion", nameBn: "\u09AA\u09C7\u0981\u09AF\u09BC\u09BE\u099C", nameEn: "Onion", category: "staple", emoji: "\u{1F9C5}", staple: true },
-  { id: "oil", slug: "oil", nameBn: "\u09A4\u09C7\u09B2", nameEn: "Oil", category: "staple", emoji: "\u{1F6E2}\uFE0F", staple: true },
-  { id: "salt", slug: "salt", nameBn: "\u09B2\u09AC\u09A3", nameEn: "Salt", category: "staple", emoji: "\u{1F9C2}", staple: true },
-  { id: "turmeric", slug: "turmeric", nameBn: "\u09B9\u09B2\u09C1\u09A6 \u0997\u09C1\u0981\u09A1\u09BC\u09BE", nameEn: "Turmeric powder", category: "staple", emoji: "\u{1F7E1}", staple: true },
-  { id: "green-chili", slug: "green-chili", nameBn: "\u0995\u09BE\u0981\u099A\u09BE \u09AE\u09B0\u09BF\u099A", nameEn: "Green chili", category: "staple", emoji: "\u{1F336}\uFE0F", staple: true }
+  { id: "potato", slug: "potato", nameBn: "\u0986\u09B2\u09C1", nameEn: "Potato", category: "vegetable", emoji: "\u{1F954}", image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=240&auto=format&fit=crop&q=80" },
+  { id: "brinjal", slug: "brinjal", nameBn: "\u09AC\u09C7\u0997\u09C1\u09A8", nameEn: "Brinjal", category: "vegetable", emoji: "\u{1F346}", image: "https://images.unsplash.com/photo-1605330440072-2432ec4e5d66?w=240&auto=format&fit=crop&q=80" },
+  { id: "tomato", slug: "tomato", nameBn: "\u099F\u09AE\u09C7\u099F\u09CB", nameEn: "Tomato", category: "vegetable", emoji: "\u{1F345}", image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=240&auto=format&fit=crop&q=80" },
+  { id: "cauliflower", slug: "cauliflower", nameBn: "\u09AB\u09C1\u09B2\u0995\u09AA\u09BF", nameEn: "Cauliflower", category: "vegetable", emoji: "\u{1F966}", image: "https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?w=240&auto=format&fit=crop&q=80" },
+  { id: "cabbage", slug: "cabbage", nameBn: "\u09AC\u09BE\u0981\u09A7\u09BE\u0995\u09AA\u09BF", nameEn: "Cabbage", category: "vegetable", emoji: "\u{1F96C}", image: "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?w=240&auto=format&fit=crop&q=80" },
+  { id: "carrot", slug: "carrot", nameBn: "\u0997\u09BE\u099C\u09B0", nameEn: "Carrot", category: "vegetable", emoji: "\u{1F955}", image: "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=240&auto=format&fit=crop&q=80" },
+  { id: "spinach", slug: "spinach", nameBn: "\u09AA\u09BE\u09B2\u0982 \u09B6\u09BE\u0995", nameEn: "Spinach", category: "leafy", emoji: "\u{1F96C}", image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=240&auto=format&fit=crop&q=80" },
+  { id: "egg", slug: "egg", nameBn: "\u09A1\u09BF\u09AE", nameEn: "Egg", category: "meat_egg", emoji: "\u{1F95A}", image: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=240&auto=format&fit=crop&q=80" },
+  { id: "chicken", slug: "chicken", nameBn: "\u09AE\u09C1\u09B0\u0997\u09BF", nameEn: "Chicken", category: "meat_egg", emoji: "\u{1F357}", image: "https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=240&auto=format&fit=crop&q=80" },
+  { id: "beef", slug: "beef", nameBn: "\u0997\u09B0\u09C1\u09B0 \u09AE\u09BE\u0982\u09B8", nameEn: "Beef", category: "meat_egg", emoji: "\u{1F969}", image: "https://images.unsplash.com/photo-1603048588665-791ca8aea617?w=240&auto=format&fit=crop&q=80" },
+  { id: "rui-fish", slug: "rui-fish", nameBn: "\u09B0\u09C1\u0987 \u09AE\u09BE\u099B", nameEn: "Rui", category: "fish", emoji: "\u{1F41F}", image: "https://images.unsplash.com/photo-1534483509719-3feaee7c30da?w=240&auto=format&fit=crop&q=80" },
+  { id: "shrimp", slug: "shrimp", nameBn: "\u099A\u09BF\u0982\u09A1\u09BC\u09BF", nameEn: "Shrimp", category: "fish", emoji: "\u{1F990}", image: "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=240&auto=format&fit=crop&q=80" },
+  { id: "rice", slug: "rice", nameBn: "\u099A\u09BE\u09B2", nameEn: "Rice", category: "lentil_grain", emoji: "\u{1F35A}", image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=240&auto=format&fit=crop&q=80" },
+  { id: "red-lentil", slug: "red-lentil", nameBn: "\u09AE\u09B8\u09C1\u09B0 \u09A1\u09BE\u09B2", nameEn: "Red lentil", category: "lentil_grain", emoji: "\u{1FAD8}", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=240&auto=format&fit=crop&q=80" },
+  { id: "moong-dal", slug: "moong-dal", nameBn: "\u09AE\u09C1\u0997 \u09A1\u09BE\u09B2", nameEn: "Moong dal", category: "lentil_grain", emoji: "\u{1FAD8}", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=240&auto=format&fit=crop&q=80" },
+  { id: "onion", slug: "onion", nameBn: "\u09AA\u09C7\u0981\u09AF\u09BC\u09BE\u099C", nameEn: "Onion", category: "staple", emoji: "\u{1F9C5}", staple: true, image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=240&auto=format&fit=crop&q=80" },
+  { id: "oil", slug: "oil", nameBn: "\u09A4\u09C7\u09B2", nameEn: "Oil", category: "staple", emoji: "\u{1F6E2}\uFE0F", staple: true, image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=240&auto=format&fit=crop&q=80" },
+  { id: "salt", slug: "salt", nameBn: "\u09B2\u09AC\u09A3", nameEn: "Salt", category: "staple", emoji: "\u{1F9C2}", staple: true, image: "https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?w=240&auto=format&fit=crop&q=80" },
+  { id: "turmeric", slug: "turmeric", nameBn: "\u09B9\u09B2\u09C1\u09A6 \u0997\u09C1\u0981\u09A1\u09BC\u09BE", nameEn: "Turmeric powder", category: "staple", emoji: "\u{1F7E1}", staple: true, image: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=240&auto=format&fit=crop&q=80" },
+  { id: "green-chili", slug: "green-chili", nameBn: "\u0995\u09BE\u0981\u099A\u09BE \u09AE\u09B0\u09BF\u099A", nameEn: "Green chili", category: "staple", emoji: "\u{1F336}\uFE0F", staple: true, image: "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?w=240&auto=format&fit=crop&q=80" }
 ];
 var FALLBACK_RECIPES = [
   {
@@ -23196,12 +23205,12 @@ var FALLBACK_RECIPES = [
     servings: 4,
     difficulty: "easy",
     ingredients: [
-      { itemId: "egg", ingredientSlug: "egg", qtyBn: "\u09EA\u099F\u09BF, \u09B8\u09C7\u09A6\u09CD\u09A7" },
-      { itemId: "potato", ingredientSlug: "potato", qtyBn: "\u09E8\u099F\u09BF, \u09A1\u09C1\u09AE\u09CB \u0995\u09B0\u09C7 \u0995\u09BE\u099F\u09BE" },
-      { itemId: "onion", ingredientSlug: "onion", qtyBn: "\u09E7\u099F\u09BF, \u09AC\u09BE\u099F\u09BE" },
-      { itemId: "oil", ingredientSlug: "oil", qtyBn: "\u09E8 \u099F\u09C7\u09AC\u09BF\u09B2-\u099A\u09BE\u09AE\u099A" },
-      { itemId: "salt", ingredientSlug: "salt", qtyBn: "\u09B8\u09CD\u09AC\u09BE\u09A6\u09AE\u09A4\u09CB" },
-      { itemId: "turmeric", ingredientSlug: "turmeric", qtyBn: "\u0986\u09A7\u09BE \u099A\u09BE-\u099A\u09BE\u09AE\u099A" }
+      { itemId: "egg", ingredientSlug: "egg", qtyBn: "\u09EA\u099F\u09BF, \u09B8\u09C7\u09A6\u09CD\u09A7", image: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "potato", ingredientSlug: "potato", qtyBn: "\u09E8\u099F\u09BF, \u09A1\u09C1\u09AE\u09CB \u0995\u09B0\u09C7 \u0995\u09BE\u099F\u09BE", image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "onion", ingredientSlug: "onion", qtyBn: "\u09E7\u099F\u09BF, \u09AC\u09BE\u099F\u09BE", image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "oil", ingredientSlug: "oil", qtyBn: "\u09E8 \u099F\u09C7\u09AC\u09BF\u09B2-\u099A\u09BE\u09AE\u099A", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "salt", ingredientSlug: "salt", qtyBn: "\u09B8\u09CD\u09AC\u09BE\u09A6\u09AE\u09A4\u09CB", image: "https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "turmeric", ingredientSlug: "turmeric", qtyBn: "\u0986\u09A7\u09BE \u099A\u09BE-\u099A\u09BE\u09AE\u099A", image: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=240&auto=format&fit=crop&q=80" }
     ],
     stepsBn: [
       "\u09B8\u09C7\u09A6\u09CD\u09A7 \u09A1\u09BF\u09AE \u0993 \u0986\u09B2\u09C1\u09B0 \u099F\u09C1\u0995\u09B0\u09CB \u09B8\u09BE\u09AE\u09BE\u09A8\u09CD\u09AF \u09B9\u09B2\u09C1\u09A6 \u0993 \u09B2\u09AC\u09A3 \u09AE\u09BE\u0996\u09BF\u09AF\u09BC\u09C7 \u09A4\u09C7\u09B2\u09C7 \u09B9\u09BE\u09B2\u0995\u09BE \u09B2\u09BE\u09B2\u099A\u09C7 \u0995\u09B0\u09C7 \u09AD\u09C7\u099C\u09C7 \u09A4\u09C1\u09B2\u09C7 \u09B0\u09BE\u0996\u09C1\u09A8\u0964",
@@ -23221,11 +23230,11 @@ var FALLBACK_RECIPES = [
     servings: 4,
     difficulty: "easy",
     ingredients: [
-      { itemId: "rice", ingredientSlug: "rice", qtyBn: "\u09E7 \u0995\u09BE\u09AA" },
-      { itemId: "moong-dal", ingredientSlug: "moong-dal", qtyBn: "\u0986\u09A7\u09BE \u0995\u09BE\u09AA" },
-      { itemId: "potato", ingredientSlug: "potato", qtyBn: "\u09E7\u099F\u09BF", optional: true },
-      { itemId: "oil", ingredientSlug: "oil", qtyBn: "\u09E8 \u099F\u09C7\u09AC\u09BF\u09B2-\u099A\u09BE\u09AE\u099A" },
-      { itemId: "salt", ingredientSlug: "salt", qtyBn: "\u09B8\u09CD\u09AC\u09BE\u09A6\u09AE\u09A4\u09CB" }
+      { itemId: "rice", ingredientSlug: "rice", qtyBn: "\u09E7 \u0995\u09BE\u09AA", image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "moong-dal", ingredientSlug: "moong-dal", qtyBn: "\u0986\u09A7\u09BE \u0995\u09BE\u09AA", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "potato", ingredientSlug: "potato", qtyBn: "\u09E7\u099F\u09BF", optional: true, image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "oil", ingredientSlug: "oil", qtyBn: "\u09E8 \u099F\u09C7\u09AC\u09BF\u09B2-\u099A\u09BE\u09AE\u099A", image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=240&auto=format&fit=crop&q=80" },
+      { itemId: "salt", ingredientSlug: "salt", qtyBn: "\u09B8\u09CD\u09AC\u09BE\u09A6\u09AE\u09A4\u09CB", image: "https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?w=240&auto=format&fit=crop&q=80" }
     ],
     stepsBn: [
       "\u09AE\u09C1\u0997 \u09A1\u09BE\u09B2 \u09B9\u09BE\u09B2\u0995\u09BE \u09AD\u09C7\u099C\u09C7 \u099A\u09BE\u09B2\u09C7\u09B0 \u09B8\u09BE\u09A5\u09C7 \u09A7\u09C1\u09AF\u09BC\u09C7 \u099C\u09B2 \u099D\u09B0\u09BF\u09AF\u09BC\u09C7 \u09B0\u09BE\u0996\u09C1\u09A8\u0964",
@@ -23263,7 +23272,7 @@ async function loadIngredients() {
           nameBn: doc.nameBn,
           nameEn: doc.nameEn,
           category: doc.category,
-          image: doc.image,
+          image: doc.image || doc.imageUrl || "",
           emoji: doc.emoji,
           staple: isStaple
         };
@@ -23288,12 +23297,19 @@ async function loadRecipes() {
       const normalized = docs.map((doc) => {
         const recipeId = doc.slug || doc.id || String(doc._id);
         const coverImages = Array.isArray(doc.coverImages) ? doc.coverImages : [];
-        const ingredients = (doc.ingredients || []).map((i) => ({
-          ingredientSlug: i.ingredientSlug || i.itemId,
-          itemId: i.itemId || i.ingredientSlug || "",
-          qtyBn: i.qtyBn || "",
-          optional: Boolean(i.optional)
-        }));
+        const ingredients = (doc.ingredients || []).map((i) => {
+          const slug = i.ingredientSlug || i.itemId;
+          const ing = INGREDIENTS_BY_ID.get(slug);
+          const img = i.image || i.imageUrl || ing?.image || "";
+          return {
+            ingredientSlug: slug,
+            itemId: i.itemId || i.ingredientSlug || "",
+            qtyBn: i.qtyBn || "",
+            optional: Boolean(i.optional),
+            image: img,
+            imageUrl: img
+          };
+        });
         return {
           _id: doc._id ? String(doc._id) : void 0,
           slug: doc.slug || recipeId,
@@ -23419,12 +23435,20 @@ function catalogSuggestion(cand, selected, reasonBn) {
     difficulty: r.difficulty,
     image: r.image,
     ingredients: r.ingredients.map((i) => {
-      const ing = INGREDIENTS_BY_ID.get(i.itemId);
+      const slug = i.ingredientSlug || i.itemId || "";
+      const ing = INGREDIENTS_BY_ID.get(slug) || INGREDIENTS_BY_ID.get(slug.toLowerCase()) || (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId) : void 0) || (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId.toLowerCase()) : void 0);
+      const img = i.image || i.imageUrl || ing?.image || "";
       return {
-        nameBn: ing?.nameBn ?? i.itemId,
+        ingredientSlug: slug,
+        itemId: i.itemId || slug,
+        nameBn: ing?.nameBn ?? i.nameBn ?? slug,
+        nameEn: ing?.nameEn ?? i.nameEn ?? "",
+        image: img,
+        imageUrl: img,
         qtyBn: i.qtyBn,
         optional: Boolean(i.optional),
-        status: ing?.staple ? "staple" : selected.has(i.itemId) ? "have" : "missing"
+        staple: Boolean(ing?.staple),
+        status: ing?.staple ? "staple" : selected.has(i.itemId) || selected.has(slug) ? "have" : "missing"
       };
     }),
     stepsBn: r.stepsBn,
@@ -23455,7 +23479,22 @@ function ideaSuggestion(idea) {
     cookTimeMin: idea.cookTimeMin,
     servings: idea.servings,
     difficulty: idea.cookTimeMin <= 30 ? "easy" : "medium",
-    ingredients: idea.ingredients.map((i) => ({ ...i, optional: false })),
+    ingredients: idea.ingredients.map((i) => {
+      const ing = INGREDIENTS.find(
+        (item) => item.nameBn === i.nameBn || item.nameEn?.toLowerCase() === i.nameBn.toLowerCase() || item.slug === i.nameBn
+      );
+      const img = ing?.image || "";
+      return {
+        ...i,
+        ingredientSlug: ing?.slug || "",
+        itemId: ing?.id || ing?.slug || "",
+        nameEn: ing?.nameEn || "",
+        image: img,
+        imageUrl: img,
+        optional: false,
+        staple: Boolean(ing?.staple)
+      };
+    }),
     stepsBn: idea.stepsBn,
     tipsBn: idea.tipsBn,
     videoUrl: youtubeSearchUrl(`${idea.nameBn} \u09B0\u09C7\u09B8\u09BF\u09AA\u09BF`),
@@ -23882,15 +23921,18 @@ var handleGetSingleRecipe = async (c) => {
   const cover = Array.isArray(recipeDoc.coverImages) && recipeDoc.coverImages[0] || recipeDoc.image || "";
   const enrichedIngredients = (recipeDoc.ingredients || []).map((i) => {
     const slug = i.ingredientSlug || i.itemId || "";
-    const ing = INGREDIENTS_BY_ID.get(slug);
+    const ing = INGREDIENTS_BY_ID.get(slug) || INGREDIENTS_BY_ID.get(slug.toLowerCase()) || (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId) : void 0) || (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId.toLowerCase()) : void 0);
+    const img = i.image || i.imageUrl || ing?.image || "";
     return {
       ingredientSlug: slug,
       itemId: i.itemId || slug,
       nameBn: i.nameBn || ing?.nameBn || slug,
-      nameEn: ing?.nameEn || "",
+      nameEn: ing?.nameEn || i.nameEn || "",
+      image: img,
+      imageUrl: img,
       qtyBn: i.qtyBn || "",
       optional: Boolean(i.optional),
-      staple: Boolean(ing?.staple)
+      staple: Boolean(ing?.staple || i.staple)
     };
   });
   const fullData = {

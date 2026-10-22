@@ -49,15 +49,25 @@ export type IngredientStatus = 'have' | 'missing' | 'staple';
 
 export type CatalogRecipeIngredient = {
   ingredientSlug: string;
+  itemId?: string;
+  nameBn?: string;
+  nameEn?: string;
+  image?: string;
+  imageUrl?: string;
   qtyBn: string;
   optional?: boolean;
 };
 
 export type RecipeIngredient = {
   ingredientSlug?: string;
+  itemId?: string;
   nameBn: string;
+  nameEn?: string;
+  image?: string;
+  imageUrl?: string;
   qtyBn: string;
   optional: boolean;
+  staple?: boolean;
   status: IngredientStatus;
 };
 

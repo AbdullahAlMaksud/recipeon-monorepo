@@ -1,6 +1,8 @@
+import Ionicons from '@react-native-vector-icons/ionicons';
+import React from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { Text } from '@/components/text';
 import { useSettings, type ThemePreference } from '@/store/settings';
@@ -10,33 +12,52 @@ interface ThemeModalProps {
   onClose: () => void;
 }
 
-export function ThemeModal({ visible, onClose }: ThemeModalProps) {
+export const ThemeModal = ({ visible, onClose }: ThemeModalProps) => {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
   const { themePreference, setThemePreference } = useSettings();
 
   const options: {
     key: ThemePreference;
-    icon: string;
     title: string;
     desc: string;
+    icon: (isSelected: boolean) => React.ReactNode;
   }[] = [
     {
       key: 'system',
-      icon: '⚙️',
       title: t('profile.themeSystem'),
       desc: t('profile.themeSystemDesc'),
+      icon: (isSelected) => (
+        <Ionicons
+          name={isSelected ? 'settings' : 'settings-outline'}
+          size={20}
+          color={isSelected ? theme.colors.primary : theme.colors.textMuted}
+        />
+      ),
     },
     {
       key: 'light',
-      icon: '☀️',
       title: t('profile.themeLight'),
       desc: t('profile.themeLightDesc'),
+      icon: (isSelected) => (
+        <Ionicons
+          name={isSelected ? 'sunny' : 'sunny-outline'}
+          size={20}
+          color={isSelected ? '#EAB308' : theme.colors.textMuted}
+        />
+      ),
     },
     {
       key: 'dark',
-      icon: '🌙',
       title: t('profile.themeDark'),
       desc: t('profile.themeDarkDesc'),
+      icon: (isSelected) => (
+        <Ionicons
+          name={isSelected ? 'moon' : 'moon-outline'}
+          size={20}
+          color={isSelected ? '#818CF8' : theme.colors.textMuted}
+        />
+      ),
     },
   ];
 
@@ -50,13 +71,22 @@ export function ThemeModal({ visible, onClose }: ThemeModalProps) {
         <Pressable style={styles.container} onPress={(e) => e.stopPropagation()}>
           {/* Header */}
           <View style={styles.header}>
-            <View style={styles.headerTextCol}>
-              <Text size="lead" weight="bold">
-                🎨 {t('profile.themeModalTitle')}
-              </Text>
-              <Text size="caption" tone="muted">
-                {t('profile.themeModalDesc')}
-              </Text>
+            <View style={styles.headerLeft}>
+              <View style={styles.iconBox}>
+                <Ionicons
+                  name="color-palette-outline"
+                  size={20}
+                  color={theme.colors.primary}
+                />
+              </View>
+              <View style={styles.headerTextCol}>
+                <Text size="lead" weight="bold">
+                  {t('profile.themeModalTitle')}
+                </Text>
+                <Text size="caption" tone="muted">
+                  {t('profile.themeModalDesc')}
+                </Text>
+              </View>
             </View>
             <Pressable
               onPress={onClose}
@@ -67,7 +97,7 @@ export function ThemeModal({ visible, onClose }: ThemeModalProps) {
                 styles.closeBtn,
                 pressed && styles.pressed,
               ]}>
-              <Text style={styles.closeBtnText}>✕</Text>
+              <Ionicons name="close" size={18} color={theme.colors.textMuted} />
             </Pressable>
           </View>
 
@@ -88,8 +118,12 @@ export function ThemeModal({ visible, onClose }: ThemeModalProps) {
                     pressed && styles.pressed,
                   ]}>
                   <View style={styles.optionLeft}>
-                    <View style={styles.iconCircle}>
-                      <Text style={styles.optionIcon}>{opt.icon}</Text>
+                    <View
+                      style={[
+                        styles.iconCircle,
+                        isSelected && styles.iconCircleActive,
+                      ]}>
+                      {opt.icon(isSelected)}
                     </View>
                     <View style={styles.optionInfo}>
                       <Text weight="semibold" style={styles.optionTitle}>
@@ -129,7 +163,7 @@ export function ThemeModal({ visible, onClose }: ThemeModalProps) {
       </Pressable>
     </Modal>
   );
-}
+};
 
 const styles = StyleSheet.create((theme) => ({
   overlay: {
@@ -156,13 +190,27 @@ const styles = StyleSheet.create((theme) => ({
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: theme.spacing.md,
   },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    flex: 1,
+  },
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: theme.colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerTextCol: {
     flex: 1,
-    gap: 4,
+    gap: 2,
   },
   closeBtn: {
     width: 32,
@@ -171,11 +219,6 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  closeBtnText: {
-    fontSize: 15,
-    color: theme.colors.textMuted,
-    fontWeight: 'bold',
   },
   optionsList: {
     gap: theme.spacing.sm,
@@ -209,8 +252,8 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionIcon: {
-    fontSize: 20,
+  iconCircleActive: {
+    backgroundColor: theme.colors.surface,
   },
   optionInfo: {
     flex: 1,
