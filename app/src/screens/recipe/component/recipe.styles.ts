@@ -1,18 +1,16 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-export const recipeStyles = StyleSheet.create((theme) => ({
+export const recipeStyles = StyleSheet.create((theme, rt) => ({
   screen: {
     flex: 1,
     backgroundColor: theme.colors.background,
   },
-  scrollContainer: {
-    paddingBottom: 120,
-  },
   heroContainer: {
     width: '100%',
-    height: 330,
+    height: 310,
     position: 'relative',
     backgroundColor: theme.colors.surfaceMuted,
+    overflow: 'hidden',
   },
   heroImage: {
     width: '100%',
@@ -42,6 +40,15 @@ export const recipeStyles = StyleSheet.create((theme) => ({
     shadowRadius: 8,
     elevation: 4,
   },
+  bodyCardWrapper: {
+    flex: 1,
+    marginTop: -32,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    backgroundColor: theme.colors.surface,
+    overflow: 'hidden',
+    zIndex: 5,
+  },
   bodyCard: {
     marginTop: -32,
     borderTopLeftRadius: 32,
@@ -49,6 +56,11 @@ export const recipeStyles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface,
     paddingHorizontal: 24,
     paddingTop: 28,
+  },
+  scrollContainer: {
+    paddingHorizontal: 24,
+    paddingTop: 28,
+    paddingBottom: 24,
   },
   titleBlock: {
     gap: 8,
@@ -148,21 +160,18 @@ export const recipeStyles = StyleSheet.create((theme) => ({
     marginLeft: 12,
   },
   bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     paddingHorizontal: 24,
     paddingTop: 12,
-    paddingBottom: 28,
+    paddingBottom: Math.max(rt.insets.bottom, 16),
     backgroundColor: theme.colors.surface,
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: -3 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.08,
     shadowRadius: 10,
-    elevation: 8,
+    elevation: 12,
+    zIndex: 10,
   },
   startCookingBtn: {
     height: 56,

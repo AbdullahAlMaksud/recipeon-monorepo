@@ -1,11 +1,32 @@
 import { Platform } from 'react-native';
 
+let Constants: any = null;
+try {
+  Constants = require('expo-constants')?.default || require('expo-constants');
+} catch {
+  // Safe fallback in test environments where expo native modules are not loaded
+}
+
 const ENV_API_URL = process.env.EXPO_PUBLIC_API_URL?.trim();
 
 // On Android emulator, 10.0.2.2 points to host machine (where server runs on port 8787)
 const LOCAL_EMULATOR_URL = 'http://10.0.2.2:8787';
 const LOCAL_HOST_URL = 'http://localhost:8787';
 const PROD_URL = 'https://patil-server.vercel.app';
+
+/**
+ * Determine dynamic host machine IP in development (works for physical phones over LAN too)
+ */
+export const getDevHostUrl = (): string => {
+  const hostUri = Constants?.expoConfig?.hostUri || Constants?.manifest?.debuggerHost;
+  if (hostUri) {
+    const ip = hostUri.split(':')[0];
+    if (ip && ip !== 'localhost' && ip !== '127.0.0.1') {
+      return `http://${ip}:8787`;
+    }
+  }
+  return Platform.OS === 'android' ? LOCAL_EMULATOR_URL : LOCAL_HOST_URL;
+};
 
 /**
  * Determine best initial Base URL
@@ -22,6 +43,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status?: number,
+    readonly code?: string,
+    readonly details?: any,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -72,39 +95,52 @@ const executeRequest = async <T>(path: string, options: RequestOptions = {}): Pr
 
     if (!res.ok) {
       const errData = await res.json().catch(() => null);
+      const code = errData?.error?.code || errData?.code;
       const msg =
         res.status === 429
           ? 'অনেকবার চেষ্টা করেছেন, একটু পরে আবার চেষ্টা করুন।'
-          : errData?.message || errData?.error || 'সার্ভার সমস্যা হয়েছে।';
-      throw new ApiError(msg, res.status);
+          : errData?.error?.message ||
+            errData?.message ||
+            errData?.error ||
+            (res.status === 404
+              ? `API লিঙ্ক পাওয়া যায়নি (${res.status})`
+              : `সার্ভার সমস্যা হয়েছে (${res.status})`);
+      throw new ApiError(msg, res.status, code, errData?.error?.details || errData?.details);
     }
 
     return (await res.json()) as T;
-  } catch (primaryErr) {
-    // If primary failed with network error and we are on Android in dev, try local emulator URL
-    const fallbackBase =
-      Platform.OS === 'android'
-        ? LOCAL_EMULATOR_URL
-        : Platform.OS === 'web'
-          ? LOCAL_HOST_URL
-          : PROD_URL;
+  } catch (primaryErr: any) {
+    // If primary failed with network error or 404/5xx in dev, try dev host / emulator fallbacks
+    const isRecoverableError =
+      !(primaryErr instanceof ApiError) ||
+      primaryErr.status === 404 ||
+      (typeof primaryErr.status === 'number' && primaryErr.status >= 500);
 
-    if (__DEV__ && BASE_URL !== fallbackBase) {
-      try {
-        const fallbackUrl = `${fallbackBase}${normalizedPath}`;
-        const fallbackRes = await fetchWithTimeout(fallbackUrl, {
-          ...options,
-          headers,
-          timeoutMs: 4000,
-        });
+    const devHostUrl = getDevHostUrl();
+    const fallbackCandidates = [
+      devHostUrl,
+      ...(Platform.OS === 'android' ? [LOCAL_EMULATOR_URL] : []),
+      LOCAL_HOST_URL,
+    ].filter((url, idx, arr) => url !== BASE_URL && arr.indexOf(url) === idx);
 
-        if (fallbackRes.ok) {
-          // Switch active base URL to working fallback
-          BASE_URL = fallbackBase;
-          return (await fallbackRes.json()) as T;
+    if (__DEV__ && isRecoverableError && fallbackCandidates.length > 0) {
+      for (const candidateBase of fallbackCandidates) {
+        try {
+          const fallbackUrl = `${candidateBase}${normalizedPath}`;
+          const fallbackRes = await fetchWithTimeout(fallbackUrl, {
+            ...options,
+            headers,
+            timeoutMs: 4000,
+          });
+
+          if (fallbackRes.ok) {
+            console.log(`[api-client] Switched active BASE_URL from ${BASE_URL} to fallback: ${candidateBase}`);
+            BASE_URL = candidateBase;
+            return (await fallbackRes.json()) as T;
+          }
+        } catch {
+          // Continue to next fallback candidate
         }
-      } catch {
-        // Fallback also failed, re-throw primary
       }
     }
 
@@ -112,13 +148,19 @@ const executeRequest = async <T>(path: string, options: RequestOptions = {}): Pr
   }
 };
 
+export interface ApiRequestConfig {
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+}
+
 /**
- * Centralized API client object providing standard get/post interfaces
+ * Centralized API client object providing standard get/post/put/patch/delete interfaces
  */
 export const apiClient = {
-  get: async <T = any>(path: string, config?: { timeoutMs?: number }): Promise<{ data: T }> => {
+  get: async <T = any>(path: string, config?: ApiRequestConfig): Promise<{ data: T }> => {
     const data = await executeRequest<T>(path, {
       method: 'GET',
+      headers: config?.headers,
       timeoutMs: config?.timeoutMs,
     });
     return { data };
@@ -127,13 +169,52 @@ export const apiClient = {
   post: async <T = any>(
     path: string,
     body?: any,
-    config?: { timeoutMs?: number },
+    config?: ApiRequestConfig,
   ): Promise<{ data: T }> => {
     const data = await executeRequest<T>(path, {
       method: 'POST',
+      headers: config?.headers,
       body: body ? JSON.stringify(body) : undefined,
       timeoutMs: config?.timeoutMs,
     });
     return { data };
   },
+
+  put: async <T = any>(
+    path: string,
+    body?: any,
+    config?: ApiRequestConfig,
+  ): Promise<{ data: T }> => {
+    const data = await executeRequest<T>(path, {
+      method: 'PUT',
+      headers: config?.headers,
+      body: body ? JSON.stringify(body) : undefined,
+      timeoutMs: config?.timeoutMs,
+    });
+    return { data };
+  },
+
+  patch: async <T = any>(
+    path: string,
+    body?: any,
+    config?: ApiRequestConfig,
+  ): Promise<{ data: T }> => {
+    const data = await executeRequest<T>(path, {
+      method: 'PATCH',
+      headers: config?.headers,
+      body: body ? JSON.stringify(body) : undefined,
+      timeoutMs: config?.timeoutMs,
+    });
+    return { data };
+  },
+
+  delete: async <T = any>(path: string, config?: ApiRequestConfig): Promise<{ data: T }> => {
+    const data = await executeRequest<T>(path, {
+      method: 'DELETE',
+      headers: config?.headers,
+      timeoutMs: config?.timeoutMs,
+    });
+    return { data };
+  },
 };
+

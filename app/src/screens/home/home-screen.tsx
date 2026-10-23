@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
+import { LayoutChangeEvent, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   Extrapolation,
@@ -13,7 +13,7 @@ import { UnistylesRuntime } from 'react-native-unistyles';
 
 import { FEATURED_ORDER } from '@/lib/ingredient-images';
 import type { Category, Ingredient } from '@/lib/types';
-import { useIngredients, type IngredientFilterOptions } from '@/services';
+import { useIngredients, useSync, type IngredientFilterOptions } from '@/services';
 import { useFridge } from '@/store/fridge';
 import {
   HomeBottomBar,
@@ -45,7 +45,7 @@ export const HomeScreen = () => {
 
   const [filterOptions, setFilterOptions] = useState<IngredientFilterOptions>({
     category: 'all',
-    staple: 'false',
+    staple: 'all',
     sortBy: 'category',
     order: 'asc',
   });
@@ -63,6 +63,7 @@ export const HomeScreen = () => {
 
   // Fetch from server / local fallback with TanStack Query
   const { data, isPending, isError, error, refetch } = useIngredients(effectiveFilterParams);
+  const { isSyncing, sync: triggerSync } = useSync();
 
   // Sort and display featured ingredients cleanly
   const displayedItems = useMemo(() => {
@@ -213,6 +214,15 @@ export const HomeScreen = () => {
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
+        refreshControl={
+          <RefreshControl
+            refreshing={isSyncing}
+            onRefresh={() => {
+              triggerSync(true);
+              refetch();
+            }}
+          />
+        }
         onScroll={onScroll}>
         {/* Ingredient Cards Grid */}
         <HomeIngredientGrid
@@ -223,7 +233,10 @@ export const HomeScreen = () => {
           isPending={isPending}
           isError={isError}
           error={error}
-          onRetry={() => refetch()}
+          onRetry={() => {
+            triggerSync(true);
+            refetch();
+          }}
           currentLang={currentLang}
         />
       </Animated.ScrollView>

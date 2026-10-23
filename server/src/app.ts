@@ -27,6 +27,8 @@ import {
   type SuggestedRecipe,
   type SuggestResponse,
 } from './schema';
+import v2App from './modules/v2';
+
 
 const getStaples = () => INGREDIENTS.filter((i) => i.staple);
 const MAX_CATALOG_RESULTS = 10;
@@ -190,6 +192,9 @@ app.use('*', async (c, next) => {
   }
   await next();
 });
+
+// V2 Modular API namespace
+app.route('/api/v2', v2App);
 
 app.get('/', (c) => {
   return c.json({

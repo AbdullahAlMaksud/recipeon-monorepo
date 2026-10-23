@@ -3044,7 +3044,7 @@ var cors = (options) => {
 };
 
 // src/app.ts
-import { ObjectId } from "mongodb";
+import { ObjectId as ObjectId3 } from "mongodb";
 
 // src/ai.ts
 import { GoogleGenAI, Type } from "@google/genai";
@@ -23123,6 +23123,9 @@ async function connectDb() {
     return null;
   }
 }
+function getDb() {
+  return db;
+}
 function getIngredientsCollection() {
   return db ? db.collection("ingredients") : null;
 }
@@ -23132,10 +23135,14 @@ function getRecipesCollection() {
 function getAiRecipesCollection() {
   return db ? db.collection("ai_recipes") : null;
 }
+var aiRecipeSavedHooks = [];
+function onAiRecipeSaved(hook) {
+  aiRecipeSavedHooks.push(hook);
+}
 async function saveAiRecipes(aiRecipes, selectedIngredients) {
   if (!db) await connectDb();
   const col = getAiRecipesCollection();
-  if (!col || aiRecipes.length === 0) return 0;
+  if (aiRecipes.length === 0) return 0;
   try {
     for (const r of aiRecipes) {
       const doc = {
@@ -23156,13 +23163,24 @@ async function saveAiRecipes(aiRecipes, selectedIngredients) {
         selectedIngredients,
         createdAt: /* @__PURE__ */ new Date()
       };
-      await col.updateOne(
-        { recipeId: r.id },
-        { $set: { ...doc, source: "ai", isAi: true } },
-        { upsert: true }
-      );
+      if (col) {
+        await col.updateOne(
+          { recipeId: r.id },
+          { $set: { ...doc, source: "ai", isAi: true } },
+          { upsert: true }
+        );
+      }
+      for (const hook of aiRecipeSavedHooks) {
+        try {
+          await hook(doc);
+        } catch (hookErr) {
+          console.warn("[db] onAiRecipeSaved hook notice:", hookErr.message);
+        }
+      }
     }
-    console.log(`[db] Saved ${aiRecipes.length} AI recipe(s) to ai_recipes collection.`);
+    if (col) {
+      console.log(`[db] Saved ${aiRecipes.length} AI recipe(s) to ai_recipes collection.`);
+    }
     return aiRecipes.length;
   } catch (err) {
     console.warn("[db] Failed to save AI recipes to MongoDB:", err.message);
@@ -23406,6 +23424,1706 @@ function rateLimit(limit, windowMs) {
   };
 }
 
+// src/modules/v2/repositories/recipes.repository.ts
+import { ObjectId } from "mongodb";
+
+// src/modules/v2/utils/image.ts
+var DEFAULT_IMAGE_BASE_URL = "https://raw.githubusercontent.com/OWNER/rannabanna-assets/main";
+function getImageBaseUrl() {
+  const url2 = process.env.IMAGE_BASE_URL?.trim();
+  if (url2 && url2.length > 0) {
+    return url2.replace(/\/+$/, "");
+  }
+  return DEFAULT_IMAGE_BASE_URL;
+}
+function validateImageKey(key) {
+  if (typeof key !== "string") {
+    return { valid: false, reason: "Image key must be a string" };
+  }
+  const trimmed = key.trim();
+  if (!trimmed) {
+    return { valid: false, reason: "Image key cannot be empty" };
+  }
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) || trimmed.startsWith("//")) {
+    return { valid: false, reason: "Absolute protocol URLs are not allowed as image keys" };
+  }
+  if (trimmed.includes("?") || trimmed.includes("#")) {
+    return { valid: false, reason: "Query strings and URL fragments are not allowed in image keys" };
+  }
+  if (trimmed.includes("\\")) {
+    return { valid: false, reason: "Backslashes are not allowed in image keys" };
+  }
+  const withLeadingSlash = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  const segments = withLeadingSlash.split("/").filter(Boolean);
+  for (const seg of segments) {
+    if (seg === "." || seg === "..") {
+      return { valid: false, reason: 'Path traversal segments (".." or ".") are not allowed' };
+    }
+  }
+  if (segments[0] !== "image") {
+    return { valid: false, reason: 'Image key must start with "/image/"' };
+  }
+  if (!/^\/image\/[a-zA-Z0-9_\-./]+$/.test(withLeadingSlash)) {
+    return { valid: false, reason: "Image key contains invalid characters" };
+  }
+  if (!/\.(png|jpg|jpeg|webp|svg)$/i.test(withLeadingSlash)) {
+    return { valid: false, reason: "Image key must have a valid image extension (.png, .jpg, .jpeg, .webp, .svg)" };
+  }
+  return { valid: true, normalizedKey: withLeadingSlash };
+}
+function resolveImageUrl(key) {
+  if (!key || typeof key !== "string") {
+    return void 0;
+  }
+  const trimmed = key.trim();
+  if (!trimmed) {
+    return void 0;
+  }
+  const validation = validateImageKey(trimmed);
+  if (validation.valid && validation.normalizedKey) {
+    const baseUrl = getImageBaseUrl();
+    const cleanKey = validation.normalizedKey.replace(/^\/+/, "");
+    return `${baseUrl}/${cleanKey}`;
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return void 0;
+}
+var CANONICAL_IMAGE_KEYS = {
+  // Recipes
+  "dimer-jhol": "/image/recipe/egg-curry.png",
+  "egg-curry": "/image/recipe/egg-curry.png",
+  "aloo-bhorta": "/image/recipe/aloo-bhorta.png",
+  "khichuri": "/image/recipe/khichuri.png",
+  // Eggs
+  "egg": "/image/egg/egg.png",
+  "egg-boiled": "/image/egg/egg-boiled.png",
+  // Vegetables
+  "potato": "/image/vegetable/potato.png",
+  "onion": "/image/vegetable/onion.png",
+  "tomato": "/image/vegetable/tomato.png",
+  "brinjal": "/image/vegetable/brinjal.png",
+  "cauliflower": "/image/vegetable/cauliflower.png",
+  "cabbage": "/image/vegetable/cabbage.png",
+  "carrot": "/image/vegetable/carrot.png",
+  "spinach": "/image/vegetable/spinach.png",
+  "green-chili": "/image/vegetable/green-chili.png",
+  // Fish
+  "hilsa": "/image/fish/hilsa.png",
+  "rui-fish": "/image/fish/rui.png",
+  "rui": "/image/fish/rui.png",
+  "shrimp": "/image/fish/shrimp.png",
+  // Meat
+  "chicken": "/image/meat/chicken.png",
+  "beef": "/image/meat/beef.png",
+  // Ingredients / Grains / Lentils
+  "rice": "/image/ingredient/rice.png",
+  "red-lentil": "/image/ingredient/lentil.png",
+  "moong-dal": "/image/ingredient/moong-dal.png",
+  // Staples
+  "oil": "/image/ingredient/oil.png",
+  "salt": "/image/ingredient/salt.png",
+  "turmeric": "/image/ingredient/turmeric.png"
+};
+function deriveImageKey(currentImage, slugOrId, category) {
+  if (currentImage) {
+    const v = validateImageKey(currentImage);
+    if (v.valid && v.normalizedKey) {
+      return v.normalizedKey;
+    }
+  }
+  if (slugOrId) {
+    const canonical = CANONICAL_IMAGE_KEYS[slugOrId.toLowerCase()];
+    if (canonical) return canonical;
+  }
+  if (slugOrId && category) {
+    const safeCat = category.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const safeSlug = slugOrId.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    return `/image/${safeCat}/${safeSlug}.png`;
+  }
+  return void 0;
+}
+
+// src/modules/v2/repositories/recipes.repository.ts
+var RecipesRepository = class {
+  getCollection() {
+    return getRecipesCollection();
+  }
+  /**
+   * Safely normalize a raw DB or catalog recipe document into a typed V2Recipe
+   */
+  mapDocToV2Recipe(doc) {
+    const id = doc.slug || doc.id || doc.recipeId || String(doc._id || "");
+    const slug = doc.slug || doc.id || doc.recipeId || id;
+    const cover = Array.isArray(doc.coverImages) && doc.coverImages[0] || doc.image || "";
+    const coverImages = Array.isArray(doc.coverImages) && doc.coverImages.length > 0 ? doc.coverImages : cover ? [cover] : [];
+    const isAi = Boolean(
+      doc.sourceType === "ai" || doc.source === "ai" || doc.isAi === true || typeof doc.recipeId === "string" && doc.recipeId.startsWith("ai-") || typeof doc.id === "string" && doc.id.startsWith("ai-")
+    );
+    const rawRecipeImage = doc.image || cover;
+    const recipeImageKey = deriveImageKey(rawRecipeImage, slug, "recipe") || rawRecipeImage || "";
+    const resolvedRecipeImageUrl = resolveImageUrl(recipeImageKey);
+    const enrichedIngredients = (doc.ingredients || []).map((i) => {
+      const ingSlug = i.ingredientSlug || i.itemId || "";
+      const ing = INGREDIENTS_BY_ID.get(ingSlug) || INGREDIENTS_BY_ID.get(ingSlug.toLowerCase()) || (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId) : void 0) || (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId.toLowerCase()) : void 0);
+      const rawImg = i.image || i.imageUrl || ing?.image || "";
+      const ingKey = deriveImageKey(rawImg, ingSlug, ing?.category || "ingredient") || rawImg;
+      const ingUrl = resolveImageUrl(ingKey);
+      return {
+        ingredientId: i.itemId || ingSlug,
+        ingredientSlug: ingSlug,
+        nameBn: i.nameBn || ing?.nameBn || ingSlug,
+        nameEn: ing?.nameEn || i.nameEn || "",
+        qtyBn: i.qtyBn || "",
+        optional: Boolean(i.optional),
+        staple: Boolean(ing?.staple || i.staple),
+        image: ingKey,
+        imageUrl: ingUrl
+      };
+    });
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const createdAt = doc.createdAt ? doc.createdAt instanceof Date ? doc.createdAt.toISOString() : String(doc.createdAt) : nowIso;
+    const updatedAt = doc.updatedAt ? doc.updatedAt instanceof Date ? doc.updatedAt.toISOString() : String(doc.updatedAt) : createdAt;
+    const videoQuery = doc.videoQuery || `${doc.nameBn} \u09B0\u09C7\u09B8\u09BF\u09AA\u09BF`;
+    const videoUrl = doc.videoUrl || youtubeSearchUrl(videoQuery);
+    return {
+      _id: doc._id ? String(doc._id) : void 0,
+      id,
+      slug,
+      nameBn: doc.nameBn,
+      nameEn: doc.nameEn || "",
+      emoji: doc.emoji,
+      descriptionBn: doc.descriptionBn || "",
+      cookTimeMin: Number(doc.cookTimeMin) || 30,
+      servings: Number(doc.servings) || 2,
+      difficulty: doc.difficulty || "medium",
+      sourceType: doc.sourceType === "ai" || isAi ? "ai" : "manual",
+      isVerified: Boolean(doc.isVerified),
+      averageRating: typeof doc.averageRating === "number" ? doc.averageRating : 0,
+      ratingCount: typeof doc.ratingCount === "number" ? Math.max(0, Math.floor(doc.ratingCount)) : 0,
+      image: recipeImageKey,
+      imageUrl: resolvedRecipeImageUrl,
+      coverImage: resolvedRecipeImageUrl || cover,
+      coverImages: coverImages.length > 0 ? coverImages : resolvedRecipeImageUrl ? [resolvedRecipeImageUrl] : [],
+      ingredients: enrichedIngredients,
+      stepsBn: Array.isArray(doc.stepsBn) ? doc.stepsBn : [],
+      tipsBn: doc.tipsBn || "",
+      videoQuery,
+      videoUrl,
+      nutrition: doc.nutrition,
+      createdAt,
+      updatedAt
+    };
+  }
+  /**
+   * Find recipe by id, slug, or MongoDB _id
+   */
+  async findById(id) {
+    const col = this.getCollection();
+    if (col) {
+      try {
+        const conditions = [{ slug: id }, { id }, { _id: id }];
+        if (ObjectId.isValid(id)) {
+          conditions.push({ _id: new ObjectId(id) });
+        }
+        const doc = await col.findOne({ $or: conditions });
+        if (doc) return this.mapDocToV2Recipe(doc);
+      } catch (err) {
+        console.warn("[RecipesRepository] findById error:", err.message);
+      }
+    }
+    const fallback = RECIPES.find((r) => r.slug === id || r.id === id || r._id === id);
+    return fallback ? this.mapDocToV2Recipe(fallback) : null;
+  }
+  /**
+   * List recipes with pagination, filtering, and ingredient matching
+   */
+  async list(query) {
+    const col = this.getCollection();
+    const search = query.search || query.q || "";
+    const selectedIngredients = query.ingredients ? query.ingredients.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) : [];
+    const selectedSet = new Set(selectedIngredients);
+    if (col) {
+      try {
+        const filter = {};
+        if (search) {
+          const regex = new RegExp(search, "i");
+          filter.$or = [
+            { nameBn: { $regex: regex } },
+            { nameEn: { $regex: regex } },
+            { slug: { $regex: regex } }
+          ];
+        }
+        if (query.sourceType && query.sourceType !== "all") {
+          if (query.sourceType === "ai") {
+            filter.$or = [
+              { sourceType: "ai" },
+              { source: "ai" },
+              { isAi: true }
+            ];
+          } else {
+            filter.$and = [
+              { sourceType: { $ne: "ai" } },
+              { source: { $ne: "ai" } },
+              { isAi: { $ne: true } }
+            ];
+          }
+        }
+        if (query.isVerified !== "all") {
+          filter.isVerified = query.isVerified === "true";
+        }
+        if (selectedIngredients.length > 0) {
+          filter.$or = [
+            { "ingredients.ingredientSlug": { $in: selectedIngredients } },
+            { "ingredients.itemId": { $in: selectedIngredients } }
+          ];
+        }
+        const sortOptions = {};
+        const sortOrder2 = query.sortOrder === "desc" ? -1 : 1;
+        if (query.sortBy === "time") {
+          sortOptions.cookTimeMin = sortOrder2;
+        } else if (query.sortBy === "rating") {
+          sortOptions.averageRating = sortOrder2;
+          sortOptions.ratingCount = sortOrder2;
+        } else if (query.sortBy === "createdAt") {
+          sortOptions.createdAt = sortOrder2;
+        } else if (query.sortBy === "difficulty") {
+          sortOptions.difficulty = sortOrder2;
+        } else {
+          sortOptions.nameBn = sortOrder2;
+        }
+        const skip2 = (query.page - 1) * query.limit;
+        const [docs, total2] = await Promise.all([
+          col.find(filter).sort(sortOptions).skip(skip2).limit(query.limit).toArray(),
+          col.countDocuments(filter)
+        ]);
+        return {
+          items: docs.map((doc) => this.mapDocToV2Recipe(doc)),
+          total: total2
+        };
+      } catch (err) {
+        console.warn("[RecipesRepository] MongoDB list query error, using in-memory fallback:", err.message);
+      }
+    }
+    let list = RECIPES.map((r) => this.mapDocToV2Recipe(r));
+    if (search) {
+      const s = search.toLowerCase();
+      list = list.filter(
+        (r) => r.nameBn.includes(s) || r.nameEn.toLowerCase().includes(s) || r.slug.toLowerCase().includes(s)
+      );
+    }
+    if (query.sourceType !== "all") {
+      list = list.filter((r) => r.sourceType === query.sourceType);
+    }
+    if (query.isVerified !== "all") {
+      const verifiedBool = query.isVerified === "true";
+      list = list.filter((r) => r.isVerified === verifiedBool);
+    }
+    if (selectedSet.size > 0) {
+      list = list.filter(
+        (r) => r.ingredients.some(
+          (i) => selectedSet.has(i.ingredientId.toLowerCase()) || selectedSet.has(i.ingredientSlug.toLowerCase())
+        )
+      );
+    }
+    const sortOrder = query.sortOrder === "desc" ? -1 : 1;
+    list.sort((a, b) => {
+      if (query.sortBy === "time") {
+        return (a.cookTimeMin - b.cookTimeMin) * sortOrder;
+      }
+      if (query.sortBy === "rating") {
+        return (a.averageRating - b.averageRating) * sortOrder;
+      }
+      if (query.sortBy === "createdAt") {
+        return (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) * sortOrder;
+      }
+      return a.nameBn.localeCompare(b.nameBn) * sortOrder;
+    });
+    const total = list.length;
+    const skip = (query.page - 1) * query.limit;
+    const items = list.slice(skip, skip + query.limit);
+    return { items, total };
+  }
+  /**
+   * Get all recipes for sync bootstrap
+   */
+  async getAllForSync(page, limit) {
+    const col = this.getCollection();
+    if (col) {
+      try {
+        const total = await col.countDocuments({});
+        let cursor = col.find({}).sort({ _id: 1 });
+        if (page && limit) {
+          cursor = cursor.skip((page - 1) * limit).limit(limit);
+        }
+        const docs = await cursor.toArray();
+        return {
+          items: docs.map((doc) => this.mapDocToV2Recipe(doc)),
+          total
+        };
+      } catch (err) {
+        console.warn("[RecipesRepository] getAllForSync error:", err.message);
+      }
+    }
+    const all = RECIPES.map((r) => this.mapDocToV2Recipe(r));
+    if (page && limit) {
+      const skip = (page - 1) * limit;
+      return {
+        items: all.slice(skip, skip + limit),
+        total: all.length
+      };
+    }
+    return { items: all, total: all.length };
+  }
+  /**
+   * Update recipe verification status
+   */
+  async updateVerification(id, isVerified) {
+    const col = this.getCollection();
+    const updatedAt = /* @__PURE__ */ new Date();
+    if (col) {
+      try {
+        const conditions = [{ slug: id }, { id }, { _id: id }];
+        if (ObjectId.isValid(id)) {
+          conditions.push({ _id: new ObjectId(id) });
+        }
+        const res = await col.findOneAndUpdate(
+          { $or: conditions },
+          { $set: { isVerified, updatedAt } },
+          { returnDocument: "after" }
+        );
+        if (res) return this.mapDocToV2Recipe(res);
+      } catch (err) {
+        console.warn("[RecipesRepository] updateVerification error:", err.message);
+      }
+    }
+    const target = RECIPES.find((r) => r.slug === id || r.id === id || r._id === id);
+    if (target) {
+      target.isVerified = isVerified;
+      target.updatedAt = updatedAt;
+      return this.mapDocToV2Recipe(target);
+    }
+    return null;
+  }
+  /**
+   * Update recipe rating aggregates
+   */
+  async updateRatingAggregate(id, averageRating, ratingCount) {
+    const col = this.getCollection();
+    const updatedAt = /* @__PURE__ */ new Date();
+    if (col) {
+      try {
+        const conditions = [{ slug: id }, { id }, { _id: id }];
+        if (ObjectId.isValid(id)) {
+          conditions.push({ _id: new ObjectId(id) });
+        }
+        const res = await col.findOneAndUpdate(
+          { $or: conditions },
+          { $set: { averageRating, ratingCount, updatedAt } },
+          { returnDocument: "after" }
+        );
+        if (res) return this.mapDocToV2Recipe(res);
+      } catch (err) {
+        console.warn("[RecipesRepository] updateRatingAggregate error:", err.message);
+      }
+    }
+    const target = RECIPES.find((r) => r.slug === id || r.id === id || r._id === id);
+    if (target) {
+      target.averageRating = averageRating;
+      target.ratingCount = ratingCount;
+      target.updatedAt = updatedAt;
+      return this.mapDocToV2Recipe(target);
+    }
+    return null;
+  }
+  /**
+   * Ensure a recipe exists in the database. If not found, creates a stub recipe
+   * so ratings, reviews, and sync records can be attached to it (e.g. AI-generated recipes).
+   */
+  async ensureRecipe(id, nameBn, sourceType = "ai") {
+    const existing = await this.findById(id);
+    if (existing) return existing;
+    const col = this.getCollection();
+    const now = /* @__PURE__ */ new Date();
+    const newDoc = {
+      id,
+      slug: id,
+      nameBn: nameBn || id,
+      nameEn: "",
+      descriptionBn: "",
+      cookTimeMin: 25,
+      servings: 2,
+      difficulty: "easy",
+      sourceType: sourceType === "ai" ? "ai" : "manual",
+      isVerified: false,
+      averageRating: 0,
+      ratingCount: 0,
+      image: "",
+      coverImages: [],
+      ingredients: [],
+      stepsBn: [],
+      createdAt: now,
+      updatedAt: now
+    };
+    if (col) {
+      try {
+        await col.updateOne(
+          { $or: [{ slug: id }, { id }] },
+          { $setOnInsert: newDoc },
+          { upsert: true }
+        );
+        const created = await col.findOne({ $or: [{ slug: id }, { id }] });
+        if (created) return this.mapDocToV2Recipe(created);
+      } catch (err) {
+        console.warn("[RecipesRepository] ensureRecipe mongo error:", err.message);
+      }
+    }
+    RECIPES.push(newDoc);
+    return this.mapDocToV2Recipe(newDoc);
+  }
+  /**
+   * Delete a recipe by ID (used for tombstone change tracking)
+   */
+  async deleteById(id) {
+    const col = this.getCollection();
+    if (col) {
+      try {
+        const conditions = [{ slug: id }, { id }, { _id: id }];
+        if (ObjectId.isValid(id)) {
+          conditions.push({ _id: new ObjectId(id) });
+        }
+        const res = await col.deleteOne({ $or: conditions });
+        return (res.deletedCount || 0) > 0;
+      } catch (err) {
+        console.warn("[RecipesRepository] deleteById error:", err.message);
+      }
+    }
+    const idx = RECIPES.findIndex((r) => r.slug === id || r.id === id || r._id === id);
+    if (idx !== -1) {
+      RECIPES.splice(idx, 1);
+      return true;
+    }
+    return false;
+  }
+};
+var recipesRepository = new RecipesRepository();
+
+// src/modules/v2/repositories/ingredients.repository.ts
+import { ObjectId as ObjectId2 } from "mongodb";
+var IngredientsRepository = class {
+  getCollection() {
+    return getIngredientsCollection();
+  }
+  mapDocToV2Ingredient(doc) {
+    const id = doc.slug || doc.id || String(doc._id || "");
+    const slug = doc.slug || doc.id || id;
+    const isStaple = Boolean(doc.staple || doc.category === "staple");
+    const rawImg = doc.image || "";
+    const imageKey = deriveImageKey(rawImg, slug, doc.category) || rawImg;
+    const resolvedUrl = resolveImageUrl(imageKey);
+    return {
+      _id: doc._id ? String(doc._id) : void 0,
+      id,
+      slug,
+      nameBn: doc.nameBn,
+      nameEn: doc.nameEn || "",
+      category: doc.category || "other",
+      image: imageKey,
+      imageUrl: resolvedUrl,
+      emoji: doc.emoji || "",
+      staple: isStaple,
+      createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : doc.createdAt,
+      updatedAt: doc.updatedAt instanceof Date ? doc.updatedAt.toISOString() : doc.updatedAt
+    };
+  }
+  async findById(id) {
+    const col = this.getCollection();
+    if (col) {
+      try {
+        const conditions = [{ slug: id }, { id }, { _id: id }];
+        if (ObjectId2.isValid(id)) {
+          conditions.push({ _id: new ObjectId2(id) });
+        }
+        const doc = await col.findOne({ $or: conditions });
+        if (doc) return this.mapDocToV2Ingredient(doc);
+      } catch (err) {
+        console.warn("[IngredientsRepository] findById error:", err.message);
+      }
+    }
+    const fallback = INGREDIENTS.find((i) => i.slug === id || i.id === id || i._id === id);
+    return fallback ? this.mapDocToV2Ingredient(fallback) : null;
+  }
+  async list(query) {
+    const col = this.getCollection();
+    const search = query.search || query.q || "";
+    const paginate = query.paginate;
+    if (col) {
+      try {
+        const filter = {};
+        if (search) {
+          const regex = new RegExp(search, "i");
+          filter.$or = [
+            { nameBn: { $regex: regex } },
+            { nameEn: { $regex: regex } },
+            { slug: { $regex: regex } }
+          ];
+        }
+        if (query.category && query.category !== "all") {
+          filter.category = query.category;
+        }
+        if (query.staple === "false") {
+          filter.staple = { $ne: true };
+          filter.category = { $ne: "staple" };
+        } else if (query.staple === "true") {
+          filter.$or = [{ staple: true }, { category: "staple" }];
+        }
+        const sortOptions = {};
+        const sortOrder2 = query.sortOrder === "desc" ? -1 : 1;
+        if (query.sortBy === "nameEn") {
+          sortOptions.nameEn = sortOrder2;
+        } else if (query.sortBy === "nameBn") {
+          sortOptions.nameBn = sortOrder2;
+        } else {
+          sortOptions.category = sortOrder2;
+          sortOptions.nameBn = 1;
+        }
+        const limit2 = paginate ? query.limit : 1e3;
+        const skip2 = paginate ? (query.page - 1) * limit2 : 0;
+        const [docs, total2] = await Promise.all([
+          col.find(filter).sort(sortOptions).skip(skip2).limit(limit2).toArray(),
+          col.countDocuments(filter)
+        ]);
+        return {
+          items: docs.map((doc) => this.mapDocToV2Ingredient(doc)),
+          total: total2
+        };
+      } catch (err) {
+        console.warn("[IngredientsRepository] MongoDB list query error, using fallback:", err.message);
+      }
+    }
+    let list = INGREDIENTS.map((i) => this.mapDocToV2Ingredient(i));
+    if (search) {
+      const s = search.toLowerCase();
+      list = list.filter(
+        (i) => i.nameBn.includes(s) || i.nameEn.toLowerCase().includes(s) || i.slug.toLowerCase().includes(s)
+      );
+    }
+    if (query.category && query.category !== "all") {
+      list = list.filter((i) => i.category === query.category);
+    }
+    if (query.staple === "false") {
+      list = list.filter((i) => !i.staple);
+    } else if (query.staple === "true") {
+      list = list.filter((i) => i.staple);
+    }
+    const sortOrder = query.sortOrder === "desc" ? -1 : 1;
+    list.sort((a, b) => {
+      if (query.sortBy === "nameEn") {
+        return a.nameEn.localeCompare(b.nameEn) * sortOrder;
+      }
+      if (query.sortBy === "nameBn") {
+        return a.nameBn.localeCompare(b.nameBn) * sortOrder;
+      }
+      const cmp = a.category.localeCompare(b.category);
+      return sortOrder === 1 ? cmp || a.nameBn.localeCompare(b.nameBn) : -cmp;
+    });
+    const total = list.length;
+    const limit = paginate ? query.limit : total;
+    const skip = paginate ? (query.page - 1) * limit : 0;
+    const items = list.slice(skip, skip + limit);
+    return { items, total };
+  }
+  async getAllForSync() {
+    const col = this.getCollection();
+    if (col) {
+      try {
+        const docs = await col.find({}).sort({ category: 1, nameBn: 1 }).toArray();
+        if (docs.length > 0) {
+          return docs.map((doc) => this.mapDocToV2Ingredient(doc));
+        }
+      } catch (err) {
+        console.warn("[IngredientsRepository] getAllForSync error:", err.message);
+      }
+    }
+    return INGREDIENTS.map((i) => this.mapDocToV2Ingredient(i));
+  }
+  async getCategories() {
+    const all = await this.getAllForSync();
+    const map2 = /* @__PURE__ */ new Map();
+    for (const item of all) {
+      const cat = item.category || "other";
+      map2.set(cat, (map2.get(cat) || 0) + 1);
+    }
+    return Array.from(map2.entries()).map(([id, count]) => ({
+      id,
+      name: id,
+      count
+    }));
+  }
+};
+var ingredientsRepository = new IngredientsRepository();
+
+// src/modules/v2/repositories/sync.repository.ts
+var inMemorySeq = 0;
+var inMemoryChanges = [];
+var SyncRepository = class {
+  getChangesCollection() {
+    const db2 = getDb();
+    return db2 ? db2.collection("sync_changes") : null;
+  }
+  getSequenceCollection() {
+    const db2 = getDb();
+    return db2 ? db2.collection("sync_sequence") : null;
+  }
+  /**
+   * Atomically generate the next strictly increasing sequence number
+   */
+  async getNextSeq() {
+    const seqCol = this.getSequenceCollection();
+    if (seqCol) {
+      try {
+        const res = await seqCol.findOneAndUpdate(
+          { _id: "change_seq" },
+          { $inc: { value: 1 } },
+          { upsert: true, returnDocument: "after" }
+        );
+        if (res && typeof res.value === "number") {
+          return res.value;
+        }
+      } catch (err) {
+        console.warn("[SyncRepository] Failed to get sequence from MongoDB, using fallback:", err.message);
+      }
+    }
+    inMemorySeq += 1;
+    return inMemorySeq;
+  }
+  /**
+   * Get current highest sequence number (snapshot position)
+   */
+  async getLatestSeq() {
+    const seqCol = this.getSequenceCollection();
+    if (seqCol) {
+      try {
+        const doc = await seqCol.findOne({ _id: "change_seq" });
+        if (doc && typeof doc.value === "number") {
+          return doc.value;
+        }
+      } catch {
+      }
+    }
+    return inMemorySeq;
+  }
+  /**
+   * Record a mutation for synchronization
+   */
+  async recordChange(entityType, entityId, operation, data) {
+    const seq = await this.getNextSeq();
+    const timestamp = (/* @__PURE__ */ new Date()).toISOString();
+    const change = {
+      seq,
+      entityType,
+      entityId,
+      operation,
+      data,
+      timestamp
+    };
+    const changesCol = this.getChangesCollection();
+    if (changesCol) {
+      try {
+        await changesCol.insertOne({
+          seq,
+          entityType,
+          entityId,
+          operation,
+          data,
+          timestamp: new Date(timestamp)
+        });
+      } catch (err) {
+        console.warn("[SyncRepository] MongoDB insert change failed, keeping in memory:", err.message);
+      }
+    }
+    inMemoryChanges.push(change);
+    return change;
+  }
+  /**
+   * Retrieve changes strictly greater than fromSeq
+   */
+  async getChangesSince(fromSeq, limit) {
+    const changesCol = this.getChangesCollection();
+    if (changesCol) {
+      try {
+        const docs = await changesCol.find({ seq: { $gt: fromSeq } }).sort({ seq: 1 }).limit(limit).toArray();
+        if (docs.length > 0) {
+          return docs.map((doc) => ({
+            seq: doc.seq,
+            entityType: doc.entityType,
+            entityId: doc.entityId,
+            operation: doc.operation,
+            data: doc.data,
+            timestamp: doc.timestamp instanceof Date ? doc.timestamp.toISOString() : String(doc.timestamp)
+          }));
+        }
+      } catch (err) {
+        console.warn("[SyncRepository] MongoDB getChangesSince failed, using memory fallback:", err.message);
+      }
+    }
+    return inMemoryChanges.filter((c) => c.seq > fromSeq).sort((a, b) => a.seq - b.seq).slice(0, limit);
+  }
+  /**
+   * Count changes strictly greater than fromSeq
+   */
+  async countChangesSince(fromSeq) {
+    const changesCol = this.getChangesCollection();
+    if (changesCol) {
+      try {
+        return await changesCol.countDocuments({ seq: { $gt: fromSeq } });
+      } catch {
+      }
+    }
+    return inMemoryChanges.filter((c) => c.seq > fromSeq).length;
+  }
+  /**
+   * Get lowest sequence number currently available in the change log
+   */
+  async getMinSeq() {
+    const changesCol = this.getChangesCollection();
+    if (changesCol) {
+      try {
+        const oldestDoc = await changesCol.find({}).sort({ seq: 1 }).limit(1).toArray();
+        if (oldestDoc.length > 0 && typeof oldestDoc[0].seq === "number") {
+          return oldestDoc[0].seq;
+        }
+      } catch {
+      }
+    }
+    if (inMemoryChanges.length > 0) {
+      return inMemoryChanges[0].seq;
+    }
+    return 1;
+  }
+  /**
+   * Purge changes older than a specific sequence (for retention/expiration testing)
+   */
+  async purgeChangesBefore(seq) {
+    const changesCol = this.getChangesCollection();
+    if (changesCol) {
+      try {
+        await changesCol.deleteMany({ seq: { $lt: seq } });
+      } catch {
+      }
+    }
+    const remaining = inMemoryChanges.filter((c) => c.seq >= seq);
+    inMemoryChanges.length = 0;
+    inMemoryChanges.push(...remaining);
+  }
+  /**
+   * For testing or reset
+   */
+  clearInMemory() {
+    inMemorySeq = 0;
+    inMemoryChanges.length = 0;
+  }
+};
+var syncRepository = new SyncRepository();
+
+// src/modules/v2/utils/cursor.ts
+var MAX_CURSOR_AGE_MS = 30 * 24 * 60 * 60 * 1e3;
+function encodeCursor(seq, timestamp) {
+  const payload = {
+    seq: Math.max(0, Math.floor(seq)),
+    v: 2,
+    t: timestamp ?? Date.now()
+  };
+  return Buffer.from(JSON.stringify(payload), "utf-8").toString("base64url");
+}
+function decodeCursor(cursorStr) {
+  if (!cursorStr || cursorStr.trim() === "" || cursorStr === "0") {
+    return { valid: true, cursor: { seq: 0, v: 2 } };
+  }
+  try {
+    const raw2 = Buffer.from(cursorStr.trim(), "base64url").toString("utf-8");
+    const parsed = JSON.parse(raw2);
+    if (typeof parsed !== "object" || parsed === null || typeof parsed.seq !== "number" || !Number.isFinite(parsed.seq) || parsed.seq < 0) {
+      return {
+        valid: false,
+        cursor: { seq: 0, v: 0 },
+        error: 'Malformed cursor payload: "seq" must be a non-negative number'
+      };
+    }
+    const seq = Math.floor(parsed.seq);
+    const v = typeof parsed.v === "number" ? parsed.v : 1;
+    const t = typeof parsed.t === "number" ? parsed.t : void 0;
+    if (parsed.expired === true || t && Date.now() - t > MAX_CURSOR_AGE_MS) {
+      return {
+        valid: false,
+        isExpired: true,
+        cursor: { seq, v, t },
+        error: "Cursor has expired. A fresh bootstrap sync is required."
+      };
+    }
+    return { valid: true, cursor: { seq, v, t } };
+  } catch {
+    return {
+      valid: false,
+      cursor: { seq: 0, v: 0 },
+      error: "Invalid cursor encoding: cursor must be a valid base64url string"
+    };
+  }
+}
+
+// src/modules/v2/services/sync.service.ts
+var SyncService = class {
+  /**
+   * Produce initial offline bootstrap dataset with consistent snapshot revision cursor
+   */
+  async getBootstrap(page, limit) {
+    const snapshotSeq = await syncRepository.getLatestSeq();
+    const cursor = encodeCursor(snapshotSeq);
+    const { items: recipes, total: totalRecipes } = await recipesRepository.getAllForSync(page, limit);
+    const ingredients = await ingredientsRepository.getAllForSync();
+    const categories = await ingredientsRepository.getCategories();
+    const recipeIngredients = [];
+    for (const r of recipes) {
+      for (const ing of r.ingredients) {
+        recipeIngredients.push({
+          recipeId: r.id,
+          ingredientId: ing.ingredientId || ing.ingredientSlug,
+          qtyBn: ing.qtyBn,
+          optional: ing.optional,
+          staple: ing.staple
+        });
+      }
+    }
+    let pagination;
+    if (page && limit) {
+      const totalPages = Math.ceil(totalRecipes / limit) || 1;
+      pagination = {
+        total: totalRecipes,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page * limit < totalRecipes,
+        hasPrevPage: page > 1
+      };
+    }
+    return {
+      recipes,
+      ingredients,
+      categories,
+      recipeIngredients,
+      metadata: {
+        cursor,
+        serverTime: (/* @__PURE__ */ new Date()).toISOString(),
+        totalRecipes,
+        totalIngredients: ingredients.length,
+        schemaVersion: 2,
+        isComplete: pagination ? !pagination.hasNextPage : true,
+        nextPage: pagination?.hasNextPage ? (page || 1) + 1 : null
+      },
+      ...pagination ? { pagination } : {}
+    };
+  }
+  /**
+   * Deterministic incremental synchronization feed
+   */
+  async getChanges(rawCursor, limit = 50) {
+    const decoded = decodeCursor(rawCursor);
+    if (!decoded.valid) {
+      if (decoded.isExpired) {
+        return {
+          error: "cursor_expired",
+          message: decoded.error || "Cursor has expired. A fresh bootstrap sync is required.",
+          requiresBootstrap: true
+        };
+      }
+      return { error: "invalid_cursor", message: decoded.error || "Invalid cursor format" };
+    }
+    const fromSeq = decoded.cursor.seq;
+    if (fromSeq > 0) {
+      const minAvailable = await syncRepository.getMinSeq();
+      const latest = await syncRepository.getLatestSeq();
+      if (fromSeq < minAvailable && latest >= minAvailable) {
+        return {
+          error: "cursor_expired",
+          message: `The supplied cursor sequence (${fromSeq}) is older than the retained history (${minAvailable}). A fresh bootstrap is required.`,
+          requiresBootstrap: true
+        };
+      }
+    }
+    const safeLimit = Math.max(1, Math.min(200, limit));
+    const changes = await syncRepository.getChangesSince(fromSeq, safeLimit);
+    let nextSeq = fromSeq;
+    if (changes.length > 0) {
+      nextSeq = changes[changes.length - 1].seq;
+    } else {
+      const latest = await syncRepository.getLatestSeq();
+      nextSeq = Math.max(fromSeq, latest);
+    }
+    const nextCursor = encodeCursor(nextSeq);
+    const remainingCount = await syncRepository.countChangesSince(nextSeq);
+    const hasMore = remainingCount > 0;
+    return {
+      data: {
+        changes,
+        nextCursor,
+        hasMore,
+        serverTime: (/* @__PURE__ */ new Date()).toISOString()
+      }
+    };
+  }
+};
+var syncService = new SyncService();
+
+// src/modules/v2/validators/sync.validator.ts
+var SyncBootstrapQuerySchema = external_exports.object({
+  page: external_exports.string().optional().transform((val) => val ? Math.max(1, parseInt(val, 10) || 1) : void 0),
+  limit: external_exports.string().optional().transform((val) => val ? Math.max(1, Math.min(200, parseInt(val, 10) || 50)) : void 0)
+});
+var SyncChangesQuerySchema = external_exports.object({
+  cursor: external_exports.string().trim().optional(),
+  limit: external_exports.string().optional().transform((val) => val ? Math.max(1, Math.min(200, parseInt(val, 10) || 50)) : 50)
+});
+
+// src/modules/v2/utils/response.ts
+function jsonSuccess(c, data, pagination, status = 200) {
+  const body = {
+    success: true,
+    data,
+    ...pagination ? { pagination } : {}
+  };
+  return c.json(body, status);
+}
+function jsonError(c, code, message, status = 400, details, requiresBootstrap) {
+  const body = {
+    success: false,
+    error: {
+      code,
+      message,
+      ...details && details.length > 0 ? { details } : {},
+      ...requiresBootstrap !== void 0 ? { requiresBootstrap } : {}
+    }
+  };
+  return c.json(body, status);
+}
+
+// src/modules/v2/controllers/sync.controller.ts
+var SyncController = class {
+  async bootstrap(c) {
+    const rawQuery = c.req.query();
+    const parsed = SyncBootstrapQuerySchema.safeParse(rawQuery);
+    if (!parsed.success) {
+      const details = parsed.error.issues.map((i) => ({
+        field: i.path.join("."),
+        message: i.message
+      }));
+      return jsonError(c, "validation_error", "Invalid bootstrap query parameters", 400, details);
+    }
+    try {
+      const data = await syncService.getBootstrap(parsed.data.page, parsed.data.limit);
+      return jsonSuccess(c, data, data.pagination);
+    } catch (err) {
+      console.error("[SyncController.bootstrap] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to generate sync bootstrap", 500);
+    }
+  }
+  async changes(c) {
+    const rawQuery = c.req.query();
+    const parsed = SyncChangesQuerySchema.safeParse(rawQuery);
+    if (!parsed.success) {
+      const details = parsed.error.issues.map((i) => ({
+        field: i.path.join("."),
+        message: i.message
+      }));
+      return jsonError(c, "validation_error", "Invalid changes query parameters", 400, details);
+    }
+    try {
+      const result = await syncService.getChanges(parsed.data.cursor, parsed.data.limit);
+      if ("error" in result) {
+        if (result.error === "cursor_expired") {
+          return jsonError(c, "cursor_expired", result.message, 410, void 0, true);
+        }
+        return jsonError(c, "invalid_cursor", result.message, 400);
+      }
+      return jsonSuccess(c, result.data);
+    } catch (err) {
+      console.error("[SyncController.changes] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to retrieve changes feed", 500);
+    }
+  }
+};
+var syncController = new SyncController();
+
+// src/modules/v2/routes/sync.routes.ts
+var syncRoutes = new Hono3();
+syncRoutes.get("/bootstrap", (c) => syncController.bootstrap(c));
+syncRoutes.get("/changes", (c) => syncController.changes(c));
+var sync_routes_default = syncRoutes;
+
+// src/modules/v2/services/recipes.service.ts
+var RecipesService = class {
+  async getRecipes(query) {
+    const { items, total } = await recipesRepository.list(query);
+    const totalPages = Math.ceil(total / query.limit) || 1;
+    const pagination = {
+      total,
+      page: query.page,
+      limit: query.limit,
+      totalPages,
+      hasNextPage: query.page * query.limit < total,
+      hasPrevPage: query.page > 1
+    };
+    return { items, pagination };
+  }
+  async getRecipeById(id) {
+    return recipesRepository.findById(id);
+  }
+};
+var recipesService = new RecipesService();
+
+// src/modules/v2/validators/recipes.validator.ts
+var RecipeListQuerySchema = external_exports.object({
+  page: external_exports.string().optional().transform((val) => val ? Math.max(1, parseInt(val, 10) || 1) : 1),
+  limit: external_exports.string().optional().transform((val) => val ? Math.max(1, Math.min(100, parseInt(val, 10) || 20)) : 20),
+  search: external_exports.string().trim().max(100).optional(),
+  q: external_exports.string().trim().max(100).optional(),
+  category: external_exports.string().trim().max(50).optional(),
+  sourceType: external_exports.enum(["manual", "ai", "all"]).optional().default("all"),
+  isVerified: external_exports.enum(["true", "false", "all"]).optional().default("all"),
+  sortBy: external_exports.enum(["name", "time", "rating", "createdAt", "difficulty"]).optional().default("name"),
+  sortOrder: external_exports.enum(["asc", "desc"]).optional().default("asc"),
+  ingredients: external_exports.string().trim().max(300).optional()
+});
+var RecipeIdParamSchema = external_exports.object({
+  id: external_exports.string().trim().min(1, "Recipe ID cannot be empty").max(100)
+});
+
+// src/modules/v2/controllers/recipes.controller.ts
+var RecipesController = class {
+  async list(c) {
+    const rawQuery = c.req.query();
+    const parsed = RecipeListQuerySchema.safeParse(rawQuery);
+    if (!parsed.success) {
+      const details = parsed.error.issues.map((issue2) => ({
+        field: issue2.path.join("."),
+        message: issue2.message
+      }));
+      return jsonError(c, "validation_error", "Invalid query parameters for recipes", 400, details);
+    }
+    try {
+      const { items, pagination } = await recipesService.getRecipes(parsed.data);
+      return jsonSuccess(c, items, pagination);
+    } catch (err) {
+      console.error("[RecipesController.list] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to retrieve recipes", 500);
+    }
+  }
+  async getById(c) {
+    const parsed = RecipeIdParamSchema.safeParse({ id: c.req.param("id") });
+    if (!parsed.success) {
+      return jsonError(c, "invalid_recipe_id", "A valid recipe ID must be provided", 400);
+    }
+    try {
+      const recipe = await recipesService.getRecipeById(parsed.data.id);
+      if (!recipe) {
+        return jsonError(c, "recipe_not_found", `Recipe "${parsed.data.id}" was not found`, 404);
+      }
+      return jsonSuccess(c, recipe);
+    } catch (err) {
+      console.error("[RecipesController.getById] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to retrieve recipe details", 500);
+    }
+  }
+};
+var recipesController = new RecipesController();
+
+// src/modules/v2/routes/recipes.routes.ts
+var recipesRoutes = new Hono3();
+recipesRoutes.get("/", (c) => recipesController.list(c));
+recipesRoutes.get("/:id", (c) => recipesController.getById(c));
+var recipes_routes_default = recipesRoutes;
+
+// src/modules/v2/services/ingredients.service.ts
+var IngredientsService = class {
+  async getIngredients(query) {
+    const { items, total } = await ingredientsRepository.list(query);
+    if (!query.paginate) {
+      return { items };
+    }
+    const totalPages = Math.ceil(total / query.limit) || 1;
+    const pagination = {
+      total,
+      page: query.page,
+      limit: query.limit,
+      totalPages,
+      hasNextPage: query.page * query.limit < total,
+      hasPrevPage: query.page > 1
+    };
+    return { items, pagination };
+  }
+  async getIngredientById(id) {
+    const ingredient = await ingredientsRepository.findById(id);
+    if (!ingredient) return null;
+    const { total } = await recipesRepository.list({
+      page: 1,
+      limit: 1,
+      sourceType: "all",
+      isVerified: "all",
+      sortBy: "name",
+      sortOrder: "asc",
+      ingredients: ingredient.id
+    });
+    return {
+      ingredient,
+      usedInRecipesCount: total
+    };
+  }
+};
+var ingredientsService = new IngredientsService();
+
+// src/modules/v2/validators/ingredients.validator.ts
+var IngredientListQuerySchema = external_exports.object({
+  page: external_exports.string().optional().transform((val) => val ? Math.max(1, parseInt(val, 10) || 1) : 1),
+  limit: external_exports.string().optional().transform((val) => val ? Math.max(1, Math.min(200, parseInt(val, 10) || 50)) : 50),
+  paginate: external_exports.string().optional().transform((val) => val !== "false"),
+  search: external_exports.string().trim().max(100).optional(),
+  q: external_exports.string().trim().max(100).optional(),
+  category: external_exports.string().trim().max(50).optional(),
+  staple: external_exports.enum(["true", "false", "all"]).optional().default("all"),
+  sortBy: external_exports.enum(["nameBn", "nameEn", "category"]).optional().default("category"),
+  sortOrder: external_exports.enum(["asc", "desc"]).optional().default("asc")
+});
+var IngredientIdParamSchema = external_exports.object({
+  id: external_exports.string().trim().min(1, "Ingredient ID cannot be empty").max(100)
+});
+
+// src/modules/v2/controllers/ingredients.controller.ts
+var IngredientsController = class {
+  async list(c) {
+    const rawQuery = c.req.query();
+    const parsed = IngredientListQuerySchema.safeParse(rawQuery);
+    if (!parsed.success) {
+      const details = parsed.error.issues.map((issue2) => ({
+        field: issue2.path.join("."),
+        message: issue2.message
+      }));
+      return jsonError(c, "validation_error", "Invalid query parameters for ingredients", 400, details);
+    }
+    try {
+      const { items, pagination } = await ingredientsService.getIngredients(parsed.data);
+      return jsonSuccess(c, items, pagination);
+    } catch (err) {
+      console.error("[IngredientsController.list] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to retrieve ingredients", 500);
+    }
+  }
+  async getById(c) {
+    const parsed = IngredientIdParamSchema.safeParse({ id: c.req.param("id") });
+    if (!parsed.success) {
+      return jsonError(c, "invalid_ingredient_id", "A valid ingredient ID must be provided", 400);
+    }
+    try {
+      const result = await ingredientsService.getIngredientById(parsed.data.id);
+      if (!result) {
+        return jsonError(c, "ingredient_not_found", `Ingredient "${parsed.data.id}" was not found`, 404);
+      }
+      return jsonSuccess(c, result);
+    } catch (err) {
+      console.error("[IngredientsController.getById] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to retrieve ingredient details", 500);
+    }
+  }
+};
+var ingredientsController = new IngredientsController();
+
+// src/modules/v2/routes/ingredients.routes.ts
+var ingredientsRoutes = new Hono3();
+ingredientsRoutes.get("/", (c) => ingredientsController.list(c));
+ingredientsRoutes.get("/:id", (c) => ingredientsController.getById(c));
+var ingredients_routes_default = ingredientsRoutes;
+
+// src/modules/v2/repositories/ratings.repository.ts
+var inMemoryRatings = /* @__PURE__ */ new Map();
+var RatingsRepository = class {
+  getCollection() {
+    const db2 = getDb();
+    return db2 ? db2.collection("ratings") : null;
+  }
+  getCompositeKey(recipeId, installationId) {
+    return `${recipeId}::${installationId}`;
+  }
+  /**
+   * Create or update a rating for (recipeId, installationId)
+   */
+  async upsertRating(recipeId, installationId, rating) {
+    const col = this.getCollection();
+    const now = /* @__PURE__ */ new Date();
+    if (col) {
+      try {
+        await col.updateOne(
+          { recipeId, installationId },
+          {
+            $set: { rating, updatedAt: now },
+            $setOnInsert: { createdAt: now }
+          },
+          { upsert: true }
+        );
+        const doc = await col.findOne({ recipeId, installationId });
+        if (doc) {
+          return {
+            _id: String(doc._id),
+            recipeId: doc.recipeId,
+            installationId: doc.installationId,
+            rating: doc.rating,
+            createdAt: doc.createdAt,
+            updatedAt: doc.updatedAt
+          };
+        }
+      } catch (err) {
+        console.warn("[RatingsRepository] upsertRating MongoDB error, using memory fallback:", err.message);
+      }
+    }
+    const key = this.getCompositeKey(recipeId, installationId);
+    const existing = inMemoryRatings.get(key);
+    const item = {
+      recipeId,
+      installationId,
+      rating,
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now
+    };
+    inMemoryRatings.set(key, item);
+    return item;
+  }
+  /**
+   * Find existing rating by recipeId and installationId
+   */
+  async findByRecipeAndInstallation(recipeId, installationId) {
+    const col = this.getCollection();
+    if (col) {
+      try {
+        const doc = await col.findOne({ recipeId, installationId });
+        if (doc) {
+          return {
+            _id: String(doc._id),
+            recipeId: doc.recipeId,
+            installationId: doc.installationId,
+            rating: doc.rating,
+            createdAt: doc.createdAt,
+            updatedAt: doc.updatedAt
+          };
+        }
+      } catch {
+      }
+    }
+    return inMemoryRatings.get(this.getCompositeKey(recipeId, installationId)) || null;
+  }
+  /**
+   * Calculate aggregated ratingCount and averageRating for a recipe
+   */
+  async calculateAggregates(recipeId) {
+    const col = this.getCollection();
+    if (col) {
+      try {
+        const stats = await col.aggregate([
+          { $match: { recipeId } },
+          {
+            $group: {
+              _id: "$recipeId",
+              count: { $sum: 1 },
+              avg: { $avg: "$rating" }
+            }
+          }
+        ]).toArray();
+        if (stats.length > 0 && stats[0]) {
+          const count = Number(stats[0].count) || 0;
+          const avg2 = Number(stats[0].avg) || 0;
+          const roundedAvg = Math.round(avg2 * 10) / 10;
+          return { averageRating: roundedAvg, ratingCount: count };
+        }
+        return { averageRating: 0, ratingCount: 0 };
+      } catch (err) {
+        console.warn("[RatingsRepository] calculateAggregates error:", err.message);
+      }
+    }
+    const recipeRatings = [];
+    for (const r of inMemoryRatings.values()) {
+      if (r.recipeId === recipeId) {
+        recipeRatings.push(r);
+      }
+    }
+    if (recipeRatings.length === 0) {
+      return { averageRating: 0, ratingCount: 0 };
+    }
+    const total = recipeRatings.reduce((sum, r) => sum + r.rating, 0);
+    const avg = total / recipeRatings.length;
+    return {
+      averageRating: Math.round(avg * 10) / 10,
+      ratingCount: recipeRatings.length
+    };
+  }
+  clearInMemory() {
+    inMemoryRatings.clear();
+  }
+};
+var ratingsRepository = new RatingsRepository();
+
+// src/modules/v2/services/ratings.service.ts
+var RatingsService = class {
+  async submitRating(recipeIdOrSlug, installationId, rating, metadata) {
+    let recipe = await recipesRepository.findById(recipeIdOrSlug);
+    if (!recipe) {
+      if (recipeIdOrSlug.startsWith("ai-") || metadata?.sourceType === "ai" || Boolean(metadata?.nameBn)) {
+        recipe = await recipesRepository.ensureRecipe(
+          recipeIdOrSlug,
+          metadata?.nameBn,
+          metadata?.sourceType || "ai"
+        );
+      }
+    }
+    if (!recipe) {
+      return { error: "recipe_not_found" };
+    }
+    const savedRating = await ratingsRepository.upsertRating(recipe.id, installationId, rating);
+    const { averageRating, ratingCount } = await ratingsRepository.calculateAggregates(recipe.id);
+    const updatedRecipe = await recipesRepository.updateRatingAggregate(
+      recipe.id,
+      averageRating,
+      ratingCount
+    );
+    await syncRepository.recordChange("recipe", recipe.id, "update", {
+      averageRating,
+      ratingCount,
+      updatedAt: updatedRecipe?.updatedAt || (/* @__PURE__ */ new Date()).toISOString()
+    });
+    return {
+      rating: {
+        recipeId: recipe.id,
+        installationId: savedRating.installationId,
+        rating: savedRating.rating,
+        averageRating,
+        ratingCount,
+        updatedAt: savedRating.updatedAt instanceof Date ? savedRating.updatedAt.toISOString() : String(savedRating.updatedAt)
+      }
+    };
+  }
+  async getMyRating(recipeIdOrSlug, installationId) {
+    const recipe = await recipesRepository.findById(recipeIdOrSlug);
+    if (!recipe) return null;
+    return ratingsRepository.findByRecipeAndInstallation(recipe.id, installationId);
+  }
+  async getRatingSummary(recipeIdOrSlug, installationId) {
+    const recipe = await recipesRepository.findById(recipeIdOrSlug);
+    if (!recipe) {
+      if (recipeIdOrSlug.startsWith("ai-")) {
+        return {
+          recipeId: recipeIdOrSlug,
+          averageRating: 0,
+          ratingCount: 0,
+          myRating: null,
+          userRating: null,
+          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+        };
+      }
+      return { error: "recipe_not_found" };
+    }
+    const { averageRating, ratingCount } = await ratingsRepository.calculateAggregates(recipe.id);
+    let myRating = null;
+    let updatedAt = recipe.updatedAt;
+    if (installationId) {
+      const userRatingDoc = await ratingsRepository.findByRecipeAndInstallation(recipe.id, installationId);
+      if (userRatingDoc) {
+        myRating = userRatingDoc.rating;
+        updatedAt = userRatingDoc.updatedAt instanceof Date ? userRatingDoc.updatedAt.toISOString() : String(userRatingDoc.updatedAt);
+      }
+    }
+    return {
+      recipeId: recipe.id,
+      averageRating,
+      ratingCount,
+      myRating,
+      userRating: myRating,
+      updatedAt
+    };
+  }
+};
+var ratingsService = new RatingsService();
+
+// src/modules/v2/validators/ratings.validator.ts
+var RatingSubmissionBodySchema = external_exports.object({
+  rating: external_exports.number().int("Rating must be an integer").min(1, "Rating must be at least 1").max(5, "Rating cannot exceed 5"),
+  installationId: external_exports.string().trim().min(8, "Installation ID must be at least 8 characters").max(128, "Installation ID cannot exceed 128 characters").optional(),
+  nameBn: external_exports.string().trim().optional(),
+  sourceType: external_exports.string().trim().optional()
+});
+
+// src/modules/v2/controllers/ratings.controller.ts
+var RatingsController = class {
+  async submitRating(c) {
+    const paramParsed = RecipeIdParamSchema.safeParse({ id: c.req.param("id") });
+    if (!paramParsed.success) {
+      return jsonError(c, "invalid_recipe_id", "A valid recipe ID must be provided in the path", 400);
+    }
+    let rawBody;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      return jsonError(c, "invalid_json", "Request body must be a valid JSON object", 400);
+    }
+    const bodyParsed = RatingSubmissionBodySchema.safeParse(rawBody);
+    if (!bodyParsed.success) {
+      const details = bodyParsed.error.issues.map((i) => ({
+        field: i.path.join("."),
+        message: i.message
+      }));
+      return jsonError(c, "validation_error", "Invalid rating payload", 400, details);
+    }
+    const headerInstallationId = c.req.header("x-installation-id")?.trim();
+    const installationId = (headerInstallationId || bodyParsed.data.installationId || "").trim();
+    if (!installationId || installationId.length < 8 || installationId.length > 128) {
+      return jsonError(
+        c,
+        "invalid_installation_id",
+        'A valid anonymous installationId (between 8 and 128 characters) is required in the body or "x-installation-id" header',
+        400
+      );
+    }
+    try {
+      const result = await ratingsService.submitRating(
+        paramParsed.data.id,
+        installationId,
+        bodyParsed.data.rating,
+        {
+          nameBn: bodyParsed.data.nameBn,
+          sourceType: bodyParsed.data.sourceType
+        }
+      );
+      if ("error" in result && result.error === "recipe_not_found") {
+        return jsonError(c, "recipe_not_found", `Recipe "${paramParsed.data.id}" was not found`, 404);
+      }
+      return jsonSuccess(c, result.rating);
+    } catch (err) {
+      console.error("[RatingsController.submitRating] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to submit rating", 500);
+    }
+  }
+  async getMyRating(c) {
+    const paramParsed = RecipeIdParamSchema.safeParse({ id: c.req.param("id") });
+    if (!paramParsed.success) {
+      return jsonError(c, "invalid_recipe_id", "A valid recipe ID must be provided", 400);
+    }
+    const headerInstallationId = c.req.header("x-installation-id")?.trim();
+    const queryInstallationId = c.req.query("installationId")?.trim();
+    const installationId = headerInstallationId || queryInstallationId || "";
+    if (!installationId) {
+      return jsonError(
+        c,
+        "missing_installation_id",
+        'installationId query param or "x-installation-id" header is required to check existing rating',
+        400
+      );
+    }
+    try {
+      const rating = await ratingsService.getMyRating(paramParsed.data.id, installationId);
+      return jsonSuccess(c, rating);
+    } catch (err) {
+      console.error("[RatingsController.getMyRating] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to fetch rating", 500);
+    }
+  }
+  async getSummary(c) {
+    const paramParsed = RecipeIdParamSchema.safeParse({ id: c.req.param("id") });
+    if (!paramParsed.success) {
+      return jsonError(c, "invalid_recipe_id", "A valid recipe ID must be provided", 400);
+    }
+    const headerInstallationId = c.req.header("x-installation-id")?.trim();
+    const queryInstallationId = c.req.query("installationId")?.trim();
+    const installationId = headerInstallationId || queryInstallationId || void 0;
+    try {
+      const summary = await ratingsService.getRatingSummary(paramParsed.data.id, installationId);
+      if ("error" in summary && summary.error === "recipe_not_found") {
+        return jsonError(c, "recipe_not_found", `Recipe "${paramParsed.data.id}" was not found`, 404);
+      }
+      return jsonSuccess(c, summary);
+    } catch (err) {
+      console.error("[RatingsController.getSummary] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to fetch rating summary", 500);
+    }
+  }
+};
+var ratingsController = new RatingsController();
+
+// src/modules/v2/utils/middleware.ts
+async function adminAuthMiddleware(c, next) {
+  const adminKey = process.env.ADMIN_API_KEY?.trim();
+  if (!adminKey) {
+    return jsonError(
+      c,
+      "admin_auth_not_configured",
+      "Admin authorization is not configured on this server. This administrative endpoint is disabled.",
+      503
+    );
+  }
+  const authHeader = c.req.header("authorization") || c.req.header("Authorization");
+  let providedKey = "";
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    providedKey = authHeader.slice(7).trim();
+  } else {
+    providedKey = (c.req.header("x-admin-key") || c.req.header("X-Admin-Key") || "").trim();
+  }
+  if (!providedKey || providedKey !== adminKey) {
+    return jsonError(
+      c,
+      "unauthorized",
+      "Valid administrator credentials are required to perform this action.",
+      401
+    );
+  }
+  await next();
+}
+function v2RateLimit(maxRequests, windowMs) {
+  const hits = /* @__PURE__ */ new Map();
+  return async (c, next) => {
+    const ip = c.req.header("cf-connecting-ip") || c.req.header("x-forwarded-for")?.split(",")[0]?.trim() || "anonymous";
+    const clientKey = `${ip}:${c.req.path}`;
+    const now = Date.now();
+    const timestamps = (hits.get(clientKey) || []).filter((t) => now - t < windowMs);
+    if (timestamps.length >= maxRequests) {
+      return jsonError(
+        c,
+        "rate_limited",
+        "Too many requests. Please wait a moment before trying again.",
+        429
+      );
+    }
+    timestamps.push(now);
+    hits.set(clientKey, timestamps);
+    await next();
+  };
+}
+
+// src/modules/v2/routes/ratings.routes.ts
+var ratingsRoutes = new Hono3();
+ratingsRoutes.put("/:id/ratings/me", v2RateLimit(30, 6e4), (c) => ratingsController.submitRating(c));
+ratingsRoutes.get("/:id/ratings/me", (c) => ratingsController.getMyRating(c));
+ratingsRoutes.get("/:id/ratings/summary", (c) => ratingsController.getSummary(c));
+var ratings_routes_default = ratingsRoutes;
+
+// src/modules/v2/services/verification.service.ts
+var VerificationService = class {
+  async setRecipeVerification(idOrSlug, isVerified) {
+    const existing = await recipesRepository.findById(idOrSlug);
+    if (!existing) {
+      return { error: "recipe_not_found" };
+    }
+    const updated = await recipesRepository.updateVerification(existing.id, isVerified);
+    if (!updated) {
+      return { error: "recipe_not_found" };
+    }
+    await syncRepository.recordChange("recipe", updated.id, "update", {
+      isVerified: updated.isVerified,
+      updatedAt: updated.updatedAt
+    });
+    return { recipe: updated };
+  }
+};
+var verificationService = new VerificationService();
+
+// src/modules/v2/validators/verification.validator.ts
+var VerificationBodySchema = external_exports.object({
+  isVerified: external_exports.boolean()
+});
+
+// src/modules/v2/controllers/admin-recipes.controller.ts
+var AdminRecipesController = class {
+  async setVerification(c) {
+    const paramParsed = RecipeIdParamSchema.safeParse({ id: c.req.param("id") });
+    if (!paramParsed.success) {
+      return jsonError(c, "invalid_recipe_id", "A valid recipe ID must be provided", 400);
+    }
+    let rawBody;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      return jsonError(c, "invalid_json", "Request body must be a valid JSON object", 400);
+    }
+    const bodyParsed = VerificationBodySchema.safeParse(rawBody);
+    if (!bodyParsed.success) {
+      const details = bodyParsed.error.issues.map((i) => ({
+        field: i.path.join("."),
+        message: i.message
+      }));
+      return jsonError(c, "validation_error", "Invalid verification payload", 400, details);
+    }
+    try {
+      const result = await verificationService.setRecipeVerification(
+        paramParsed.data.id,
+        bodyParsed.data.isVerified
+      );
+      if ("error" in result && result.error === "recipe_not_found") {
+        return jsonError(c, "recipe_not_found", `Recipe "${paramParsed.data.id}" was not found`, 404);
+      }
+      const recipe = result.recipe;
+      return jsonSuccess(c, {
+        id: recipe.id,
+        slug: recipe.slug,
+        isVerified: recipe.isVerified,
+        updatedAt: recipe.updatedAt
+      });
+    } catch (err) {
+      console.error("[AdminRecipesController.setVerification] Unhandled error:", err);
+      return jsonError(c, "internal_error", "Failed to update recipe verification", 500);
+    }
+  }
+};
+var adminRecipesController = new AdminRecipesController();
+
+// src/modules/v2/routes/admin-recipes.routes.ts
+var adminRecipesRoutes = new Hono3();
+adminRecipesRoutes.use("*", adminAuthMiddleware);
+adminRecipesRoutes.patch("/recipes/:id/verification", (c) => adminRecipesController.setVerification(c));
+var admin_recipes_routes_default = adminRecipesRoutes;
+
+// src/modules/v2/index.ts
+var v2App = new Hono3();
+v2App.get("/", (c) => {
+  return c.json({
+    ok: true,
+    version: "2.0.0",
+    description: "Rannabanna (\u09B0\u09BE\u09A8\u09CD\u09A8\u09BE\u09AC\u09BE\u09A8\u09CD\u09A8\u09BE) V2 Modular Mobile API",
+    endpoints: {
+      syncBootstrap: "/api/v2/sync/bootstrap",
+      syncChanges: "/api/v2/sync/changes?cursor={cursor}",
+      recipes: "/api/v2/recipes",
+      recipeDetails: "/api/v2/recipes/:id",
+      recipeRating: "/api/v2/recipes/:id/ratings/me",
+      recipeRatingSummary: "/api/v2/recipes/:id/ratings/summary",
+      ingredients: "/api/v2/ingredients",
+      ingredientDetails: "/api/v2/ingredients/:id",
+      adminVerification: "/api/v2/admin/recipes/:id/verification"
+    }
+  });
+});
+v2App.route("/sync", sync_routes_default);
+v2App.route("/recipes", ratings_routes_default);
+v2App.route("/recipes", recipes_routes_default);
+v2App.route("/ingredients", ingredients_routes_default);
+v2App.route("/admin", admin_recipes_routes_default);
+onAiRecipeSaved(async (doc) => {
+  try {
+    await syncRepository.recordChange("recipe", doc.recipeId, "create", {
+      ...doc,
+      sourceType: "ai",
+      isVerified: false,
+      averageRating: 0,
+      ratingCount: 0
+    });
+  } catch (err) {
+    console.warn("[v2] Failed to record AI recipe change:", err.message);
+  }
+});
+var v2_default = v2App;
+
 // src/app.ts
 var getStaples = () => INGREDIENTS.filter((i) => i.staple);
 var MAX_CATALOG_RESULTS = 10;
@@ -23535,6 +25253,7 @@ app.use("*", async (c, next) => {
   }
   await next();
 });
+app.route("/api/v2", v2_default);
 app.get("/", (c) => {
   return c.json({
     ok: true,
@@ -23878,8 +25597,8 @@ var handleGetSingleRecipe = async (c) => {
   if (col) {
     try {
       const conditions = [{ slug: recipeId }, { id: recipeId }, { _id: recipeId }];
-      if (ObjectId.isValid(recipeId)) {
-        conditions.push({ _id: new ObjectId(recipeId) });
+      if (ObjectId3.isValid(recipeId)) {
+        conditions.push({ _id: new ObjectId3(recipeId) });
       }
       recipeDoc = await col.findOne({ $or: conditions });
     } catch (err) {
@@ -23895,8 +25614,8 @@ var handleGetSingleRecipe = async (c) => {
           { id: recipeId },
           { _id: recipeId }
         ];
-        if (ObjectId.isValid(recipeId)) {
-          conditions.push({ _id: new ObjectId(recipeId) });
+        if (ObjectId3.isValid(recipeId)) {
+          conditions.push({ _id: new ObjectId3(recipeId) });
         }
         recipeDoc = await aiCol.findOne({ $or: conditions });
       } catch {

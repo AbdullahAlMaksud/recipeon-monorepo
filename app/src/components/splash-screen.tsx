@@ -85,15 +85,6 @@ export function AnimatedSplashScreen({ isReady, onFinish }: AnimatedSplashScreen
                 priority="high"
               />
             </Animated.View>
-
-            <Animated.View
-              style={[
-                splashStyles.shadow,
-                {
-                  transform: [{ scaleX: anim.shadowScale }],
-                },
-              ]}
-            />
           </View>
 
           <Animated.View

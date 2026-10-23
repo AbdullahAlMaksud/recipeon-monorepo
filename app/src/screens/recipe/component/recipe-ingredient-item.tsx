@@ -1,11 +1,9 @@
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { Image } from 'expo-image';
 import React from 'react';
 import { View } from 'react-native';
-import { useUnistyles } from 'react-native-unistyles';
 
+import { IngredientImage } from '@/components/ingredient-image';
 import { Text } from '@/components/shared';
-import { INGREDIENT_IMAGES } from '@/lib/ingredient-images';
+import { getIngredientPhotoUrl } from '@/services/image.service';
 import type { RecipeIngredient } from '@/lib/types';
 import { recipeStyles } from './recipe.styles';
 
@@ -18,15 +16,8 @@ export const RecipeIngredientItem: React.FC<RecipeIngredientItemProps> = ({
   ingredient,
   currentLang,
 }) => {
-  const { theme } = useUnistyles();
-
   const slug = ingredient.ingredientSlug || ingredient.itemId || '';
-  const photoUrl =
-    ingredient.image ||
-    ingredient.imageUrl ||
-    INGREDIENT_IMAGES[slug] ||
-    INGREDIENT_IMAGES[slug.toLowerCase()] ||
-    '';
+  const photoUrl = getIngredientPhotoUrl(slug, ingredient.image || ingredient.imageUrl);
 
   const primaryName = currentLang === 'en' && ingredient.nameEn ? ingredient.nameEn : ingredient.nameBn;
   const secondaryName = currentLang === 'en' ? ingredient.nameBn : ingredient.nameEn;
@@ -34,19 +25,12 @@ export const RecipeIngredientItem: React.FC<RecipeIngredientItemProps> = ({
   return (
     <View style={recipeStyles.ingredientRow}>
       <View style={recipeStyles.ingredientLeft}>
-        {photoUrl ? (
-          <Image
-            source={{ uri: photoUrl }}
-            style={recipeStyles.ingredientThumb}
-            contentFit="cover"
-            transition={200}
-            accessibilityLabel={primaryName}
-          />
-        ) : (
-          <View style={recipeStyles.ingredientThumbFallback}>
-            <Ionicons name="nutrition-outline" size={20} color={theme.colors.textMuted} />
-          </View>
-        )}
+        <IngredientImage
+          uri={photoUrl}
+          alt={primaryName}
+          style={recipeStyles.ingredientThumb}
+          fallbackIconSize={22}
+        />
 
         <View style={recipeStyles.ingredientNameCol}>
           <Text style={recipeStyles.ingredientName} numberOfLines={1}>

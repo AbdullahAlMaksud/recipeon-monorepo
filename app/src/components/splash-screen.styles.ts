@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native-unistyles';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
-export const splashStyles = StyleSheet.create((theme) => ({
+export const splashStyles = StyleSheet.create((theme, rt) => ({
   container: {
     position: 'absolute',
     top: 0,
@@ -15,7 +15,7 @@ export const splashStyles = StyleSheet.create((theme) => ({
     justifyContent: 'center',
     width: SCREEN_WIDTH,
     height: SCREEN_HEIGHT,
-    backgroundColor: theme.colors.background,
+    // backgroundColor: theme.colors.background,
   },
   contentContainer: {
     flex: 1,
@@ -35,7 +35,7 @@ export const splashStyles = StyleSheet.create((theme) => ({
     width: 190,
     height: 190,
     borderRadius: 95,
-    backgroundColor: theme.colors.splashHalo,
+    // backgroundColor: theme.colors.splashHalo,
   },
   potIconBox: {
     width: 140,
@@ -111,7 +111,7 @@ export const splashStyles = StyleSheet.create((theme) => ({
   },
   bottomSection: {
     position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 52 : 36,
+    bottom: Math.max(rt.insets.bottom + 32, 64),
     alignItems: 'center',
   },
   loadingPill: {

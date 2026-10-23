@@ -27,7 +27,7 @@ import {
   Mina_400Regular,
   Mina_700Bold,
 } from '@expo-google-fonts/mina';
-import { Platform, StatusBar as RNStatusBar, useColorScheme } from 'react-native';
+import { AppState, Platform, StatusBar as RNStatusBar, useColorScheme } from 'react-native';
 import { useFonts } from 'expo-font';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
@@ -38,7 +38,11 @@ import { useTranslation } from 'react-i18next';
 import { UnistylesRuntime, useUnistyles } from 'react-native-unistyles';
 
 import { AnimatedSplashScreen } from '@/components/splash-screen';
+import { SyncProgressModal } from '@/components/sync-progress-modal';
+import { getDatabase } from '@/db';
 import { initializeLanguage } from '@/lib/i18n';
+import { syncService } from '@/services';
+import { useFavorites } from '@/store/favorites';
 import { applyFontPreset, applyThemePreference, useSettings } from '@/store/settings';
 
 SplashScreen.preventAutoHideAsync();
@@ -77,6 +81,36 @@ export default function RootLayout() {
 
   useEffect(() => {
     initializeLanguage();
+    // Initialize local SQLite database, load saved recipes, and check daily sync
+    getDatabase()
+      .then(async () => {
+        useFavorites.getState().loadFromDatabase().catch(() => {});
+        await syncService.checkAndRunDailySync().catch(() => {});
+      })
+      .catch((err) => {
+        if (__DEV__) {
+          console.warn('[RootLayout] DB initialization warning:', err);
+        }
+      });
+  }, []);
+
+  useEffect(() => {
+    // Check scheduled daily sync when app resumes from background
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        syncService.checkAndRunDailySync().catch(() => {});
+      }
+    });
+
+    // Check hourly in case app stays in foreground across daily boundary
+    const interval = setInterval(() => {
+      syncService.checkAndRunDailySync().catch(() => {});
+    }, 60 * 60 * 1000);
+
+    return () => {
+      subscription.remove();
+      clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
@@ -142,6 +176,7 @@ export default function RootLayout() {
           onFinish={() => setSplashFinished(true)}
         />
       )}
+      <SyncProgressModal />
     </QueryClientProvider>
   );
 }

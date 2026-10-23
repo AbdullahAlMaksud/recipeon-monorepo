@@ -84,6 +84,13 @@ export interface SavedAiRecipeDoc {
   createdAt: Date;
 }
 
+export type AiRecipeSavedHook = (doc: SavedAiRecipeDoc) => void | Promise<void>;
+const aiRecipeSavedHooks: AiRecipeSavedHook[] = [];
+
+export function onAiRecipeSaved(hook: AiRecipeSavedHook): void {
+  aiRecipeSavedHooks.push(hook);
+}
+
 export async function saveAiRecipes(
   aiRecipes: Array<{
     id: string;
@@ -110,7 +117,7 @@ export async function saveAiRecipes(
 ): Promise<number> {
   if (!db) await connectDb();
   const col = getAiRecipesCollection();
-  if (!col || aiRecipes.length === 0) return 0;
+  if (aiRecipes.length === 0) return 0;
 
   try {
     for (const r of aiRecipes) {
@@ -133,16 +140,29 @@ export async function saveAiRecipes(
         createdAt: new Date(),
       };
 
-      await col.updateOne(
-        { recipeId: r.id },
-        { $set: { ...doc, source: 'ai', isAi: true } },
-        { upsert: true },
-      );
+      if (col) {
+        await col.updateOne(
+          { recipeId: r.id },
+          { $set: { ...doc, source: 'ai', isAi: true } },
+          { upsert: true },
+        );
+      }
+
+      for (const hook of aiRecipeSavedHooks) {
+        try {
+          await hook(doc);
+        } catch (hookErr) {
+          console.warn('[db] onAiRecipeSaved hook notice:', (hookErr as Error).message);
+        }
+      }
     }
-    console.log(`[db] Saved ${aiRecipes.length} AI recipe(s) to ai_recipes collection.`);
+    if (col) {
+      console.log(`[db] Saved ${aiRecipes.length} AI recipe(s) to ai_recipes collection.`);
+    }
     return aiRecipes.length;
   } catch (err) {
     console.warn('[db] Failed to save AI recipes to MongoDB:', (err as Error).message);
     return 0;
   }
 }
+

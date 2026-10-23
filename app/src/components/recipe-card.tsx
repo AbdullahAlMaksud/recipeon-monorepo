@@ -1,16 +1,15 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { Image } from 'expo-image';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
-
-import potIcon from '@/public/images/icon/pot.png';
 import { formatTime, getRecipeName, toLocalizedNumber } from '@/lib/format';
 import type { SuggestedRecipe } from '@/lib/types';
 
 import { Pill } from './pill';
 import { ProgressBar } from './progress-bar';
 import { Text } from './shared';
+
+import { RecipeImage } from './recipe-image';
 
 /** Cover photo if the recipe has one, otherwise a stylized placeholder tile with branded potIcon. */
 export function RecipeThumb({
@@ -27,31 +26,16 @@ export function RecipeThumb({
   const { i18n } = useTranslation();
   const title = getRecipeName(recipe, i18n.language);
   const imageUrl = recipe.image || recipe.coverImages?.[0];
-
-  if (imageUrl) {
-    return (
-      <Image
-        source={{ uri: imageUrl }}
-        style={{ width, height, borderRadius: radius }}
-        contentFit="cover"
-        transition={200}
-        accessibilityLabel={title}
-      />
-    );
-  }
   const iconSize = typeof width === 'number' ? Math.min(width * 0.42, 42) : 42;
+
   return (
-    <View style={[styles.tile, { width, height, borderRadius: radius }]}>
-      <Image
-        source={potIcon}
-        style={{ width: iconSize, height: iconSize }}
-        contentFit="contain"
-        accessibilityLabel={title}
-      />
-      <Text tone="primary" weight="bold" size="caption" style={{ marginTop: 2 }}>
-        Patil
-      </Text>
-    </View>
+    <RecipeImage
+      uri={imageUrl}
+      alt={title}
+      style={{ width, height, borderRadius: radius }}
+      fallbackIconSize={iconSize}
+      showBrandText
+    />
   );
 }
 
@@ -75,6 +59,23 @@ export function RecipeCard({ recipe, onPress }: { recipe: SuggestedRecipe; onPre
           <Text size="lead" weight="bold" numberOfLines={1} style={styles.title}>
             {title}
           </Text>
+          {recipe.isVerified ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 2,
+                backgroundColor: '#ECFDF5',
+                paddingHorizontal: 5,
+                paddingVertical: 1,
+                borderRadius: 4,
+              }}>
+              <Ionicons name="shield-checkmark" size={10} color="#059669" />
+              <Text size="caption" style={{ color: '#059669', fontSize: 9, fontWeight: '700' }}>
+                {currentLang === 'en' ? 'Verified' : 'যাচাইকৃত'}
+              </Text>
+            </View>
+          ) : null}
           {recipe.source === 'ai' ? <Pill label={t('results.aiTag')} tone="primary" /> : null}
         </View>
 
@@ -88,6 +89,15 @@ export function RecipeCard({ recipe, onPress }: { recipe: SuggestedRecipe; onPre
           <Text size="small" tone="muted">
             {toLocalizedNumber(recipe.servings, currentLang)} {t('common.servings')}
           </Text>
+          {recipe.averageRating !== undefined && recipe.averageRating > 0 ? (
+            <>
+              <Text size="small" tone="muted">·</Text>
+              <Ionicons name="star" size={12} color="#F59E0B" />
+              <Text size="small" tone="muted">
+                {recipe.averageRating.toFixed(1)}
+              </Text>
+            </>
+          ) : null}
         </View>
 
         <View style={styles.matchRow}>

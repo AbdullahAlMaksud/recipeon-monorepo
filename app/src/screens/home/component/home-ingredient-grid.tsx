@@ -1,15 +1,14 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { Image } from 'expo-image';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import potIcon from '@/public/images/icon/pot.png';
+import { IngredientImage } from '@/components/ingredient-image';
 import { IngredientGridSkeleton, Skeleton, Text } from '@/components/shared';
 import { getIngredientName, toLocalizedNumber } from '@/lib/format';
-import { INGREDIENT_IMAGES } from '@/lib/ingredient-images';
 import type { Ingredient } from '@/lib/types';
+import { getIngredientPhotoUrl } from '@/services/image.service';
 import { homeStyles } from './home.styles';
 
 export interface HomeIngredientGridProps {
@@ -46,13 +45,13 @@ export const HomeIngredientGrid = ({
       <View style={homeStyles.sectionTitleRow}>
         <View style={homeStyles.sectionTitleLeft}>
           <Text weight="bold" style={homeStyles.sectionTitle}>
-            {t('home.ingredientSectionTitle', 'উপকরণ নির্বাচন করুন')}
+            {t('home.ingredientSectionTitle')}
           </Text>
           {isPending ? (
             <Skeleton width={80} height={16} radius={8} />
           ) : (
             <Text style={homeStyles.itemCountBadge}>
-              ({toLocalizedNumber(items.length, currentLang)} {t('home.availableCount', 'উপলব্ধ')})
+              ({toLocalizedNumber(items.length, currentLang)} {t('home.availableCount')})
             </Text>
           )}
         </View>
@@ -103,8 +102,7 @@ export const HomeIngredientGrid = ({
             );
             const primaryName = getIngredientName(item, currentLang);
             const secondaryName = currentLang === 'en' ? item.nameBn : item.nameEn;
-            const photoUrl =
-              item.image || INGREDIENT_IMAGES[itemKey] || INGREDIENT_IMAGES[item.slug];
+            const photoUrl = getIngredientPhotoUrl(itemKey, item.image);
 
             return (
               <Pressable
@@ -123,24 +121,12 @@ export const HomeIngredientGrid = ({
                   </View>
                 )}
                 <View style={homeStyles.cardImageWrapper}>
-                  {photoUrl ? (
-                    <Image
-                      source={{ uri: photoUrl }}
-                      style={homeStyles.cardImage}
-                      contentFit="cover"
-                      transition={200}
-                      accessibilityLabel={primaryName}
-                    />
-                  ) : (
-                    <View style={homeStyles.fallbackImageContainer}>
-                      <Image
-                        source={potIcon}
-                        style={homeStyles.fallbackIcon}
-                        contentFit="contain"
-                        accessibilityLabel={primaryName}
-                      />
-                    </View>
-                  )}
+                  <IngredientImage
+                    uri={photoUrl}
+                    alt={primaryName}
+                    style={homeStyles.cardImage}
+                    fallbackIconSize={28}
+                  />
                 </View>
                 <View style={homeStyles.cardTextCol}>
                   <Text

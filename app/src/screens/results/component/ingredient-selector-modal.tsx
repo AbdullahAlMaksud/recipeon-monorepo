@@ -1,5 +1,4 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
 import {
   Modal,
@@ -11,7 +10,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { UnistylesRuntime } from 'react-native-unistyles';
 
-import potIcon from '@/public/images/icon/pot.png';
+import { IngredientImage } from '@/components/ingredient-image';
 import { Button, Text } from '@/components/shared';
 import { FilterPill } from '@/components/filter-pill';
 import { useIngredients } from '@/hooks/use-recipes';
@@ -21,8 +20,8 @@ import {
   getLocalizedCategory,
   toLocalizedNumber,
 } from '@/lib/format';
-import { INGREDIENT_IMAGES } from '@/lib/ingredient-images';
 import type { Category } from '@/lib/types';
+import { getIngredientPhotoUrl } from '@/services/image.service';
 import { useFridge } from '@/store/fridge';
 import { resultsStyles } from './results.styles';
 
@@ -141,10 +140,7 @@ export const IngredientSelectorModal = ({
                   selected.includes(itemKey) ||
                   (item._id ? selected.includes(item._id) : false);
                 const name = getIngredientName(item, currentLang);
-                const photoUrl =
-                  item.image ||
-                  INGREDIENT_IMAGES[itemKey] ||
-                  INGREDIENT_IMAGES[item.slug];
+                const photoUrl = getIngredientPhotoUrl(itemKey, item.image);
 
                 return (
                   <Pressable
@@ -158,19 +154,12 @@ export const IngredientSelectorModal = ({
                     ]}>
                     {/* Item Image */}
                     <View style={resultsStyles.modalItemImageWrapper}>
-                      {photoUrl ? (
-                        <Image
-                          source={{ uri: photoUrl }}
-                          style={{ width: 44, height: 44 }}
-                          contentFit="cover"
-                        />
-                      ) : (
-                        <Image
-                          source={potIcon}
-                          style={{ width: 22, height: 22 }}
-                          contentFit="contain"
-                        />
-                      )}
+                      <IngredientImage
+                        uri={photoUrl}
+                        alt={name}
+                        style={{ width: 44, height: 44, borderRadius: 8 }}
+                        fallbackIconSize={22}
+                      />
                     </View>
 
                     {/* Name */}

@@ -94,6 +94,10 @@ export type SuggestedRecipe = {
   slug: string;
   id: string;
   source: 'catalog' | 'ai';
+  sourceType?: 'manual' | 'ai';
+  isVerified?: boolean;
+  averageRating?: number;
+  ratingCount?: number;
   nameBn: string;
   nameEn: string;
   descriptionBn: string;

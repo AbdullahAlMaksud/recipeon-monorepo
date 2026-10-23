@@ -49,7 +49,23 @@
     "finding": "Finding recipes...",
     "loadingIngredients": "Loading ingredients...",
     "errorLoading": "Could not load ingredients",
-    "demoMode": "Demo Data"
+    "demoMode": "Demo Data",
+    "resyncA11y": "Update online database",
+    "resyncHint": "Tap to sync data with online server",
+    "syncSuccess": "Database updated successfully with online server!",
+    "syncFailed": "No internet connection. Offline database is active.",
+    "syncTitle": "Database Sync",
+    "syncFailedDesc": "No internet connection. The app is running with offline local data."
+  },
+  "sync": {
+    "networkRequiredTitle": "Turn on Internet Connection",
+    "networkRequiredDesc": "For first time use, initial recipes and ingredients must be downloaded. Please turn on your internet and try again. Once synced, you can use the app offline.",
+    "bootstrapTitle": "Preparing Initial Data",
+    "syncTitle": "Updating Database",
+    "syncingDesc": "Fetching latest data from server...",
+    "completedDesc": "Sync completed successfully!",
+    "failedDesc": "Could not complete sync.",
+    "offlineGuarantee": "Once synced, the app can be used completely offline."
   },
   "categories": {
     "all": "All",
@@ -111,7 +127,8 @@
     "notFound": "Recipe Not Found",
     "goBack": "Go Back",
     "matchReason": "Why this recipe was suggested:",
-    "nutritionTitle": "Nutrition & Calories"
+    "nutritionTitle": "Nutrition & Calories",
+    "startCooking": "Start Cooking"
   },
   "favorites": {
     "title": "Favorite Recipes",

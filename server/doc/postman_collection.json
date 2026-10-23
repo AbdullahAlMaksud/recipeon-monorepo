@@ -1,0 +1,670 @@
+{
+  "info": {
+    "_postman_id": "c36708be-9983-4e36-950a-rannabanna-v2",
+    "name": "Rannabanna (রান্নাবান্না) API - V1 & V2 Collection",
+    "description": "Comprehensive Postman collection for Rannabanna (রান্নাবান্না / Patil) Backend API.\nIncludes both the original V1 endpoints and the new modular V2 Offline-First Sync, Ratings, and Admin Verification APIs.\n\n### Environments:\n- Local: `http://localhost:8787`\n- Production: `https://<your-project>.vercel.app`\n\nConfigure `baseUrl` and `adminKey` in the collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8787",
+      "type": "string",
+      "description": "Server base URL"
+    },
+    {
+      "key": "adminKey",
+      "value": "secret-admin-key-777",
+      "type": "string",
+      "description": "Secret key for V2 admin verification endpoints (matches ADMIN_API_KEY in server .env)"
+    },
+    {
+      "key": "installationId",
+      "value": "device-uuid-test-12345678",
+      "type": "string",
+      "description": "Anonymous mobile installation identifier for device-based rating"
+    },
+    {
+      "key": "cursor",
+      "value": "",
+      "type": "string",
+      "description": "Opaque base64url sequence cursor for incremental synchronization"
+    }
+  ],
+  "item": [
+    {
+      "name": "V2 Synchronization (অফলাইন সিঙ্ক)",
+      "description": "Offline-first bootstrap and incremental synchronization endpoints with deterministic cursor revisions.",
+      "item": [
+        {
+          "name": "1. V2 Sync Bootstrap (Initial Dataset)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/sync/bootstrap",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "sync", "bootstrap"]
+            },
+            "description": "Initial offline dataset retrieval: fetches all recipes, ingredients, categories, and normalized recipe-ingredient relationships with a snapshot revision cursor."
+          },
+          "response": [
+            {
+              "name": "200 OK - Bootstrap Success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"recipes\": [],\n    \"ingredients\": [],\n    \"categories\": [],\n    \"recipeIngredients\": [],\n    \"metadata\": {\n      \"cursor\": \"eyJzZXEiOjEwLCJ2IjoxfQ\",\n      \"serverTime\": \"2026-10-23T15:20:00.000Z\",\n      \"totalRecipes\": 2,\n      \"totalIngredients\": 20,\n      \"schemaVersion\": 2\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. V2 Sync Bootstrap (Chunked / Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/sync/bootstrap?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "sync", "bootstrap"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Pagination page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Chunk size for recipes (max 200)"
+                }
+              ]
+            },
+            "description": "Chunked bootstrap download for devices with limited memory or poor network connectivity."
+          },
+          "response": []
+        },
+        {
+          "name": "3. V2 Sync Changes (Incremental Feed)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/sync/changes?cursor={{cursor}}&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "sync", "changes"],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{cursor}}",
+                  "description": "Opaque base64url sequence cursor from previous bootstrap or sync request"
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Maximum number of change events to return (default: 50, max: 200)"
+                }
+              ]
+            },
+            "description": "Incremental change feed returning only records created, updated, or deleted since the provided cursor."
+          },
+          "response": [
+            {
+              "name": "200 OK - Incremental Changes",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"changes\": [\n      {\n        \"seq\": 11,\n        \"entityType\": \"recipe\",\n        \"entityId\": \"dimer-jhol\",\n        \"operation\": \"update\",\n        \"data\": {\n          \"averageRating\": 4.6,\n          \"ratingCount\": 13,\n          \"updatedAt\": \"2026-10-23T15:25:00.000Z\"\n        },\n        \"timestamp\": \"2026-10-23T15:25:00.000Z\"\n      }\n    ],\n    \"nextCursor\": \"eyJzZXEiOjExLCJ2IjoxfQ\",\n    \"hasMore\": false,\n    \"serverTime\": \"2026-10-23T15:25:01.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V2 Recipes (রেসিপি)",
+      "description": "V2 recipe listing, filtering, search, and details endpoints.",
+      "item": [
+        {
+          "name": "1. List Recipes (Filtered & Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/recipes?page=1&limit=20&search=&sourceType=all&isVerified=all&sortBy=name&sortOrder=asc&ingredients=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "recipes"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Items per page (default: 20, max: 100)"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search by recipe name (Bangla/English) or slug"
+                },
+                {
+                  "key": "sourceType",
+                  "value": "all",
+                  "description": "Filter by source: 'manual', 'ai', or 'all' (default: all)"
+                },
+                {
+                  "key": "isVerified",
+                  "value": "all",
+                  "description": "Filter by admin verification: 'true', 'false', or 'all' (default: all)"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "name",
+                  "description": "Sort field: 'name', 'time', 'rating', 'createdAt', 'difficulty'"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc",
+                  "description": "Sort order: 'asc' or 'desc'"
+                },
+                {
+                  "key": "ingredients",
+                  "value": "",
+                  "description": "Comma-separated ingredient IDs for matching (e.g. potato,egg)"
+                }
+              ]
+            },
+            "description": "Paginated recipe catalog with V2 schema extensions (sourceType, isVerified, averageRating, ratingCount)."
+          },
+          "response": []
+        },
+        {
+          "name": "2. Get Recipe By ID or Slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/recipes/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "recipes", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Recipe ID or slug (e.g. dimer-jhol)"
+                }
+              ]
+            },
+            "description": "Retrieve complete single recipe object with enriched relational ingredient details."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V2 Anonymous Ratings (ডিভাইস ভিত্তিক রেটিং)",
+      "description": "Anonymous device-based recipe ratings with server-side atomic aggregate calculations.",
+      "item": [
+        {
+          "name": "1. Submit / Update Recipe Rating",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-installation-id",
+                "value": "{{installationId}}",
+                "description": "Anonymous installation ID (can also be provided in body)"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"installationId\": \"{{installationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/recipes/:id/ratings/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "recipes", ":id", "ratings", "me"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Target recipe ID"
+                }
+              ]
+            },
+            "description": "Submit or update anonymous 1-5 rating for a recipe. Automatically recalculates server rating aggregates and records mutation in change feed."
+          },
+          "response": [
+            {
+              "name": "200 OK - Rating Saved",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"recipeId\": \"dimer-jhol\",\n    \"installationId\": \"device-uuid-test-12345678\",\n    \"rating\": 5,\n    \"averageRating\": 4.5,\n    \"ratingCount\": 12,\n    \"updatedAt\": \"2026-10-23T15:20:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. Get Current Device's Rating",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-installation-id",
+                "value": "{{installationId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/recipes/:id/ratings/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "recipes", ":id", "ratings", "me"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Recipe ID"
+                }
+              ]
+            },
+            "description": "Retrieve existing rating submitted by this installation ID for the specified recipe."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Recipe Rating Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-installation-id",
+                "value": "{{installationId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/recipes/:id/ratings/summary?installationId={{installationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "recipes", ":id", "ratings", "summary"],
+              "query": [
+                {
+                  "key": "installationId",
+                  "value": "{{installationId}}",
+                  "description": "Optional: device installation ID to fetch caller rating"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Target recipe ID"
+                }
+              ]
+            },
+            "description": "Retrieve aggregated rating summary (averageRating, ratingCount) and the caller rating when available."
+          },
+          "response": [
+            {
+              "name": "200 OK - Rating Summary",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"recipeId\": \"dimer-jhol\",\n    \"averageRating\": 4.5,\n    \"ratingCount\": 12,\n    \"myRating\": 5,\n    \"userRating\": 5,\n    \"updatedAt\": \"2026-10-23T15:20:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V2 Ingredients (উপকরণ)",
+      "description": "V2 ingredient catalog, filtering, and usage endpoints.",
+      "item": [
+        {
+          "name": "1. List Ingredients (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/ingredients?page=1&limit=50&category=&staple=all&sortBy=category&sortOrder=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "ingredients"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Items per page (default: 50, max: 200)"
+                },
+                {
+                  "key": "category",
+                  "value": "",
+                  "description": "Category filter (vegetable, fish, meat_egg, staple, etc.)"
+                },
+                {
+                  "key": "staple",
+                  "value": "all",
+                  "description": "Filter pantry staples: 'true', 'false', or 'all'"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "category",
+                  "description": "Sort by: 'category', 'nameBn', 'nameEn'"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc",
+                  "description": "Order: 'asc' or 'desc'"
+                }
+              ]
+            },
+            "description": "Paginated ingredient catalog with categories and pantry staple identification."
+          },
+          "response": []
+        },
+        {
+          "name": "2. List Ingredients (Flat List - No Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/ingredients?paginate=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "ingredients"],
+              "query": [
+                {
+                  "key": "paginate",
+                  "value": "false",
+                  "description": "Set to false to retrieve the complete ingredient dataset"
+                }
+              ]
+            },
+            "description": "Fetch all ingredients as a flat list."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Ingredient Details & Usage Count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/ingredients/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "ingredients", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "potato",
+                  "description": "Ingredient ID or slug (e.g. potato, egg)"
+                }
+              ]
+            },
+            "description": "Get single ingredient information along with the count of recipes using it."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V2 Admin (অ্যাডমিন ভেরিফিকেশন)",
+      "description": "Administrative endpoints protected by admin API key.",
+      "item": [
+        {
+          "name": "1. Update Recipe Verification Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-admin-key",
+                "value": "{{adminKey}}",
+                "description": "Admin authorization key (must match ADMIN_API_KEY environment variable)"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/admin/recipes/:id/verification",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "admin", "recipes", ":id", "verification"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Target recipe ID or slug"
+                }
+              ]
+            },
+            "description": "Update the isVerified boolean status of a recipe. Requires valid admin key. Generates a change event in incremental sync feed."
+          },
+          "response": [
+            {
+              "name": "200 OK - Verified",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"dimer-jhol\",\n    \"slug\": \"dimer-jhol\",\n    \"isVerified\": true,\n    \"updatedAt\": \"2026-10-23T15:21:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized - Invalid Key",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Valid administrator credentials are required to perform this action.\"\n  }\n}"
+            },
+            {
+              "name": "503 Service Unavailable - Admin Key Not Configured",
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"admin_auth_not_configured\",\n    \"message\": \"Admin authorization is not configured on this server. This administrative endpoint is disabled.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V2 Discovery",
+      "description": "Root V2 endpoint metadata and sitemap.",
+      "item": [
+        {
+          "name": "V2 API Discovery & Metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2"]
+            },
+            "description": "V2 API metadata, version info, and endpoint discovery directory."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V1 Legacy Endpoints (পূর্ববর্তী API)",
+      "description": "Unchanged V1 endpoints preserving full backward compatibility.",
+      "item": [
+        {
+          "name": "GET /health (Health & AI Status)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /get-all-ingrediants (V1 Ingredients)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/get-all-ingrediants?page=1&limit=20&staple=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-all-ingrediants"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "staple", "value": "false" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /get-recipes (V1 Recipe Matching)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/get-recipes?ingredients=potato,egg",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-recipes"],
+              "query": [
+                { "key": "ingredients", "value": "potato,egg" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /get-recipe (V1 Single Recipe)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/get-recipe?id=dimer-jhol",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-recipe"],
+              "query": [
+                { "key": "id", "value": "dimer-jhol" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /suggest (V1 AI & Catalog Suggestions)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\"potato\", \"egg\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/suggest",
+              "host": ["{{baseUrl}}"],
+              "path": ["suggest"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /ai-recipes (V1 Saved AI Recipes)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/ai-recipes",
+              "host": ["{{baseUrl}}"],
+              "path": ["ai-recipes"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

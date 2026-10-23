@@ -1,13 +1,12 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { Image } from 'expo-image';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import potIcon from '@/public/images/icon/pot.png';
+import { IngredientImage } from '@/components/ingredient-image';
 import { Text } from '@/components/shared';
 import { getIngredientName, toLocalizedNumber } from '@/lib/format';
-import { INGREDIENT_IMAGES } from '@/lib/ingredient-images';
 import type { Ingredient } from '@/lib/types';
+import { getIngredientPhotoUrl } from '@/services/image.service';
 import { resultsStyles } from './results.styles';
 
 interface SelectedIngredientsBarProps {
@@ -48,10 +47,7 @@ export const SelectedIngredientsBar = ({
         {selectedItems.map((item) => {
           const itemKey = item.slug || item.id;
           const name = getIngredientName(item, currentLang);
-          const photoUrl =
-            item.image ||
-            INGREDIENT_IMAGES[itemKey] ||
-            INGREDIENT_IMAGES[item.slug];
+          const photoUrl = getIngredientPhotoUrl(itemKey, item.image);
 
           return (
             <Pressable
@@ -67,22 +63,12 @@ export const SelectedIngredientsBar = ({
 
               {/* Photo or potIcon fallback */}
               <View style={resultsStyles.selectedCardImageWrapper}>
-                {photoUrl ? (
-                  <Image
-                    source={{ uri: photoUrl }}
-                    style={resultsStyles.selectedCardImage}
-                    contentFit="cover"
-                    transition={150}
-                  />
-                ) : (
-                  <View style={resultsStyles.selectedFallback}>
-                    <Image
-                      source={potIcon}
-                      style={resultsStyles.selectedFallbackIcon}
-                      contentFit="contain"
-                    />
-                  </View>
-                )}
+                <IngredientImage
+                  uri={photoUrl}
+                  alt={name}
+                  style={resultsStyles.selectedCardImage}
+                  fallbackIconSize={20}
+                />
               </View>
 
               {/* Title */}

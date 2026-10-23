@@ -124,4 +124,8 @@ await test('GET /get-recipe?id=dimer-jhol returns ingredients with image propert
   assert.ok(potato.qtyBn, 'Ingredient qtyBn should be present');
 });
 
-console.log(`\n${passed} tests passed`);
+console.log(`\n${passed} V1 tests passed`);
+
+import { runV2Tests } from './modules/v2/tests/v2.test';
+await runV2Tests();
+

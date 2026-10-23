@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/shared';
@@ -12,19 +11,22 @@ interface RecipeBottomBarProps {
 }
 
 export const RecipeBottomBar: React.FC<RecipeBottomBarProps> = ({ onStartCooking }) => {
-  const insets = useSafeAreaInsets();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const label = t(
+    'recipe.startCooking',
+    i18n.language === 'en' ? 'Start Cooking' : 'রান্না শুরু করুন',
+  );
 
   return (
-    <View style={[recipeStyles.bottomBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+    <View style={recipeStyles.bottomBar}>
       <Pressable
         onPress={onStartCooking}
         style={recipeStyles.startCookingBtn}
         accessibilityRole="button"
-        accessibilityLabel={t('recipe.startCooking', 'Start Cooking')}>
+        accessibilityLabel={label}>
         <ChefHatIcon size={22} color="#FFFFFF" />
         <Text style={recipeStyles.startCookingText}>
-          {t('recipe.startCooking', 'Start Cooking')}
+          {label}
         </Text>
       </Pressable>
     </View>

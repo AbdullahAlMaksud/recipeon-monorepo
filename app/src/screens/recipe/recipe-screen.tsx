@@ -19,6 +19,7 @@ import {
 } from './component';
 import { useRecipeById } from '@/services';
 import { useFavorites } from '@/store/favorites';
+import { userDataRepository } from '@/db';
 
 export const RecipeScreen = () => {
   const { t, i18n } = useTranslation();
@@ -30,6 +31,12 @@ export const RecipeScreen = () => {
 
   const [cookingModalVisible, setCookingModalVisible] = useState(false);
   const currentLang = i18n.language || 'bn';
+
+  React.useEffect(() => {
+    if (recipe) {
+      userDataRepository.recordHistory(recipe, 'view').catch(() => {});
+    }
+  }, [recipe]);
 
   if (!recipe) {
     return (
@@ -50,18 +57,18 @@ export const RecipeScreen = () => {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="light" />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={recipeStyles.scrollContainer}>
-        {/* Full-bleed Hero Image with Floating Buttons */}
-        <RecipeHero
-          recipe={recipe}
-          isFavorite={isFavorite}
-          onToggleFavorite={() => toggleFavorite(recipe)}
-        />
+      {/* Fixed Full-bleed Hero Image Carousel with Floating Header Buttons */}
+      <RecipeHero
+        recipe={recipe}
+        isFavorite={isFavorite}
+        onToggleFavorite={() => toggleFavorite(recipe)}
+      />
 
-        {/* Curved Content Card */}
-        <View style={recipeStyles.bodyCard}>
+      {/* Curved White Content Card - Scroll occurs ONLY within this white section */}
+      <View style={recipeStyles.bodyCardWrapper}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={recipeStyles.scrollContainer}>
           {/* Title, Meta, and Description */}
           <RecipeInfo recipe={recipe} currentLang={currentLang} />
 
@@ -82,8 +89,8 @@ export const RecipeScreen = () => {
               <NutritionTable nutrition={recipe.nutrition} lang={currentLang} />
             </View>
           ) : null}
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </View>
 
       {/* Sticky Bottom Bar with "Start Cooking" Button */}
       <RecipeBottomBar onStartCooking={() => setCookingModalVisible(true)} />

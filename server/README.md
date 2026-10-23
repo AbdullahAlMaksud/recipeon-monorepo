@@ -34,9 +34,10 @@ Run all scripts using `pnpm`:
 | `pnpm dev` | Starts the local development server with hot-reload via `tsx watch` |
 | `pnpm start` | Runs the server in production mode |
 | `pnpm build` | Bundles the serverless entrypoint (`src/vercel.ts` → `api/index.js`) using `esbuild` |
-| `pnpm test` | Runs the full 12-test suite verifying catalog schemas, recipe matching, and validation |
+| `pnpm test` | Runs the full 48-test suite verifying V1 catalog/matching and V2 sync/ratings/admin/image APIs |
 | `pnpm typecheck` | Performs TypeScript static type checking without emitting files |
 | `pnpm seed` | Seeds MongoDB collections (`ingredients` and `recipes`) from `catalog.json` |
+| `pnpm migrate:v2` | Runs safe, additive, idempotent V2 schema migration and ensures required indexes |
 
 ---
 
@@ -55,6 +56,12 @@ MONGODB_DB=patil
 # Google Gemini AI (Optional - matching engine operates offline if omitted)
 GEMINI_API_KEY=AIzaSy...
 GEMINI_MODEL=gemini-3.5-flash-lite
+
+# Public GitHub Asset Repository for Images (or Cloudflare R2 / CDN)
+IMAGE_BASE_URL=https://raw.githubusercontent.com/OWNER/rannabanna-assets/main
+
+# V2 Admin Authentication (Optional - if omitted, verification endpoint safely returns 503)
+ADMIN_API_KEY=your_secure_admin_api_key_here
 ```
 
 ---
@@ -65,10 +72,15 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 server/
 ├── api/
 │   └── index.js             # Compiled serverless bundle for Vercel
+├── doc/
+│   ├── AI_DOCUMENTATION.md  # Detailed Bengali AI workflow and persistence documentation
+│   ├── V2_API_DOCUMENTATION.md # Comprehensive Bengali V2 Modular API & Sync documentation
+│   └── postman_collection.json # Full Postman collection (v2.1.0) with V1 and V2 endpoints
 ├── public/
 │   └── index.html           # Landing status page
 ├── scripts/
-│   └── seed-mongo.ts        # Database seed script for MongoDB
+│   ├── seed-mongo.ts        # Database seed script for MongoDB
+│   └── migrate-v2.ts        # Safe additive V2 database migration script
 ├── src/
 │   ├── ai.ts                # Gemini AI prompt orchestration and structured JSON parsing
 │   ├── app.ts               # Hono HTTP router, middleware, and route handlers
@@ -77,9 +89,19 @@ server/
 │   ├── db.ts                # MongoDB connection pool and collection helpers
 │   ├── index.ts             # Local development HTTP server runner
 │   ├── match.ts             # Deterministic rule-based recipe matching algorithm
+│   ├── modules/
+│   │   └── v2/              # Dedicated V2 modular offline-first API module
+│   │       ├── controllers/ # HTTP route controllers
+│   │       ├── repositories/# MongoDB and fallback storage access
+│   │       ├── routes/      # Hono route definitions
+│   │       ├── services/    # Business logic (sync, ratings, verification)
+│   │       ├── tests/       # V2 integration test suite
+│   │       ├── types/       # Shared TypeScript definitions
+│   │       ├── utils/       # Cursors, responses, rate limits, admin auth
+│   │       └── validators/  # Zod request validators
 │   ├── rateLimit.ts         # In-memory IP rate limiter
 │   ├── schema.ts            # Zod validation schemas and TypeScript types
-│   ├── test.ts              # Unit and integration test runner
+│   ├── test.ts              # Unit and integration test runner (V1 + V2)
 │   └── vercel.ts            # Entrypoint adapter for Vercel Serverless Functions
 ├── package.json             # Scripts, dependencies, and project metadata
 ├── pnpm-lock.yaml           # pnpm lockfile
@@ -153,11 +175,36 @@ Returns the 50 most recently generated and saved AI recipes from the `ai_recipes
 
 ---
 
-## 🧪 Postman Documentation
+## 📱 V2 Modular Mobile API (Offline-First)
 
-The full Postman collection is included in the project:
-- File: [postman_collection.json](file:///home/abdullah/Downloads/fridge-recipe/server/postman_collection.json)
-- Import this file directly into [Postman](https://www.postman.com/) to test all routes with pre-configured headers, query parameters, and example responses.
+The server includes a dedicated **V2 Modular API** at `/api/v2` designed for offline-first mobile applications:
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `/api/v2/sync/bootstrap` | `GET` | Initial offline dataset with revision snapshot cursor and relational mappings |
+| `/api/v2/sync/changes` | `GET` | Incremental change feed using deterministic base64url sequence cursors |
+| `/api/v2/recipes` | `GET` | Recipe catalog with filters (`sourceType`, `isVerified`, `rating`, `difficulty`) |
+| `/api/v2/recipes/:id` | `GET` | Single recipe details with enriched ingredient relationships |
+| `/api/v2/recipes/:id/ratings/me` | `PUT` | Anonymous device-based rating (1-5) with server-side atomic aggregation |
+| `/api/v2/recipes/:id/ratings/me` | `GET` | Fetch rating previously submitted by the device |
+| `/api/v2/recipes/:id/ratings/summary` | `GET` | Aggregate rating summary (average, count) and caller rating |
+| `/api/v2/ingredients` | `GET` | Ingredients catalog (supports paginated and flat lists) |
+| `/api/v2/ingredients/:id` | `GET` | Ingredient details with recipe usage count |
+| `/api/v2/admin/recipes/:id/verification` | `PATCH` | Admin-only recipe verification status update (`ADMIN_API_KEY`) |
+| `/api/v2` | `GET` | V2 API metadata and sitemap discovery |
+
+📖 **Detailed Bengali V2 Documentation**: [doc/V2_API_DOCUMENTATION.md](file:///home/abdullah/MyProject/recipeon-monorepo/server/doc/V2_API_DOCUMENTATION.md)
+
+---
+
+## 🧪 Postman Documentation & Testing
+
+Comprehensive Postman v2.1.0 collections containing both V1 and V2 endpoints with request bodies, query parameters, and example responses are included in:
+- [server/doc/postman_collection.json](file:///home/abdullah/MyProject/recipeon-monorepo/server/doc/postman_collection.json)
+- [server/postman_collection.json](file:///home/abdullah/MyProject/recipeon-monorepo/server/postman_collection.json)
+
+Import either file directly into [Postman](https://www.postman.com/) to begin testing immediately.
+
 
 ---
 

@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "f8a92b11-9e73-42e1-8524-7f1c6db98a33",
-    "name": "Patil Recipe Server API (পাতিল রেসিপি সার্ভার)",
-    "description": "Complete Postman collection documentation for the Patil Recipe Server (পাতিল রেসিপি সার্ভার). Built with Node.js, Hono, MongoDB Atlas, and Gemini AI.\n\n### Base URL:\n- Local: `http://localhost:8787`\n- Vercel (Production): `https://<your-project>.vercel.app`\n\nConfigure the `baseUrl` collection variable to easily switch environments.",
+    "_postman_id": "c36708be-9983-4e36-950a-rannabanna-v2",
+    "name": "Rannabanna (রান্নাবান্না) API - V1 & V2 Collection",
+    "description": "Comprehensive Postman collection for Rannabanna (রান্নাবান্না / Patil) Backend API.\nIncludes both the original V1 endpoints and the new modular V2 Offline-First Sync, Ratings, and Admin Verification APIs.\n\n### Environments:\n- Local: `http://localhost:8787`\n- Production: `https://<your-project>.vercel.app`\n\nConfigure `baseUrl` and `adminKey` in the collection variables.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,16 +10,34 @@
       "key": "baseUrl",
       "value": "http://localhost:8787",
       "type": "string",
-      "description": "Server base URL (e.g. http://localhost:8787 or deployed Vercel URL)"
+      "description": "Server base URL"
+    },
+    {
+      "key": "adminKey",
+      "value": "secret-admin-key-777",
+      "type": "string",
+      "description": "Secret key for V2 admin verification endpoints (matches ADMIN_API_KEY in server .env)"
+    },
+    {
+      "key": "installationId",
+      "value": "device-uuid-test-12345678",
+      "type": "string",
+      "description": "Anonymous mobile installation identifier for device-based rating"
+    },
+    {
+      "key": "cursor",
+      "value": "",
+      "type": "string",
+      "description": "Opaque base64url sequence cursor for incremental synchronization"
     }
   ],
   "item": [
     {
-      "name": "Ingredients (উপকরণ)",
-      "description": "Endpoints related to ingredients retrieval, searching, sorting, and pagination.",
+      "name": "V2 Synchronization (অফলাইন সিঙ্ক)",
+      "description": "Offline-first bootstrap and incremental synchronization endpoints with deterministic cursor revisions.",
       "item": [
         {
-          "name": "Get All Ingredients (Paginated, Search & Sort)",
+          "name": "1. V2 Sync Bootstrap (Initial Dataset)",
           "request": {
             "method": "GET",
             "header": [
@@ -29,74 +47,25 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/get-all-ingrediants?page=1&limit=20&search=&category=&sortBy=category&order=asc",
+              "raw": "{{baseUrl}}/api/v2/sync/bootstrap",
               "host": ["{{baseUrl}}"],
-              "path": ["get-all-ingrediants"],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1",
-                  "description": "পৃষ্ঠা নম্বর (ডিফল্ট: 1)"
-                },
-                {
-                  "key": "limit",
-                  "value": "20",
-                  "description": "প্রতি পৃষ্ঠায় আইটেমের সংখ্যা (ডিফল্ট: 20, সর্বোচ্চ: 200)"
-                },
-                {
-                  "key": "search",
-                  "value": "",
-                  "description": "নাম (বাংলা/ইংরেজি) বা স্লাগ দিয়ে সার্চ (যেমন: আলু বা potato)"
-                },
-                {
-                  "key": "category",
-                  "value": "",
-                  "description": "ক্যাটাগরি ফিল্টার (যেমন: vegetable, leafy, fish, meat_egg, lentil_grain, staple)"
-                },
-                {
-                  "key": "sortBy",
-                  "value": "category",
-                  "description": "সর্টিং ফিল্ড (category, name, nameEn)"
-                },
-                {
-                  "key": "order",
-                  "value": "asc",
-                  "description": "সর্টিং ডিরেকশন (asc অথবা desc)"
-                },
-                {
-                  "key": "staple",
-                  "value": "",
-                  "description": "মসলা/সাধারণ উপাদান কি না (true অথবা false, ফাঁকা রাখলে সবগুলো আসবে)"
-                }
-              ]
+              "path": ["api", "v2", "sync", "bootstrap"]
             },
-            "description": "MongoDB-এর `ingredients` কালেকশন থেকে সমস্ত উপকরণ পেজিনেশন, সার্চ ও ক্যাটাগরি অনুযায়ী সর্ট করে আনে।"
+            "description": "Initial offline dataset retrieval: fetches all recipes, ingredients, categories, and normalized recipe-ingredient relationships with a snapshot revision cursor."
           },
           "response": [
             {
-              "name": "200 OK - Successful Response",
-              "originalRequest": {
-                "method": "GET",
-                "url": {
-                  "raw": "{{baseUrl}}/get-all-ingrediants?page=1&limit=2",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["get-all-ingrediants"],
-                  "query": [
-                    { "key": "page", "value": "1" },
-                    { "key": "limit", "value": "2" }
-                  ]
-                }
-              },
+              "name": "200 OK - Bootstrap Success",
               "status": "OK",
               "code": 200,
               "_postman_previewlanguage": "json",
               "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"_id\": \"665a1001e4b0c9d123400001\",\n      \"id\": \"potato\",\n      \"slug\": \"potato\",\n      \"name\": \"আলু\",\n      \"nameBn\": \"আলু\",\n      \"nameEn\": \"Potato\",\n      \"category\": \"vegetable\",\n      \"image\": \"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=240&auto=format&fit=crop&q=80\",\n      \"emoji\": \"🥔\",\n      \"staple\": false\n    },\n    {\n      \"_id\": \"665a1001e4b0c9d123400002\",\n      \"id\": \"brinjal\",\n      \"slug\": \"brinjal\",\n      \"name\": \"বেগুন\",\n      \"nameBn\": \"বেগুন\",\n      \"nameEn\": \"Brinjal\",\n      \"category\": \"vegetable\",\n      \"image\": \"https://images.unsplash.com/photo-1605330440072-2432ec4e5d66?w=240&auto=format&fit=crop&q=80\",\n      \"emoji\": \"🍆\",\n      \"staple\": false\n    }\n  ],\n  \"pagination\": {\n    \"total\": 305,\n    \"page\": 1,\n    \"limit\": 2,\n    \"totalPages\": 153,\n    \"hasNextPage\": true,\n    \"hasPrevPage\": false\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"recipes\": [],\n    \"ingredients\": [],\n    \"categories\": [],\n    \"recipeIngredients\": [],\n    \"metadata\": {\n      \"cursor\": \"eyJzZXEiOjEwLCJ2IjoxfQ\",\n      \"serverTime\": \"2026-10-23T15:20:00.000Z\",\n      \"totalRecipes\": 2,\n      \"totalIngredients\": 20,\n      \"schemaVersion\": 2\n    }\n  }\n}"
             }
           ]
         },
         {
-          "name": "Get Flat Fridge Ingredients (staple=false & paginate=false)",
+          "name": "2. V2 Sync Bootstrap (Chunked / Paginated)",
           "request": {
             "method": "GET",
             "header": [
@@ -106,43 +75,74 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/get-all-ingrediants?staple=false&paginate=false",
+              "raw": "{{baseUrl}}/api/v2/sync/bootstrap?page=1&limit=20",
               "host": ["{{baseUrl}}"],
-              "path": ["get-all-ingrediants"],
+              "path": ["api", "v2", "sync", "bootstrap"],
               "query": [
                 {
-                  "key": "staple",
-                  "value": "false",
-                  "description": "লবণ/তেল ইত্যাদি মৌলিক মসলা বাদ দিয়ে ফ্রিজ আইটেম আনা"
+                  "key": "page",
+                  "value": "1",
+                  "description": "Pagination page number"
                 },
                 {
-                  "key": "paginate",
-                  "value": "false",
-                  "description": "পেজিনেশন অবজেক্ট ছাড়া সরাসরি ফ্ল্যাট অ্যারে ফেরত পাওয়া"
+                  "key": "limit",
+                  "value": "20",
+                  "description": "Chunk size for recipes (max 200)"
                 }
               ]
             },
-            "description": "মোবাইল অ্যাপের ফ্রিজ স্ক্রিনের জন্য নন-স্ট্যাপল উপকরণের সরাসরি ফ্ল্যাট তালিকা (অ্যারে) ফেরত দেয়।"
+            "description": "Chunked bootstrap download for devices with limited memory or poor network connectivity."
+          },
+          "response": []
+        },
+        {
+          "name": "3. V2 Sync Changes (Incremental Feed)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/sync/changes?cursor={{cursor}}&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "sync", "changes"],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "{{cursor}}",
+                  "description": "Opaque base64url sequence cursor from previous bootstrap or sync request"
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Maximum number of change events to return (default: 50, max: 200)"
+                }
+              ]
+            },
+            "description": "Incremental change feed returning only records created, updated, or deleted since the provided cursor."
           },
           "response": [
             {
-              "name": "200 OK - Flat Array",
+              "name": "200 OK - Incremental Changes",
               "status": "OK",
               "code": 200,
               "_postman_previewlanguage": "json",
               "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "[\n  {\n    \"_id\": \"665a1001e4b0c9d123400001\",\n    \"id\": \"potato\",\n    \"slug\": \"potato\",\n    \"name\": \"আলু\",\n    \"nameBn\": \"আলু\",\n    \"nameEn\": \"Potato\",\n    \"category\": \"vegetable\",\n    \"image\": \"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=240&auto=format&fit=crop&q=80\",\n    \"emoji\": \"🥔\",\n    \"staple\": false\n  }\n]"
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"changes\": [\n      {\n        \"seq\": 11,\n        \"entityType\": \"recipe\",\n        \"entityId\": \"dimer-jhol\",\n        \"operation\": \"update\",\n        \"data\": {\n          \"averageRating\": 4.6,\n          \"ratingCount\": 13,\n          \"updatedAt\": \"2026-10-23T15:25:00.000Z\"\n        },\n        \"timestamp\": \"2026-10-23T15:25:00.000Z\"\n      }\n    ],\n    \"nextCursor\": \"eyJzZXEiOjExLCJ2IjoxfQ\",\n    \"hasMore\": false,\n    \"serverTime\": \"2026-10-23T15:25:01.000Z\"\n  }\n}"
             }
           ]
         }
       ]
     },
     {
-      "name": "Recipes (রেসিপি)",
-      "description": "Endpoints to fetch recipes by ingredient IDs, all recipes paginated, and full single recipe details.",
+      "name": "V2 Recipes (রেসিপি)",
+      "description": "V2 recipe listing, filtering, search, and details endpoints.",
       "item": [
         {
-          "name": "Get Recipes (By Ingredients or All Paginated)",
+          "name": "1. List Recipes (Filtered & Paginated)",
           "request": {
             "method": "GET",
             "header": [
@@ -152,90 +152,58 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/get-recipes?ingredients=potato,egg&page=1&limit=10",
+              "raw": "{{baseUrl}}/api/v2/recipes?page=1&limit=20&search=&sourceType=all&isVerified=all&sortBy=name&sortOrder=asc&ingredients=",
               "host": ["{{baseUrl}}"],
-              "path": ["get-recipes"],
+              "path": ["api", "v2", "recipes"],
               "query": [
-                {
-                  "key": "ingredients",
-                  "value": "potato,egg",
-                  "description": "কমা দিয়ে উপাদান আইডি তালিকা (যেমন: potato,egg)। উপাদান দিলে ম্যাচিং র‍্যাঙ্কিং হবে।"
-                },
-                {
-                  "key": "source",
-                  "value": "all",
-                  "description": "ফিল্টারিং: 'all' (ক্যাটালগ + এআই রেসিপি), 'catalog' (শুধু ক্যাটালগ), 'ai' (শুধু এআই রেসিপি)"
-                },
                 {
                   "key": "page",
                   "value": "1",
-                  "description": "পৃষ্ঠা নম্বর (ডিফল্ট: 1)"
+                  "description": "Page number (default: 1)"
                 },
                 {
                   "key": "limit",
-                  "value": "10",
-                  "description": "প্রতি পৃষ্ঠায় রেসিপির সংখ্যা (ডিফল্ট: 10)"
-                }
-              ]
-            },
-            "description": "MongoDB থেকে ক্যাটালগ এবং এআই-এর তৈরি রেসিপিগুলো একসাথে ফেরত দেয়।\n\n**কুয়েরি ফিল্টার:**\n- `ingredients`: উপাদান দিয়ে মিলানো (যেমন: `potato,egg`)\n- `source`: `all` (ডিফল্ট), `catalog`, `ai`\n\n**রেসপন্স ফিল্ডস:** name, description, coverImage, time, difficulty, source ('catalog' | 'ai'), isAi (boolean), badge ('Catalog' | 'AI Generated'), matchedCount, matchPercent, pagination"
-          },
-          "response": [
-            {
-              "name": "200 OK - Matching Recipes (Catalog + AI)",
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"_id\": \"6ad8c7f3dc2ed5aa13f352c9\",\n      \"id\": \"ai-3947cde4bd\",\n      \"slug\": \"ai-3947cde4bd\",\n      \"name\": \"গাজর ও আলুর ভাজি\",\n      \"nameBn\": \"গাজর ও আলুর ভাজি\",\n      \"nameEn\": \"Carrot and Potato Stir-Fry\",\n      \"description\": \"চিকন করে কাটা গাজর ও আলুর ভাজি।\",\n      \"descriptionBn\": \"চিকন করে কাটা গাজর ও আলুর ভাজি।\",\n      \"coverImage\": \"\",\n      \"time\": 15,\n      \"cookTimeMin\": 15,\n      \"difficulty\": \"easy\",\n      \"servings\": 3,\n      \"source\": \"ai\",\n      \"isAi\": true,\n      \"badge\": \"AI Generated\",\n      \"matchedCount\": 1,\n      \"matchPercent\": 50\n    },\n    {\n      \"_id\": \"665b2001e4b0c9d123500001\",\n      \"id\": \"dimer-jhol\",\n      \"slug\": \"dimer-jhol\",\n      \"name\": \"আলু দিয়ে ডিমের ঝোল\",\n      \"nameBn\": \"আলু দিয়ে ডিমের ঝোল\",\n      \"nameEn\": \"Egg Curry with Potato\",\n      \"description\": \"ডিম ও আলুর পাতলা ঝোল।\",\n      \"descriptionBn\": \"ডিম ও আলুর পাতলা ঝোল।\",\n      \"coverImage\": \"\",\n      \"time\": 35,\n      \"cookTimeMin\": 35,\n      \"difficulty\": \"easy\",\n      \"servings\": 4,\n      \"source\": \"catalog\",\n      \"isAi\": false,\n      \"badge\": \"Catalog\",\n      \"matchedCount\": 2,\n      \"matchPercent\": 40\n    }\n  ],\n  \"pagination\": {\n    \"total\": 154,\n    \"page\": 1,\n    \"limit\": 10,\n    \"totalPages\": 16,\n    \"hasNextPage\": true,\n    \"hasPrevPage\": false\n  }\n}"
-            }
-          ]
-        },
-        {
-          "name": "Get Recipe Details (Query ID)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/get-recipe?id=aloo-bhorta",
-              "host": ["{{baseUrl}}"],
-              "path": ["get-recipe"],
-              "query": [
+                  "value": "20",
+                  "description": "Items per page (default: 20, max: 100)"
+                },
                 {
-                  "key": "id",
-                  "value": "aloo-bhorta",
-                  "description": "রেসিপির স্লাগ, আইডি বা MongoDB ObjectId"
+                  "key": "search",
+                  "value": "",
+                  "description": "Search by recipe name (Bangla/English) or slug"
+                },
+                {
+                  "key": "sourceType",
+                  "value": "all",
+                  "description": "Filter by source: 'manual', 'ai', or 'all' (default: all)"
+                },
+                {
+                  "key": "isVerified",
+                  "value": "all",
+                  "description": "Filter by admin verification: 'true', 'false', or 'all' (default: all)"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "name",
+                  "description": "Sort field: 'name', 'time', 'rating', 'createdAt', 'difficulty'"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc",
+                  "description": "Sort order: 'asc' or 'desc'"
+                },
+                {
+                  "key": "ingredients",
+                  "value": "",
+                  "description": "Comma-separated ingredient IDs for matching (e.g. potato,egg)"
                 }
               ]
             },
-            "description": "একটি রেসিপির সম্পূর্ণ তথ্য (উপাদান, রান্নার ধাপ, সময়, ভিডিও লিঙ্ক, পুষ্টিগুণ ইত্যাদি) ফেরত দেয়।"
+            "description": "Paginated recipe catalog with V2 schema extensions (sourceType, isVerified, averageRating, ratingCount)."
           },
-          "response": [
-            {
-              "name": "200 OK - Full Recipe Details",
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"_id\": \"665b2001e4b0c9d123500001\",\n    \"id\": \"aloo-bhorta\",\n    \"slug\": \"aloo-bhorta\",\n    \"name\": \"আলু ভর্তা\",\n    \"nameBn\": \"আলু ভর্তা\",\n    \"nameEn\": \"Aloo Bhorta (Mashed Potato)\",\n    \"description\": \"সিদ্ধ আলুর সাথে সরিষার তেল, পেঁয়াজ ও কাঁচা মরিচ মাখানো ঘরোয়া ভর্তা। গরম ভাতের সাথে দারুণ।\",\n    \"descriptionBn\": \"সিদ্ধ আলুর সাথে সরিষার তেল, পেঁয়াজ ও কাঁচা মরিচ মাখানো ঘরোয়া ভর্তা। গরম ভাতের সাথে দারুণ।\",\n    \"coverImage\": \"https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80\",\n    \"coverImages\": [\n      \"https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=800&auto=format&fit=crop&q=80\"\n    ],\n    \"time\": 25,\n    \"cookTimeMin\": 25,\n    \"servings\": 3,\n    \"difficulty\": \"easy\",\n    \"ingredients\": [\n      {\n        \"ingredientSlug\": \"potato\",\n        \"itemId\": \"potato\",\n        \"nameBn\": \"আলু\",\n        \"nameEn\": \"Potato\",\n        \"qtyBn\": \"৩টি মাঝারি\",\n        \"optional\": false,\n        \"staple\": false\n      },\n      {\n        \"ingredientSlug\": \"onion\",\n        \"itemId\": \"onion\",\n        \"nameBn\": \"পেঁয়াজ\",\n        \"nameEn\": \"Onion\",\n        \"qtyBn\": \"১টি, কুচি\",\n        \"optional\": false,\n        \"staple\": true\n      }\n    ],\n    \"steps\": [\n      \"আলু ধুয়ে খোসাসহ সিদ্ধ করুন (পানিতে প্রায় ১৫-২০ মিনিট)। নরম হলে নামিয়ে ঠান্ডা করুন।\",\n      \"আলুর খোসা ছাড়িয়ে একটি বাটিতে নিয়ে হাত বা কাঁটাচামচ দিয়ে ভালো করে চটকে নিন।\",\n      \"পেঁয়াজকুচি, কাঁচা মরিচ কুচি ও লবণ দিয়ে মেখে নিন।\",\n      \"সরিষার তেল ছড়িয়ে আবার ভালো করে মাখিয়ে নিন। চাইলে ধনেপাতা কুচি দিন।\",\n      \"গরম ভাতের সাথে পরিবেশন করুন।\"\n    ],\n    \"stepsBn\": [\n      \"আলু ধুয়ে খোসাসহ সিদ্ধ করুন (পানিতে প্রায় ১৫-২০ মিনিট)। নরম হলে নামিয়ে ঠান্ডা করুন।\",\n      \"আলুর খোসা ছাড়িয়ে একটি বাটিতে নিয়ে হাত বা কাঁটাচামচ দিয়ে ভালো করে চটকে নিন।\",\n      \"পেঁয়াজকুচি, কাঁচা মরিচ কুচি ও লবণ দিয়ে মেখে নিন।\",\n      \"সরিষার তেল ছড়িয়ে আবার ভালো করে মাখিয়ে নিন। চাইলে ধনেপাতা কুচি দিন।\",\n      \"গরম ভাতের সাথে পরিবেশন করুন।\"\n    ],\n    \"tips\": \"শুকনো মরিচ ভেজে গুঁড়া করে মেশালে স্বাদ আরও জমে।\",\n    \"tipsBn\": \"শুকনো মরিচ ভেজে গুঁড়া করে মেশালে স্বাদ আরও জমে।\",\n    \"videoQuery\": \"আলু ভর্তা রেসিপি\",\n    \"videoUrl\": \"https://www.youtube.com/results?search_query=%E0%A6%86%E0%A6%B2%E0%A7%81%20%E0%A6%AD%E0%A6%B0%E0%A7%8D%E0%A6%A4%E0%A6%BE%20%E0%A6%B0%E0%A7%87%E0%A6%B8%E0%A6%BF%E0%A6%AA%E0%A6%BF\",\n    \"nutrition\": {\n      \"servingSize\": \"১ পরিবেশন (প্রায় ১৫০ গ্রাম)\",\n      \"calories\": 185,\n      \"protein\": 3.5,\n      \"carbs\": 32,\n      \"fat\": 5.2,\n      \"fiber\": 3,\n      \"sodium\": 280\n    },\n    \"source\": \"catalog\"\n  }\n}"
-            },
-            {
-              "name": "404 Not Found",
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n  \"success\": false,\n  \"error\": \"recipe_not_found\",\n  \"message\": \"\\\"invalid-id\\\" আইডির কোনো রেসিপি পাওয়া যায়নি।\"\n}"
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Get Recipe Details (Path Param)",
+          "name": "2. Get Recipe By ID or Slug",
           "request": {
             "method": "GET",
             "header": [
@@ -245,40 +213,431 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/get-recipe/:id",
+              "raw": "{{baseUrl}}/api/v2/recipes/:id",
               "host": ["{{baseUrl}}"],
-              "path": ["get-recipe", ":id"],
+              "path": ["api", "v2", "recipes", ":id"],
               "variable": [
                 {
                   "key": "id",
-                  "value": "aloo-bhorta",
-                  "description": "রেসিপি স্লাগ বা আইডি"
+                  "value": "dimer-jhol",
+                  "description": "Recipe ID or slug (e.g. dimer-jhol)"
                 }
               ]
             },
-            "description": "পাথ প্যারাম হিসেবে রেসিপি আইডি দিয়ে সম্পূর্ণ রেসিপি পাওয়া।"
+            "description": "Retrieve complete single recipe object with enriched relational ingredient details."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "AI & Suggestions (এআই রেসিপি)",
-      "description": "AI-powered recipe recommendations and generative ideas stored in MongoDB.",
+      "name": "V2 Anonymous Ratings (ডিভাইস ভিত্তিক রেটিং)",
+      "description": "Anonymous device-based recipe ratings with server-side atomic aggregate calculations.",
       "item": [
         {
-          "name": "Suggest Recipes & Generate AI Ideas",
+          "name": "1. Submit / Update Recipe Rating",
           "request": {
-            "method": "POST",
+            "method": "PUT",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               },
               {
+                "key": "x-installation-id",
+                "value": "{{installationId}}",
+                "description": "Anonymous installation ID (can also be provided in body)"
+              },
+              {
                 "key": "Accept",
                 "value": "application/json"
               }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"installationId\": \"{{installationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/recipes/:id/ratings/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "recipes", ":id", "ratings", "me"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Target recipe ID"
+                }
+              ]
+            },
+            "description": "Submit or update anonymous 1-5 rating for a recipe. Automatically recalculates server rating aggregates and records mutation in change feed."
+          },
+          "response": [
+            {
+              "name": "200 OK - Rating Saved",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"recipeId\": \"dimer-jhol\",\n    \"installationId\": \"device-uuid-test-12345678\",\n    \"rating\": 5,\n    \"averageRating\": 4.5,\n    \"ratingCount\": 12,\n    \"updatedAt\": \"2026-10-23T15:20:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. Get Current Device's Rating",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-installation-id",
+                "value": "{{installationId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/recipes/:id/ratings/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "recipes", ":id", "ratings", "me"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Recipe ID"
+                }
+              ]
+            },
+            "description": "Retrieve existing rating submitted by this installation ID for the specified recipe."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Recipe Rating Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-installation-id",
+                "value": "{{installationId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/recipes/:id/ratings/summary?installationId={{installationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "recipes", ":id", "ratings", "summary"],
+              "query": [
+                {
+                  "key": "installationId",
+                  "value": "{{installationId}}",
+                  "description": "Optional: device installation ID to fetch caller rating"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Target recipe ID"
+                }
+              ]
+            },
+            "description": "Retrieve aggregated rating summary (averageRating, ratingCount) and the caller rating when available."
+          },
+          "response": [
+            {
+              "name": "200 OK - Rating Summary",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"recipeId\": \"dimer-jhol\",\n    \"averageRating\": 4.5,\n    \"ratingCount\": 12,\n    \"myRating\": 5,\n    \"userRating\": 5,\n    \"updatedAt\": \"2026-10-23T15:20:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V2 Ingredients (উপকরণ)",
+      "description": "V2 ingredient catalog, filtering, and usage endpoints.",
+      "item": [
+        {
+          "name": "1. List Ingredients (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/ingredients?page=1&limit=50&category=&staple=all&sortBy=category&sortOrder=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "ingredients"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Items per page (default: 50, max: 200)"
+                },
+                {
+                  "key": "category",
+                  "value": "",
+                  "description": "Category filter (vegetable, fish, meat_egg, staple, etc.)"
+                },
+                {
+                  "key": "staple",
+                  "value": "all",
+                  "description": "Filter pantry staples: 'true', 'false', or 'all'"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "category",
+                  "description": "Sort by: 'category', 'nameBn', 'nameEn'"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc",
+                  "description": "Order: 'asc' or 'desc'"
+                }
+              ]
+            },
+            "description": "Paginated ingredient catalog with categories and pantry staple identification."
+          },
+          "response": []
+        },
+        {
+          "name": "2. List Ingredients (Flat List - No Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/ingredients?paginate=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "ingredients"],
+              "query": [
+                {
+                  "key": "paginate",
+                  "value": "false",
+                  "description": "Set to false to retrieve the complete ingredient dataset"
+                }
+              ]
+            },
+            "description": "Fetch all ingredients as a flat list."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Get Ingredient Details & Usage Count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/ingredients/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "ingredients", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "potato",
+                  "description": "Ingredient ID or slug (e.g. potato, egg)"
+                }
+              ]
+            },
+            "description": "Get single ingredient information along with the count of recipes using it."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V2 Admin (অ্যাডমিন ভেরিফিকেশন)",
+      "description": "Administrative endpoints protected by admin API key.",
+      "item": [
+        {
+          "name": "1. Update Recipe Verification Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-admin-key",
+                "value": "{{adminKey}}",
+                "description": "Admin authorization key (must match ADMIN_API_KEY environment variable)"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isVerified\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/admin/recipes/:id/verification",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2", "admin", "recipes", ":id", "verification"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "dimer-jhol",
+                  "description": "Target recipe ID or slug"
+                }
+              ]
+            },
+            "description": "Update the isVerified boolean status of a recipe. Requires valid admin key. Generates a change event in incremental sync feed."
+          },
+          "response": [
+            {
+              "name": "200 OK - Verified",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"dimer-jhol\",\n    \"slug\": \"dimer-jhol\",\n    \"isVerified\": true,\n    \"updatedAt\": \"2026-10-23T15:21:00.000Z\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized - Invalid Key",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"unauthorized\",\n    \"message\": \"Valid administrator credentials are required to perform this action.\"\n  }\n}"
+            },
+            {
+              "name": "503 Service Unavailable - Admin Key Not Configured",
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"admin_auth_not_configured\",\n    \"message\": \"Admin authorization is not configured on this server. This administrative endpoint is disabled.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "V2 Discovery",
+      "description": "Root V2 endpoint metadata and sitemap.",
+      "item": [
+        {
+          "name": "V2 API Discovery & Metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v2"]
+            },
+            "description": "V2 API metadata, version info, and endpoint discovery directory."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "V1 Legacy Endpoints (পূর্ববর্তী API)",
+      "description": "Unchanged V1 endpoints preserving full backward compatibility.",
+      "item": [
+        {
+          "name": "GET /health (Health & AI Status)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /get-all-ingrediants (V1 Ingredients)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/get-all-ingrediants?page=1&limit=20&staple=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-all-ingrediants"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "staple", "value": "false" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /get-recipes (V1 Recipe Matching)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/get-recipes?ingredients=potato,egg",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-recipes"],
+              "query": [
+                { "key": "ingredients", "value": "potato,egg" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /get-recipe (V1 Single Recipe)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/get-recipe?id=dimer-jhol",
+              "host": ["{{baseUrl}}"],
+              "path": ["get-recipe"],
+              "query": [
+                { "key": "id", "value": "dimer-jhol" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /suggest (V1 AI & Catalog Suggestions)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
@@ -288,81 +647,22 @@
               "raw": "{{baseUrl}}/suggest",
               "host": ["{{baseUrl}}"],
               "path": ["suggest"]
-            },
-            "description": "ব্যবহারকারীর ফ্রিজে থাকা আইটেমগুলোর আইডি পাঠিয়ে ক্যাটালগ থেকে ম্যাচিং রেসিপি এবং একই সাথে Gemini AI দিয়ে নতুন রেসিপি আইডিয়া তৈরি করা। নতুন তৈরি হওয়া AI রেসিপিগুলো স্বয়ংক্রিয়ভাবে MongoDB-এর `ai_recipes` কালেকশনে সংরক্ষিত হয়।"
-          },
-          "response": [
-            {
-              "name": "200 OK - Suggestions Generated",
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n  \"suggestions\": [\n    {\n      \"id\": \"dimer-jhol\",\n      \"source\": \"catalog\",\n      \"nameBn\": \"আলু দিয়ে ডিমের ঝোল\",\n      \"nameEn\": \"Egg Curry with Potato\",\n      \"cookTimeMin\": 35,\n      \"servings\": 4,\n      \"difficulty\": \"easy\",\n      \"matchPercent\": 100,\n      \"missing\": [],\n      \"reasonBn\": \"আপনার সিলেক্ট করা আইটেম দিয়েই এখনই রান্না করা যাবে।\"\n    },\n    {\n      \"id\": \"ai-c95cc466ef\",\n      \"source\": \"ai\",\n      \"nameBn\": \"ডিম আলুর চপ\",\n      \"nameEn\": \"Egg Potato Chop\",\n      \"cookTimeMin\": 30,\n      \"servings\": 4,\n      \"difficulty\": \"easy\",\n      \"matchPercent\": 100,\n      \"missing\": [],\n      \"reasonBn\": \"AI-এর নতুন আইডিয়া, আপনার আইটেম দিয়ে এটাও বানানো যেতে পারে।\"\n    }\n  ],\n  \"aiUsed\": true\n}"
             }
-          ]
+          },
+          "response": []
         },
         {
-          "name": "Get Saved AI Recipes",
+          "name": "GET /ai-recipes (V1 Saved AI Recipes)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
+            "header": [{ "key": "Accept", "value": "application/json" }],
             "url": {
               "raw": "{{baseUrl}}/ai-recipes",
               "host": ["{{baseUrl}}"],
               "path": ["ai-recipes"]
-            },
-            "description": "MongoDB-এর `ai_recipes` কালেকশনে সংরক্ষিত পূর্বে জেনারেট করা সমস্ত AI রেসিপির তালিকা পাওয়া।"
-          },
-          "response": [
-            {
-              "name": "200 OK",
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n  \"recipes\": [\n    {\n      \"_id\": \"6ad8937edc2ed5aa13f3514b\",\n      \"recipeId\": \"ai-c95cc466ef\",\n      \"nameBn\": \"ডিম আলুর চপ\",\n      \"nameEn\": \"Egg Potato Chop\",\n      \"cookTimeMin\": 30,\n      \"servings\": 4,\n      \"difficulty\": \"easy\",\n      \"selectedIngredients\": [\"egg\", \"potato\"],\n      \"createdAt\": \"2026-10-21T16:27:11.058Z\"\n    }\n  ]\n}"
             }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "System (সিস্টেম)",
-      "description": "Health check and server diagnostic endpoints.",
-      "item": [
-        {
-          "name": "Health Check & AI Status",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": ["{{baseUrl}}"],
-              "path": ["health"]
-            },
-            "description": "সার্ভার কার্যকর আছে কি না, জেমিনি এআই চালু আছে কি না এবং মোট কয়টি রেসিপি লোড হয়েছে তা নিশ্চিত করে।"
           },
-          "response": [
-            {
-              "name": "200 OK",
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n  \"ok\": true,\n  \"ai\": true,\n  \"recipes\": 146\n}"
-            }
-          ]
+          "response": []
         }
       ]
     }

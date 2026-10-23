@@ -1,5 +1,6 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback } from 'react';
 import { FlatList, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
@@ -16,8 +17,15 @@ export const FavoritesScreen = () => {
   const { theme } = useUnistyles();
   const router = useRouter();
   const items = useFavorites((s) => s.items);
+  const loadFromDatabase = useFavorites((s) => s.loadFromDatabase);
   const recipes = Object.values(items);
   const currentLang = i18n.language || 'bn';
+
+  useFocusEffect(
+    useCallback(() => {
+      loadFromDatabase().catch(() => {});
+    }, [loadFromDatabase]),
+  );
 
   return (
     <View style={favoritesStyles.screen}>

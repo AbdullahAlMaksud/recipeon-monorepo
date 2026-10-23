@@ -37,7 +37,7 @@ export const HomeFilterModal = ({
     currentFilters.category || 'all',
   );
   const [selectedStaple, setSelectedStaple] = useState<'false' | 'true' | 'all'>(
-    currentFilters.staple || 'false',
+    currentFilters.staple || 'all',
   );
   const [selectedSortBy, setSelectedSortBy] = useState<'category' | 'nameBn' | 'nameEn'>(
     (currentFilters.sortBy as any) || 'category',
@@ -48,7 +48,7 @@ export const HomeFilterModal = ({
 
   const handleReset = () => {
     setSelectedCategory('all');
-    setSelectedStaple('false');
+    setSelectedStaple('all');
     setSelectedSortBy('category');
     setSelectedOrder('asc');
   };

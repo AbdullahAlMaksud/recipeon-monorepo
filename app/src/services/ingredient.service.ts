@@ -1,5 +1,7 @@
+import { ingredientsRepository } from '@/db';
 import type { Ingredient } from '@/lib/types';
-import { apiClient } from './api-client';
+import { getIngredientPhotoUrl } from './image.service';
+import { syncService } from './sync.service';
 
 export interface IngredientFilterOptions {
   search?: string;
@@ -10,45 +12,41 @@ export interface IngredientFilterOptions {
 }
 
 /**
- * Fetch available ingredients with server-side query filters.
- * Only fetches live data from the API (no mock/dummy fallback).
+ * Fetch available ingredients using local-first SQLite storage.
+ * Reads directly from SQLite for instant offline responsiveness.
+ * Automatically initiates initial sync if local database is empty.
  */
 export const fetchIngredients = async (
   options?: IngredientFilterOptions,
 ): Promise<Ingredient[]> => {
-  const params = new URLSearchParams();
-  params.set('paginate', 'false');
+  try {
+    let localItems = await ingredientsRepository.listIngredients(options);
 
-  if (options?.staple && options.staple !== 'all') {
-    params.set('staple', options.staple);
-  } else if (!options?.staple) {
-    params.set('staple', 'false');
-  }
+    // If local database is completely empty on fresh install, await initial bootstrap
+    if (localItems.length === 0) {
+      const totalCount = await ingredientsRepository.countIngredients();
+      if (totalCount === 0) {
+        await syncService.sync({ force: true }).catch(() => {});
+        localItems = await ingredientsRepository.listIngredients(options);
+      }
+    }
 
-  if (options?.search && options.search.trim()) {
-    params.set('search', options.search.trim());
-  }
-
-  if (options?.category && options.category !== 'all') {
-    params.set('category', options.category);
-  }
-
-  if (options?.sortBy) {
-    params.set('sortBy', options.sortBy);
-  }
-
-  if (options?.order) {
-    params.set('order', options.order);
-  }
-
-  const queryString = params.toString();
-  const path = `/get-all-ingrediants?${queryString}`;
-
-  const res = await apiClient.get<Ingredient[] | { success: boolean; data: Ingredient[] }>(path);
-  const data = res.data;
-  const items = Array.isArray(data) ? data : data?.data;
-  if (Array.isArray(items)) {
-    return items;
+    if (localItems.length > 0) {
+      return localItems.map((item) => ({
+        _id: item.id,
+        id: item.id,
+        slug: item.slug,
+        nameBn: item.nameBn,
+        nameEn: item.nameEn,
+        category: item.category,
+        image: getIngredientPhotoUrl(item.slug || item.id, item.image),
+        staple: item.staple,
+      }));
+    }
+  } catch (err) {
+    if (__DEV__) {
+      console.warn('[ingredient.service] Error reading ingredients from SQLite:', err);
+    }
   }
 
   return [];

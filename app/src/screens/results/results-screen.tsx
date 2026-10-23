@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   FlatList,
   Pressable,
+  RefreshControl,
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -17,8 +18,10 @@ import {
   useAiSuggestions,
   useCatalogSuggestions,
   useIngredients,
+  useSync,
 } from '@/hooks/use-recipes';
 import { toLocalizedNumber } from '@/lib/format';
+import type { SuggestedRecipe } from '@/lib/types';
 import { useFridge } from '@/store/fridge';
 import {
   IngredientSelectorModal,
@@ -68,6 +71,8 @@ export const ResultsScreen = () => {
     refetch: refetchCatalog,
   } = useCatalogSuggestions(selected);
 
+  const { isSyncing, sync: triggerSync } = useSync();
+
   // 3. TanStack Query: On-demand AI suggestions (triggered by specific button / AI tab)
   const {
     data: aiData = [],
@@ -102,9 +107,19 @@ export const ResultsScreen = () => {
   );
 
   const currentList = useMemo(() => {
-    if (filter === 'catalog') return catalogRecipes;
-    if (filter === 'ai') return aiRecipes;
-    return allRecipes;
+    let raw: SuggestedRecipe[] = [];
+    if (filter === 'catalog') raw = catalogRecipes;
+    else if (filter === 'ai') raw = aiRecipes;
+    else raw = allRecipes;
+
+    const seen = new Set<string>();
+    return (raw || []).filter((item): item is SuggestedRecipe => {
+      if (!item || typeof item !== 'object') return false;
+      const key = String(item._id || item.slug || item.id || '');
+      if (key && seen.has(key)) return false;
+      if (key) seen.add(key);
+      return true;
+    });
   }, [filter, catalogRecipes, aiRecipes, allRecipes]);
 
   // Check if ingredients have changed since last AI generation
@@ -302,9 +317,20 @@ export const ResultsScreen = () => {
         /* Recipes FlatList */
         <FlatList
           data={currentList}
-          keyExtractor={(item) => item._id || item.slug || item.id}
+          keyExtractor={(item, index) =>
+            String(item?._id || item?.id || item?.slug || `recipe-${index}`)
+          }
           contentContainerStyle={resultsStyles.listContent}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isSyncing}
+              onRefresh={() => {
+                triggerSync(true);
+                refetchCatalog();
+              }}
+            />
+          }
           ListHeaderComponent={
             filter === 'ai' && aiRecipes.length > 0 ? (
               <View style={{ gap: 8, marginBottom: 4 }}>
@@ -400,12 +426,15 @@ export const ResultsScreen = () => {
               />
             </View>
           }
-          renderItem={({ item }) => (
-            <RecipeSuggestionCard
-              recipe={item}
-              onPress={() => handleOpenRecipe(item.slug || item.id)}
-            />
-          )}
+          renderItem={({ item }) => {
+            if (!item) return null;
+            return (
+              <RecipeSuggestionCard
+                recipe={item}
+                onPress={() => handleOpenRecipe(item.slug || item.id || item._id)}
+              />
+            );
+          }}
         />
       )}
 

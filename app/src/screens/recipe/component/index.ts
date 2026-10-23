@@ -9,3 +9,4 @@ export * from './recipe-ingredient-item';
 export * from './recipe-ingredients';
 export * from './recipe-steps';
 export * from './recipe.styles';
+export * from './rating-modal';

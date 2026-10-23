@@ -9,6 +9,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { Text } from '@/components/shared';
 import { formatTime, toLocalizedNumber } from '@/lib/format';
 import type { SuggestedRecipe } from '@/lib/types';
+import { userDataRepository } from '@/db';
 import { ChefHatIcon } from './chef-hat-icon';
 
 interface CookingModalProps {
@@ -231,7 +232,12 @@ export const CookingModal: React.FC<CookingModalProps> = ({
             borderTopColor: theme.colors.border,
           }}>
           <Pressable
-            onPress={onClose}
+            onPress={() => {
+              if (completedCount > 0 || steps.length === 0) {
+                userDataRepository.recordHistory(recipe, 'cook').catch(() => {});
+              }
+              onClose();
+            }}
             style={{
               height: 52,
               borderRadius: 26,
