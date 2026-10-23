@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
 import defaultUserIcon from '@/public/images/icon/user.png';
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 import { profileStyles } from './profile.styles';
 
 export interface ProfileHeaderProps {

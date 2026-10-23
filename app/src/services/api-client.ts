@@ -16,7 +16,7 @@ const resolveInitialBaseUrl = (): string => {
 };
 
 export let BASE_URL = resolveInitialBaseUrl();
-export const USE_MOCK = !ENV_API_URL && false;
+export const USE_MOCK = false;
 
 export class ApiError extends Error {
   constructor(

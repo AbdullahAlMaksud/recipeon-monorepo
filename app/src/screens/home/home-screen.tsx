@@ -1,19 +1,22 @@
 import { useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  Animated,
-  LayoutChangeEvent,
-  View,
-} from 'react-native';
+import { LayoutChangeEvent, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { UnistylesRuntime } from 'react-native-unistyles';
 
-import { HomeBottomBar } from '@/components/home/home-bottom-bar';
 import { FEATURED_ORDER } from '@/lib/ingredient-images';
 import type { Category, Ingredient } from '@/lib/types';
 import { useIngredients, type IngredientFilterOptions } from '@/services';
 import { useFridge } from '@/store/fridge';
 import {
+  HomeBottomBar,
   HomeBrandHeader,
   HomeCategoryPills,
   HomeFilterModal,
@@ -23,6 +26,10 @@ import {
   HomeSearchBar,
   homeStyles,
 } from './component';
+
+// Module-level constants so they never change between renders
+const BANNER_HEIGHT = 140;
+const BANNER_COLLAPSE_DISTANCE = 160;
 
 export const HomeScreen = () => {
   const { i18n } = useTranslation();
@@ -99,8 +106,8 @@ export const HomeScreen = () => {
 
   const hasActiveFilters = Boolean(
     filterOptions.staple !== 'false' ||
-      filterOptions.sortBy !== 'category' ||
-      filterOptions.order !== 'asc',
+    filterOptions.sortBy !== 'category' ||
+    filterOptions.order !== 'asc',
   );
 
   const handleApplyFilter = (newFilters: IngredientFilterOptions) => {
@@ -132,63 +139,68 @@ export const HomeScreen = () => {
     [headerMeasured],
   );
 
-  // Animated scroll value and interpolations created stably in useMemo
-  const {
-    scrollY,
-    bannerHeight,
-    bannerMarginBottom,
-    bannerOpacity,
-    bannerTranslateY,
-    bannerScale,
-    borderOpacity,
-  } = useMemo(() => {
-    const BANNER_HEIGHT = 140;
-    const BANNER_COLLAPSE_DISTANCE = 160;
-    const animScroll = new Animated.Value(0);
+  // Scroll position lives on the UI thread. Handler runs there too, so the
+  // parallax never depends on JS thread load.
+  const scrollY = useSharedValue(0);
 
-    return {
-      scrollY: animScroll,
-      bannerHeight: animScroll.interpolate({
-        inputRange: [0, BANNER_COLLAPSE_DISTANCE],
-        outputRange: [BANNER_HEIGHT, 0],
-        extrapolate: 'clamp',
-      }),
-      bannerMarginBottom: animScroll.interpolate({
-        inputRange: [0, BANNER_COLLAPSE_DISTANCE],
-        outputRange: [10, 0],
-        extrapolate: 'clamp',
-      }),
-      bannerOpacity: animScroll.interpolate({
-        inputRange: [0, 110],
-        outputRange: [1, 0],
-        extrapolate: 'clamp',
-      }),
-      bannerTranslateY: animScroll.interpolate({
-        inputRange: [0, BANNER_COLLAPSE_DISTANCE],
-        outputRange: [0, -35],
-        extrapolate: 'clamp',
-      }),
-      bannerScale: animScroll.interpolate({
-        inputRange: [-120, 0, BANNER_COLLAPSE_DISTANCE],
-        outputRange: [1.12, 1, 0.96],
-        extrapolate: 'clamp',
-      }),
-      borderOpacity: animScroll.interpolate({
-        inputRange: [0, 30],
-        outputRange: [0, 1],
-        extrapolate: 'clamp',
-      }),
-    };
-  }, []);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.value = event.contentOffset.y;
+  });
 
-  const onScroll = useMemo(
-    () =>
-      Animated.event(
-        [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-        { useNativeDriver: false },
-      ),
-    [scrollY],
-  );
+  // Every range starts at 0 and is clamped, so iOS bounce (negative offsets)
+  // can never make the header jump.
+  const bannerWrapperStyle = useAnimatedStyle(() => ({
+    height: interpolate(
+      scrollY.value,
+      [0, BANNER_COLLAPSE_DISTANCE],
+      [BANNER_HEIGHT, 0],
+      Extrapolation.CLAMP,
+    ),
+    marginBottom: interpolate(
+      scrollY.value,
+      [0, BANNER_COLLAPSE_DISTANCE],
+      [10, 0],
+      Extrapolation.CLAMP,
+    ),
+    opacity: interpolate(
+      scrollY.value,
+      [0, 110],
+      [1, 0],
+      Extrapolation.CLAMP,
+    ),
+  }));
+
+  const bannerInnerStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          scrollY.value,
+          [0, BANNER_COLLAPSE_DISTANCE],
+          [0, -35],
+          Extrapolation.CLAMP,
+        ),
+      },
+      {
+        scale: interpolate(
+          scrollY.value,
+          [0, BANNER_COLLAPSE_DISTANCE],
+          [1, 0.96],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
+
+  const borderStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      scrollY.value,
+      [0, 30],
+      [0, 1],
+      Extrapolation.CLAMP,
+    ),
+  }));
+
+  const handleOpenResults = useCallback(() => router.push('/results'), [router]);
 
   return (
     <View style={homeStyles.screen}>
@@ -222,7 +234,7 @@ export const HomeScreen = () => {
         onLayout={onHeaderLayout}
         pointerEvents="box-none">
         {/* Header Background (Culinary Produce Cover & Fade Gradient) */}
-        <HomeHeaderBackground scrollY={scrollY} />
+        <HomeHeaderBackground scrollY={scrollY} expandedHeight={headerHeight} />
 
         <View style={homeStyles.stickyHeaderInner}>
           {/* Brand Header */}
@@ -236,28 +248,23 @@ export const HomeScreen = () => {
             hasActiveFilters={hasActiveFilters}
           />
 
-          {/* Parallax Collapsible Hero Banner */}
+          {/* Parallax Collapsible Hero Banner.
+              Outer wrapper shrinks + clips; the inner block keeps a FIXED
+              height so the hero card is never re-laid-out while scrolling. */}
           <Animated.View
             pointerEvents="box-none"
             style={[
               homeStyles.heroBannerWrapper,
-              {
-                height: bannerHeight,
-                opacity: bannerOpacity,
-                marginBottom: bannerMarginBottom,
-              },
+              { overflow: 'hidden' },
+              bannerWrapperStyle,
             ]}>
             <Animated.View
               style={[
                 homeStyles.heroBannerInner,
-                {
-                  transform: [
-                    { translateY: bannerTranslateY },
-                    { scale: bannerScale },
-                  ],
-                },
+                { height: BANNER_HEIGHT, flexShrink: 0 },
+                bannerInnerStyle,
               ]}>
-              <HomeHero onPressAction={() => router.push('/results')} />
+              <HomeHero onPressAction={handleOpenResults} />
             </Animated.View>
           </Animated.View>
 
@@ -271,7 +278,7 @@ export const HomeScreen = () => {
 
         {/* Sticky Header Bottom Border Divider */}
         <Animated.View
-          style={[homeStyles.stickyHeaderBorder, { opacity: borderOpacity }]}
+          style={[homeStyles.stickyHeaderBorder, borderStyle]}
           pointerEvents="none"
         />
       </View>
@@ -280,7 +287,7 @@ export const HomeScreen = () => {
       <HomeBottomBar
         count={count}
         isPending={false}
-        onSubmit={() => router.push('/results')}
+        onSubmit={handleOpenResults}
         onAiSubmit={() =>
           router.push({
             pathname: '/results',

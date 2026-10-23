@@ -1,5 +1,4 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import React from 'react';
 
 export interface TabIconProps {
   color: string;

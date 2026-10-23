@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
 import potIcon from '@/public/images/icon/pot.png';
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 import { getIngredientName, toLocalizedNumber } from '@/lib/format';
 import { INGREDIENT_IMAGES } from '@/lib/ingredient-images';
 import type { Ingredient } from '@/lib/types';
@@ -113,8 +113,7 @@ export const HomeIngredientGrid = ({
                 accessibilityState={{ checked: isSelected }}
                 accessibilityLabel={primaryName}
                 style={({ pressed }) => [
-                  homeStyles.card,
-                  isSelected && homeStyles.cardSelected,
+                  homeStyles.card(isSelected),
                   pressed && homeStyles.pressed,
                 ]}>
                 {isSelected && (

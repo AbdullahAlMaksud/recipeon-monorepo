@@ -1,66 +1,6 @@
-import { mockSuggestions } from '@/data';
-import ingredientsData from '@/data/ingredients.json';
-import recipesData from '@/data/recipes.json';
 import { INGREDIENT_IMAGES } from '@/lib/ingredient-images';
 import type { SuggestedRecipe, SuggestResponse } from '@/lib/types';
-import { apiClient, USE_MOCK } from './api-client';
-
-/**
- * Fallback helper to find and format a recipe directly from bundled JSON
- */
-export const getBundledRecipe = (id: string): SuggestedRecipe | null => {
-  if (!id) return null;
-
-  const catalogRecipe = (recipesData.recipes as any[]).find(
-    (r) => r.id === id || r.slug === id || r._id === id,
-  );
-  if (!catalogRecipe) return null;
-
-  const ingMap = new Map((ingredientsData.ingredients as any[]).map((i) => [i.slug || i.id, i]));
-  const cover =
-    (Array.isArray(catalogRecipe.coverImages) && catalogRecipe.coverImages[0]) ||
-    catalogRecipe.image ||
-    '';
-
-  return {
-    _id: String(catalogRecipe._id || ''),
-    slug: catalogRecipe.slug,
-    id: catalogRecipe.slug,
-    source: 'catalog',
-    nameBn: catalogRecipe.nameBn,
-    nameEn: catalogRecipe.nameEn || '',
-    descriptionBn: catalogRecipe.descriptionBn || '',
-    cookTimeMin: catalogRecipe.cookTimeMin || 30,
-    servings: catalogRecipe.servings || 2,
-    difficulty: catalogRecipe.difficulty || 'medium',
-    coverImages: Array.isArray(catalogRecipe.coverImages) ? catalogRecipe.coverImages : cover ? [cover] : [],
-    image: cover,
-    nutrition: catalogRecipe.nutrition,
-    ingredients: (catalogRecipe.ingredients || []).map((i: any) => {
-      const slug = i.ingredientSlug || i.itemId || '';
-      const ing = ingMap.get(slug);
-      const img = i.image || i.imageUrl || ing?.image || INGREDIENT_IMAGES[slug] || '';
-      return {
-        ingredientSlug: slug,
-        itemId: i.itemId || slug,
-        nameBn: ing?.nameBn ?? slug,
-        nameEn: ing?.nameEn ?? '',
-        image: img,
-        imageUrl: img,
-        qtyBn: i.qtyBn || '',
-        optional: Boolean(i.optional),
-        staple: Boolean(ing?.staple),
-        status: ing?.staple ? 'staple' : 'have',
-      };
-    }),
-    stepsBn: catalogRecipe.stepsBn || [],
-    tipsBn: catalogRecipe.tipsBn || '',
-    videoUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(catalogRecipe.videoQuery || catalogRecipe.nameBn)}`,
-    matchPercent: 100,
-    missing: [],
-    reasonBn: 'রেসিপির বিস্তারিত বিবরণ।',
-  };
-};
+import { apiClient } from './api-client';
 
 /**
  * Helper to map server recipe format into UI SuggestedRecipe
@@ -112,39 +52,32 @@ export const mapApiRecipe = (r: any, defaultSource: 'catalog' | 'ai'): Suggested
 
 /**
  * Fetch full recipe details by ID or slug via GET /get-recipe?id=...
- * NEVER returns undefined (returns SuggestedRecipe or null)
+ * Returns SuggestedRecipe or null if not found (strictly live server data)
  */
 export const fetchRecipeById = async (id: string): Promise<SuggestedRecipe | null> => {
   if (!id) return null;
 
-  if (!USE_MOCK) {
-    try {
-      const res = await apiClient.get<{ success: boolean; data: any }>(
-        `/get-recipe?id=${encodeURIComponent(id)}`,
-      );
-      if (res.data?.success && res.data.data) {
-        return mapApiRecipe(res.data.data, 'catalog');
-      }
-    } catch {
-      if (__DEV__) {
-        console.log(`[recipe.service] Server unavailable for recipe "${id}", using bundled catalog.`);
-      }
+  try {
+    const res = await apiClient.get<{ success: boolean; data: any }>(
+      `/get-recipe?id=${encodeURIComponent(id)}`,
+    );
+    if (res.data?.success && res.data.data) {
+      return mapApiRecipe(res.data.data, 'catalog');
+    }
+  } catch (err) {
+    if (__DEV__) {
+      console.warn(`[recipe.service] Error fetching recipe "${id}":`, err);
     }
   }
 
-  // Graceful fallback to bundled catalog
-  return getBundledRecipe(id);
+  return null;
 };
 
 /**
- * Fetch Catalog suggestions matching ingredients (Fast, no AI overhead)
+ * Fetch Catalog suggestions matching ingredients (strictly live server data)
  */
 export const fetchCatalogSuggestions = async (items: string[]): Promise<SuggestedRecipe[]> => {
   if (items.length === 0) return [];
-  if (USE_MOCK) {
-    const mock = await mockSuggestions(items);
-    return mock.suggestions.filter((s) => s.source === 'catalog');
-  }
 
   try {
     const res = await apiClient.get<{ success: boolean; data: any[] }>(
@@ -153,21 +86,20 @@ export const fetchCatalogSuggestions = async (items: string[]): Promise<Suggeste
     if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
       return res.data.data.map((r) => mapApiRecipe(r, 'catalog'));
     }
-  } catch {
+  } catch (err) {
     if (__DEV__) {
-      console.log('[recipe.service] Server catalog unavailable, using offline mock matching.');
+      console.warn('[recipe.service] Error fetching catalog suggestions:', err);
     }
   }
 
-  const fallback = await mockSuggestions(items);
-  return fallback.suggestions.filter((s) => s.source === 'catalog');
+  return [];
 };
 
 /**
  * Fetch previously saved AI recipes matching the selected ingredients from MongoDB
  */
 export const fetchSavedAiRecipes = async (items: string[]): Promise<SuggestedRecipe[]> => {
-  if (items.length === 0 || USE_MOCK) return [];
+  if (items.length === 0) return [];
   try {
     const res = await apiClient.get<{ success: boolean; data: any[] }>(
       `/get-recipes?ingredients=${encodeURIComponent(items.join(','))}&source=ai&limit=20`,
@@ -183,35 +115,10 @@ export const fetchSavedAiRecipes = async (items: string[]): Promise<SuggestedRec
 
 /**
  * Generate fresh AI ideas via Gemini AI using POST /suggest
- * Automatically persists to MongoDB ai_recipes on the server.
+ * Persisted to MongoDB ai_recipes on the server. Strictly live API.
  */
 export const generateAiSuggestions = async (items: string[]): Promise<SuggestedRecipe[]> => {
   if (items.length === 0) return [];
-
-  if (USE_MOCK) {
-    await new Promise((r) => setTimeout(r, 800));
-    return [
-      {
-        _id: `mock-ai-${Date.now()}`,
-        id: `ai-mock-1`,
-        slug: `ai-mock-1`,
-        source: 'ai',
-        nameBn: `${items.slice(0, 2).join(' ও ')} স্পেশাল তরকারি`,
-        nameEn: 'AI Special Curry',
-        descriptionBn: 'আপনার ফ্রিজের উপকরণ মিলিয়ে তৈরি ঘরোয়া রেসিপি।',
-        cookTimeMin: 25,
-        servings: 3,
-        difficulty: 'easy',
-        coverImages: [],
-        ingredients: items.map((i) => ({ nameBn: i, qtyBn: 'পরিমাণমতো', optional: false, status: 'have' })),
-        stepsBn: ['উপকরণগুলো ভালো করে ধুয়ে কেটে নিন।', 'হালকা আঁচে মশলা কষিয়ে রান্না করুন।'],
-        matchPercent: 100,
-        missing: [],
-        reasonBn: 'নতুন আইডিয়া, আপনার আইটেম দিয়ে দারুণ হবে।',
-        videoUrl: '',
-      },
-    ];
-  }
 
   try {
     const res = await apiClient.post<SuggestResponse>('/suggest', { items });
@@ -226,24 +133,27 @@ export const generateAiSuggestions = async (items: string[]): Promise<SuggestedR
     if (saved.length > 0) return saved;
 
     return [];
-  } catch {
-    // If server AI fails, provide clean offline AI fallback
-    const fallback = await mockSuggestions(items);
-    return fallback.suggestions.filter((s) => s.source === 'ai');
+  } catch (err) {
+    if (__DEV__) {
+      console.warn('[recipe.service] Error generating AI suggestions:', err);
+    }
+    return [];
   }
 };
 
 /**
- * Full suggestions endpoint (POST /suggest) returning both catalog + AI
+ * Full suggestions endpoint (POST /suggest) returning live catalog + AI suggestions
  */
 export const fetchSuggestions = async (items: string[]): Promise<SuggestResponse> => {
   if (items.length === 0) return { suggestions: [], aiUsed: false };
-  if (USE_MOCK) return mockSuggestions(items);
 
   try {
     const res = await apiClient.post<SuggestResponse>('/suggest', { items });
-    return res.data;
-  } catch {
-    return mockSuggestions(items);
+    return res.data || { suggestions: [], aiUsed: false };
+  } catch (err) {
+    if (__DEV__) {
+      console.warn('[recipe.service] Error fetching suggestions:', err);
+    }
+    return { suggestions: [], aiUsed: false };
   }
 };

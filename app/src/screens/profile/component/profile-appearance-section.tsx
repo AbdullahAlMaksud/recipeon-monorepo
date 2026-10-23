@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 import type { FontPreset, ThemePreference } from '@/store/settings';
 import { profileStyles } from './profile.styles';
 

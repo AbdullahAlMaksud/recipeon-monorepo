@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { connectDb, getIngredientsCollection, getRecipesCollection, getAiRecipesCollection } from '../src/db';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const ingredientsPath = resolve(here, '../../app/src/data/ingredients.json');
-const recipesPath = resolve(here, '../../app/src/data/recipes.json');
-const catalogPath = resolve(here, '../../app/src/data/catalog.json');
+const ingredientsPath = resolve(here, '../data/ingredients.json');
+const recipesPath = resolve(here, '../data/recipes.json');
+const catalogPath = resolve(here, '../data/catalog.json');
 
 export async function seedDatabase(force = false): Promise<void> {
   const db = await connectDb();

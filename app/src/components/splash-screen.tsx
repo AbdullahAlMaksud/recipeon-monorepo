@@ -5,7 +5,7 @@ import { UnistylesRuntime } from 'react-native-unistyles';
 
 import splashIconDark from '@/public/images/splash-icon-dark.png';
 import splashIcon from '@/public/images/splash-icon.png';
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 
 import { splashStyles } from './splash-screen.styles';
 import { useSplashAnimation } from './use-splash-animation';

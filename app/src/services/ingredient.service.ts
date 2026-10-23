@@ -1,6 +1,5 @@
-import { mockIngredients } from '@/data';
 import type { Ingredient } from '@/lib/types';
-import { apiClient, USE_MOCK } from './api-client';
+import { apiClient } from './api-client';
 
 export interface IngredientFilterOptions {
   search?: string;
@@ -11,7 +10,8 @@ export interface IngredientFilterOptions {
 }
 
 /**
- * Fetch available ingredients with server-side query filters
+ * Fetch available ingredients with server-side query filters.
+ * Only fetches live data from the API (no mock/dummy fallback).
  */
 export const fetchIngredients = async (
   options?: IngredientFilterOptions,
@@ -44,52 +44,12 @@ export const fetchIngredients = async (
   const queryString = params.toString();
   const path = `/get-all-ingrediants?${queryString}`;
 
-  if (!USE_MOCK) {
-    try {
-      const res = await apiClient.get<Ingredient[] | { success: boolean; data: Ingredient[] }>(path);
-      const data = res.data;
-      const items = Array.isArray(data) ? data : data?.data;
-      if (Array.isArray(items) && items.length > 0) {
-        return items;
-      }
-    } catch {
-      if (__DEV__) {
-        console.log('[ingredient.service] Server unavailable, applying filters to local bundled ingredients.');
-      }
-    }
+  const res = await apiClient.get<Ingredient[] | { success: boolean; data: Ingredient[] }>(path);
+  const data = res.data;
+  const items = Array.isArray(data) ? data : data?.data;
+  if (Array.isArray(items)) {
+    return items;
   }
 
-  // Graceful offline fallback with identical filtering logic
-  let local: Ingredient[] = [...(await mockIngredients())];
-  if (options?.staple === 'false' || !options?.staple) {
-    local = local.filter((i) => !i.staple && i.category !== 'staple');
-  } else if (options?.staple === 'true') {
-    local = local.filter((i) => Boolean(i.staple || i.category === 'staple'));
-  }
-
-  if (options?.category && options.category !== 'all') {
-    local = local.filter((i) => i.category === options.category);
-  }
-
-  if (options?.search && options.search.trim()) {
-    const s = options.search.trim().toLowerCase();
-    local = local.filter(
-      (i) =>
-        i.nameBn.toLowerCase().includes(s) ||
-        i.nameEn.toLowerCase().includes(s) ||
-        i.slug.toLowerCase().includes(s),
-    );
-  }
-
-  if (options?.sortBy === 'name' || options?.sortBy === 'nameBn') {
-    local.sort((a, b) =>
-      options.order === 'desc' ? b.nameBn.localeCompare(a.nameBn) : a.nameBn.localeCompare(b.nameBn),
-    );
-  } else if (options?.sortBy === 'nameEn') {
-    local.sort((a, b) =>
-      options.order === 'desc' ? b.nameEn.localeCompare(a.nameEn) : a.nameEn.localeCompare(b.nameEn),
-    );
-  }
-
-  return local;
+  return [];
 };

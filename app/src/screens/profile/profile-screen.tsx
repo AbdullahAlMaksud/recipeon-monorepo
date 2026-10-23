@@ -3,8 +3,7 @@ import { Alert, ScrollView, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 
-import { FontModal } from '@/components/font-modal';
-import { ThemeModal } from '@/components/theme-modal';
+import { FontModal, ThemeModal } from '@/components/modal';
 import { setAppLanguage, type SupportedLanguage } from '@/lib/i18n';
 import { useProfile } from '@/store/profile';
 import { FONT_PRESETS, useSettings } from '@/store/settings';

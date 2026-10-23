@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import potIcon from '@/public/images/icon/pot.png';
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 import { homeStyles } from './home.styles';
 
 export const HomeBrandHeader = () => {

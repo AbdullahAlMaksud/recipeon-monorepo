@@ -11,7 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 
 export interface EditNameModalProps {
   visible: boolean;

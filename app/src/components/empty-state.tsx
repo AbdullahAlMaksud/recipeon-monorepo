@@ -1,8 +1,7 @@
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { Button } from './button';
-import { Text } from './text';
+import { Button, Text } from './shared';
 
 type Props = {
   icon?: React.ReactNode;

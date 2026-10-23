@@ -10,7 +10,7 @@ import type { SuggestedRecipe } from '@/lib/types';
 
 import { Pill } from './pill';
 import { ProgressBar } from './progress-bar';
-import { Text } from './text';
+import { Text } from './shared';
 
 /** Cover photo if the recipe has one, otherwise a stylized placeholder tile with branded potIcon. */
 export function RecipeThumb({

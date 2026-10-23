@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 import { CATEGORY_ORDER, getLocalizedCategory } from '@/lib/format';
 import type { Category } from '@/lib/types';
 import { homeStyles } from './home.styles';

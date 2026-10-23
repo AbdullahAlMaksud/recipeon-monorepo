@@ -167,6 +167,12 @@ export const profileStyles = StyleSheet.create((theme, rt) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  developerLink: {
+    width: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   divider: {
     height: 1,
     backgroundColor: theme.colors.border,

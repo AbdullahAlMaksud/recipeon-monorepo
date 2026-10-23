@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
 
-import { Text } from './text';
+import { Text } from './shared';
 
 type Props = UnistylesVariants<typeof styles> & { label: string; icon?: React.ReactNode };
 

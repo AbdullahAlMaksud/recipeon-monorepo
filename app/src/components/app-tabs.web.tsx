@@ -16,7 +16,7 @@ import {
   ProfileTabIcon,
   SavedTabIcon,
 } from '@/components/tab-icons';
-import { Text } from './text';
+import { Text } from './shared';
 
 export const AppTabs = () => {
   const { t } = useTranslation();

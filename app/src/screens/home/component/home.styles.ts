@@ -97,12 +97,7 @@ export const homeStyles = StyleSheet.create((theme, rt) => ({
     borderRadius: 26,
     paddingHorizontal: 16,
     height: 52,
-    borderWidth: 1,
-    borderColor: theme.isDark ? theme.colors.border : '#E2EBE3',
-    shadowColor: theme.colors.shadow,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: theme.isDark ? 0.3 : 0.06,
-    shadowRadius: 8,
+
     elevation: 3,
     gap: 10,
   },
@@ -149,15 +144,6 @@ export const homeStyles = StyleSheet.create((theme, rt) => ({
     position: 'relative',
     borderRadius: 24,
     overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: theme.isDark
-      ? 'rgba(255, 255, 255, 0.12)'
-      : 'rgba(255, 255, 255, 0.70)',
-    shadowColor: theme.isDark ? '#000000' : '#14341F',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: theme.isDark ? 0.25 : 0.06,
-    shadowRadius: 12,
-    elevation: 3,
   },
   heroGlassInner: {
     position: 'relative',
@@ -286,24 +272,18 @@ export const homeStyles = StyleSheet.create((theme, rt) => ({
     flexWrap: 'wrap',
     gap: 12,
   },
-  card: {
+  card: (pressed: boolean) => ({
     width: '31%',
     flexGrow: 1,
     minWidth: 100,
     backgroundColor: theme.colors.surface,
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 10,
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: theme.colors.border,
     gap: 6,
     position: 'relative',
-    shadowColor: theme.colors.shadow,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
-  },
+    elevation: pressed ? 0 : 1,
+  }),
   cardSelected: {
     borderColor: theme.isDark ? '#3B8B55' : '#163826',
     backgroundColor: theme.isDark ? '#15291C' : '#EDF6EF',
@@ -397,7 +377,7 @@ export const homeStyles = StyleSheet.create((theme, rt) => ({
     gap: 2,
   },
   floatingCount: {
-    fontSize: 14,
+    fontSize: 20,
     color: theme.colors.text,
   },
   floatingSub: {

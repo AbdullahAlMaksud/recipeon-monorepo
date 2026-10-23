@@ -1,7 +1,7 @@
 import { Pressable } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
-import { Text } from './text';
+import { Text } from './shared';
 
 type Props = {
   label: string;

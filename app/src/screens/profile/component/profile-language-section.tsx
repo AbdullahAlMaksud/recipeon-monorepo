@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 import type { SupportedLanguage } from '@/lib/i18n';
 import { profileStyles } from './profile.styles';
 

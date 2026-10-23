@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import bnTranslations from '@/data/locales/bn.json';
-import enTranslations from '@/data/locales/en.json';
+import bnTranslations from '@/locales/bn.json';
+import enTranslations from '@/locales/en.json';
 
 export type SupportedLanguage = 'bn' | 'en';
 

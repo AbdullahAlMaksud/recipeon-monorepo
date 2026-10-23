@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { SproutIcon } from '@/components/icons';
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 import { homeStyles } from './home.styles';
 
 export interface HomeHeroProps {
@@ -35,15 +35,15 @@ export const HomeHero = ({ onPressAction }: HomeHeroProps) => {
         colors={
           theme.isDark
             ? [
-                'rgba(28, 56, 38, 0.90)',
-                'rgba(18, 38, 25, 0.85)',
-                'rgba(12, 28, 18, 0.92)',
-              ]
+              'rgba(28, 56, 38, 0.90)',
+              'rgba(18, 38, 25, 0.85)',
+              'rgba(12, 28, 18, 0.92)',
+            ]
             : [
-                'rgba(244, 252, 245, 0.92)',
-                'rgba(234, 247, 237, 0.80)',
-                'rgba(218, 244, 225, 0.72)',
-              ]
+              'rgba(244, 252, 245, 0.92)',
+              'rgba(234, 247, 237, 0.80)',
+              'rgba(218, 244, 225, 0.72)',
+            ]
         }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}

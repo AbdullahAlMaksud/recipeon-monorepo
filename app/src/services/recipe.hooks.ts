@@ -8,7 +8,6 @@ import {
   fetchRecipeById,
   fetchSuggestions,
   generateAiSuggestions,
-  getBundledRecipe,
 } from './recipe.service';
 
 const HOUR = 60 * 60 * 1000;
@@ -121,6 +120,5 @@ export const useRecipeById = (id: string | undefined): SuggestedRecipe | undefin
   const favoriteHit = Object.values(favorites).find((r) => r.id === id || r.slug === id || r._id === id);
   if (favoriteHit) return favoriteHit;
 
-  // 6. Look in bundled catalog
-  return getBundledRecipe(id) ?? undefined;
+  return undefined;
 };

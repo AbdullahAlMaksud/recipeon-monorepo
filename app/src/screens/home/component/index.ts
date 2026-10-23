@@ -1,4 +1,5 @@
 export * from './home.styles';
+export * from './home-bottom-bar';
 export * from './home-brand-header';
 export * from './home-header-background';
 export * from './home-search-bar';

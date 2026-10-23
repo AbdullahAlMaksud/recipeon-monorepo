@@ -11,7 +11,7 @@ import {
   ProfileTabIcon,
   SavedTabIcon,
 } from '@/components/tab-icons';
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 

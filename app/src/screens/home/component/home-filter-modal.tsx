@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
-import { Text } from '@/components/text';
+import { Text } from '@/components/shared';
 import { CATEGORY_ORDER, getLocalizedCategory } from '@/lib/format';
 import type { IngredientFilterOptions } from '@/services';
 
