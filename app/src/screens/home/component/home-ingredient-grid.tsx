@@ -1,12 +1,12 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { Image } from 'expo-image';
 import React from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUnistyles } from 'react-native-unistyles';
 
 import potIcon from '@/public/images/icon/pot.png';
-import { Text } from '@/components/shared';
+import { IngredientGridSkeleton, Skeleton, Text } from '@/components/shared';
 import { getIngredientName, toLocalizedNumber } from '@/lib/format';
 import { INGREDIENT_IMAGES } from '@/lib/ingredient-images';
 import type { Ingredient } from '@/lib/types';
@@ -48,9 +48,13 @@ export const HomeIngredientGrid = ({
           <Text weight="bold" style={homeStyles.sectionTitle}>
             {t('home.ingredientSectionTitle', 'উপকরণ নির্বাচন করুন')}
           </Text>
-          <Text style={homeStyles.itemCountBadge}>
-            ({toLocalizedNumber(items.length, currentLang)} {t('home.availableCount', 'উপলব্ধ')})
-          </Text>
+          {isPending ? (
+            <Skeleton width={80} height={16} radius={8} />
+          ) : (
+            <Text style={homeStyles.itemCountBadge}>
+              ({toLocalizedNumber(items.length, currentLang)} {t('home.availableCount', 'উপলব্ধ')})
+            </Text>
+          )}
         </View>
         {count > 0 ? (
           <Pressable onPress={onClear} hitSlop={8}>
@@ -63,10 +67,7 @@ export const HomeIngredientGrid = ({
 
       {/* Loading and Error states */}
       {isPending ? (
-        <View style={{ alignItems: 'center', paddingVertical: 40, gap: 12 }}>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
-          <Text tone="muted">{t('home.loadingIngredients', 'উপকরণ লোড হচ্ছে...')}</Text>
-        </View>
+        <IngredientGridSkeleton count={12} cardStyle={homeStyles.card(false)} />
       ) : isError ? (
         <View style={{ alignItems: 'center', paddingVertical: 40, gap: 12 }}>
           <Text tone="danger">
