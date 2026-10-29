@@ -8,7 +8,7 @@
 
 export const DEFAULT_IMAGE_BASE_URL =
   process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
-  'https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo/main/assets';
+  'https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-files/main/assets';
 
 /**
  * Resolve an image key or URL to a displayable preview URL
@@ -18,28 +18,27 @@ export function resolveImageUrl(key: string | undefined | null): string {
   const trimmed = key.trim();
   if (!trimmed) return '';
 
-  // If already absolute protocol or base64 data URI
-  if (/^(https?:|\/\/|data:)/i.test(trimmed)) {
-    // If it's a private raw.githubusercontent.com URL pointing to recipeon-monorepo, route through /api/image
-    if (trimmed.includes('raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo')) {
-      const match = trimmed.match(/raw\.githubusercontent\.com\/AbdullahAlMaksud\/recipeon-monorepo\/[^/]+\/assets\/(.+)$/);
-      if (match && match[1]) {
-        return `/api/image/${match[1]}`;
-      }
-      const matchNoAssets = trimmed.match(/raw\.githubusercontent\.com\/AbdullahAlMaksud\/recipeon-monorepo\/[^/]+\/(.+)$/);
-      if (matchNoAssets && matchNoAssets[1]) {
-        return `/api/image/${matchNoAssets[1]}`;
-      }
-    }
-    return trimmed;
-  }
-
   // If already starts with /api/image
   if (trimmed.startsWith('/api/image/')) {
     return trimmed;
   }
 
-  // If local public asset or remote GitHub raw asset
+  // If already absolute protocol or base64 data URI
+  if (/^(https?:|\/\/|data:)/i.test(trimmed)) {
+    // If it's a raw.githubusercontent.com URL, proxy through /api/image to ensure authenticated access
+    if (trimmed.includes('raw.githubusercontent.com')) {
+      const matchAssets = trimmed.match(/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/assets\/(.+)$/);
+      if (matchAssets && matchAssets[1]) {
+        return `/api/image/${matchAssets[1].replace(/^\/+/, '')}`;
+      }
+      const matchNoAssets = trimmed.match(/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/(.+)$/);
+      if (matchNoAssets && matchNoAssets[1]) {
+        return `/api/image/${matchNoAssets[1].replace(/^\/+/, '')}`;
+      }
+    }
+    return trimmed;
+  }
+
   const base = (
     process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
     DEFAULT_IMAGE_BASE_URL
@@ -47,14 +46,20 @@ export function resolveImageUrl(key: string | undefined | null): string {
 
   const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 
-  // If base points to raw.githubusercontent.com of private recipeon-monorepo, proxy through /api/image
-  if (base.includes('raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo')) {
+  // If base points to raw.githubusercontent.com, always proxy through /api/image
+  if (base.includes('raw.githubusercontent.com')) {
     const cleanSub = normalized.startsWith('/assets/') ? normalized.slice(7) : normalized;
     return `/api/image${cleanSub}`;
   }
 
   // If base is already /api/image
   if (base === '/api/image' || base.endsWith('/api/image')) {
+    const cleanSub = normalized.startsWith('/assets/') ? normalized.slice(7) : normalized;
+    return `/api/image${cleanSub}`;
+  }
+
+  // If base is empty or relative
+  if (!base) {
     const cleanSub = normalized.startsWith('/assets/') ? normalized.slice(7) : normalized;
     return `/api/image${cleanSub}`;
   }

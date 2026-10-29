@@ -181,8 +181,8 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date();
-    const coverImages = Array.isArray(body.coverImages) && body.coverImages.length > 0
-      ? body.coverImages
+    const coverImages = Array.isArray(body.coverImages)
+      ? body.coverImages.filter((img: any) => typeof img === 'string' && img.trim())
       : body.image
       ? [body.image]
       : [];

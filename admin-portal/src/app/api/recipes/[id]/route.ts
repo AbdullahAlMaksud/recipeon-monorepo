@@ -121,8 +121,8 @@ export async function PUT(
     }
 
     const now = new Date();
-    const coverImages = Array.isArray(body.coverImages) && body.coverImages.length > 0
-      ? body.coverImages
+    const coverImages = Array.isArray(body.coverImages)
+      ? body.coverImages.filter((img: any) => typeof img === 'string' && img.trim())
       : body.image
       ? [body.image]
       : existing.coverImages || [];
@@ -141,8 +141,8 @@ export async function PUT(
     if (body.difficulty !== undefined) updateFields.difficulty = body.difficulty;
     if (body.sourceType !== undefined) updateFields.sourceType = body.sourceType;
     if (body.isVerified !== undefined) updateFields.isVerified = Boolean(body.isVerified);
-    if (body.image !== undefined) updateFields.image = body.image;
     updateFields.coverImages = coverImages;
+    updateFields.image = body.image !== undefined ? body.image : (coverImages[0] || '');
 
     if (Array.isArray(body.ingredients)) {
       const ingCol = await getIngredientsCol();

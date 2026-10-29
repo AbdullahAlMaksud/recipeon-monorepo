@@ -1,8 +1,8 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import React from 'react';
-import { X, Clock, Users, Flame, CheckCircle2, AlertCircle, CpuAi, ExternalLink, Edit3, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Clock, Users, Flame, CheckCircle2, AlertCircle, CpuAi, ExternalLink, Edit3, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 import type { Recipe } from '@/lib/types';
 import { resolveImageUrl } from '@/lib/image';
 
@@ -24,30 +24,99 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
   onToggleVerify,
 }) => {
   const { t } = useTranslation();
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+
+  useEffect(() => {
+    setSelectedImageIndex(0);
+  }, [recipe?.id, recipe?.slug]);
+
   if (!isOpen || !recipe) return null;
 
   const isAi = recipe.sourceType === 'ai' || (recipe.id && recipe.id.startsWith('ai-'));
-  const cover = recipe.image || (recipe.coverImages && recipe.coverImages[0]);
+  const allImages = Array.isArray(recipe.coverImages) && recipe.coverImages.length > 0
+    ? recipe.coverImages.filter(Boolean)
+    : recipe.image
+    ? [recipe.image]
+    : [];
+  const activeCover = allImages[selectedImageIndex] || allImages[0] || '';
+  const cover = activeCover;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
       <div className="relative w-full max-w-2xl glass-panel rounded-2xl border border-white/10 shadow-2xl overflow-hidden my-6">
-        {/* Top Cover Image if available */}
-        {cover && (
-          <div className="relative h-56 w-full overflow-hidden bg-slate-900">
+        {/* Top Cover Image / Gallery if available */}
+        {activeCover && (
+          <div className="relative h-64 w-full overflow-hidden bg-slate-900 group">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={resolveImageUrl(cover)}
+              src={resolveImageUrl(activeCover)}
               alt={recipe.nameBn}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-all"
             />
-            <div className="recipe-cover-gradient absolute inset-0" />
+            <div className="recipe-cover-gradient absolute inset-0 pointer-events-none" />
+
+            {/* Close Button */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 p-2 rounded-full bg-black/60 text-zinc-100/80 hover:text-zinc-50 hover:bg-black transition-all"
+              className="absolute top-4 right-4 p-2 rounded-full bg-black/60 text-zinc-100/80 hover:text-zinc-50 hover:bg-black transition-all z-10"
             >
               <X className="w-5 h-5" />
             </button>
+
+            {/* Left/Right controls if multiple images */}
+            {allImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedImageIndex((prev) => (prev > 0 ? prev - 1 : allImages.length - 1))
+                  }
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white transition-all opacity-80 hover:opacity-100"
+                  title="Previous image"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedImageIndex((prev) => (prev < allImages.length - 1 ? prev + 1 : 0))
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white transition-all opacity-80 hover:opacity-100"
+                  title="Next image"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+
+                {/* Bottom thumbnail selector and count badge */}
+                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between pointer-events-auto z-10">
+                  <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-sm p-1 rounded-lg border border-white/10 max-w-[80%] overflow-x-auto">
+                    {allImages.map((img, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSelectedImageIndex(idx)}
+                        className={`size-8 rounded overflow-hidden border transition-all shrink-0 ${
+                          idx === selectedImageIndex
+                            ? 'border-amber-400 ring-2 ring-amber-400/50 scale-105'
+                            : 'border-white/20 opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={resolveImageUrl(img)}
+                          alt={`Thumbnail ${idx + 1}`}
+                          className="size-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+
+                  <span className="text-[11px] font-mono font-medium px-2 py-1 rounded bg-black/60 text-white/90 border border-white/10 shrink-0">
+                    {selectedImageIndex + 1} / {allImages.length}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         )}
 

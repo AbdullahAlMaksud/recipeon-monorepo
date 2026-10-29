@@ -30,7 +30,7 @@ export async function GET(
     const rawBaseUrl = (
       process.env.NEXT_PUBLIC_IMAGE_BASE_URL ||
       process.env.IMAGE_BASE_URL ||
-      'https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo/main/assets'
+      'https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-files/main/assets'
     ).replace(/\/+$/, '');
 
     // Normalize URL joining
@@ -69,7 +69,7 @@ export async function GET(
       } else if (res.status === 404 && githubToken && targetUrl.includes('githubusercontent.com')) {
         // Direct GitHub Contents API fallback (instant zero-delay consistency)
         const repoOwner = process.env.GITHUB_REPO_OWNER || 'AbdullahAlMaksud';
-        const repoName = process.env.GITHUB_REPO_NAME || 'recipeon-monorepo';
+        const repoName = process.env.GITHUB_REPO_NAME || 'recipeon-files';
         const pathPrefix = (process.env.GITHUB_PATH_PREFIX || 'assets').replace(/^\/+|\/+$/g, '');
         const cleanSub = subPath.startsWith('assets/') ? subPath.slice(7) : subPath;
         const apiPath = pathPrefix ? `${pathPrefix}/${cleanSub}` : cleanSub;

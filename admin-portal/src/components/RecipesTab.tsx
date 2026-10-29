@@ -185,21 +185,26 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                 <div>
                   {/* Thumbnail / Header */}
                   <div className="flex items-start gap-3 mb-3">
-                    {cover ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={resolveImageUrl(cover)}
-                        alt={recipe.nameBn}
-                        className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/10 shadow-md group-hover:scale-105 transition-transform"
-                        onError={(e) => {
-                          (e.target as any).style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-xl bg-slate-800/80 border border-white/5 flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition-transform">
+                    <div className="w-16 h-16 rounded-xl bg-slate-800/80 border border-white/5 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform overflow-hidden relative">
+                      {cover ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={resolveImageUrl(cover)}
+                          alt={recipe.nameBn}
+                          className="size-full object-cover"
+                          onError={(e) => {
+                            const target = e.currentTarget;
+                            target.style.display = 'none';
+                            const parent = target.parentElement;
+                            const fallback = parent?.querySelector('.recipe-card-fallback');
+                            if (fallback) fallback.classList.remove('hidden');
+                          }}
+                        />
+                      ) : null}
+                      <div className={`recipe-card-fallback size-full flex items-center justify-center text-3xl ${cover ? 'hidden' : ''}`}>
                         {recipe.emoji || '🍲'}
                       </div>
-                    )}
+                    </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Trash2, Check, CpuAi, ChefHat, Activity } from 'lucide-react';
 import type { Recipe, RecipeIngredientItem, Ingredient } from '@/lib/types';
-import { ImageUploader } from './ImageUploader';
+import { RecipeImagesUploader } from './RecipeImagesUploader';
 
 interface RecipeModalProps {
   isOpen: boolean;
@@ -34,7 +34,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
   const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('medium');
   const [sourceType, setSourceType] = useState<'manual' | 'ai'>('manual');
   const [isVerified, setIsVerified] = useState(false);
-  const [image, setImage] = useState('');
+  const [coverImages, setCoverImages] = useState<string[]>([]);
   const [tipsBn, setTipsBn] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
   const [ingredients, setIngredients] = useState<RecipeIngredientItem[]>([]);
@@ -63,7 +63,13 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
       setDifficulty(initialRecipe.difficulty || 'medium');
       setSourceType(initialRecipe.sourceType === 'ai' ? 'ai' : 'manual');
       setIsVerified(Boolean(initialRecipe.isVerified));
-      setImage(initialRecipe.image || (initialRecipe.coverImages && initialRecipe.coverImages[0]) || '');
+      const existingImgs: string[] = [];
+      if (Array.isArray(initialRecipe.coverImages) && initialRecipe.coverImages.length > 0) {
+        existingImgs.push(...initialRecipe.coverImages.filter(Boolean));
+      } else if (initialRecipe.image) {
+        existingImgs.push(initialRecipe.image);
+      }
+      setCoverImages(existingImgs);
       setTipsBn(initialRecipe.tipsBn || '');
       setVideoUrl(initialRecipe.videoUrl || '');
 
@@ -121,7 +127,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
       setDifficulty('medium');
       setSourceType('manual');
       setIsVerified(false);
-      setImage('');
+      setCoverImages([]);
       setTipsBn('');
       setVideoUrl('');
       setIngredients([{ nameBn: '', qtyBn: '', optional: false }]);
@@ -238,8 +244,8 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
         difficulty,
         sourceType,
         isVerified,
-        image: image.trim(),
-        coverImages: image.trim() ? [image.trim()] : [],
+        image: coverImages[0] ? coverImages[0].trim() : '',
+        coverImages: coverImages.map((s) => s.trim()).filter(Boolean),
         ingredients: cleanedIngredients,
         stepsBn: cleanedSteps,
         tipsBn: tipsBn.trim(),
@@ -425,13 +431,11 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
             />
           </div>
 
-          {/* Cover Image Upload */}
-          <ImageUploader
-            value={image || ''}
-            onChange={setImage}
-            type="recipe"
+          {/* Recipe Images (Cover & Additional Gallery) */}
+          <RecipeImagesUploader
+            images={coverImages}
+            onChange={setCoverImages}
             targetId={slug || nameBn}
-            index={1}
             label={t("recipe-cover-image-label")}
             helperText={t("recipe-cover-image-helper")}
           />

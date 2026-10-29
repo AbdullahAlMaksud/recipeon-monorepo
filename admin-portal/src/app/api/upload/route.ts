@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     // Check GitHub configuration
     const githubToken = process.env.GITHUB_TOKEN?.trim();
     const repoOwner = process.env.GITHUB_REPO_OWNER?.trim() || 'AbdullahAlMaksud';
-    const repoName = process.env.GITHUB_REPO_NAME?.trim() || 'recipeon-monorepo';
+    const repoName = process.env.GITHUB_REPO_NAME?.trim() || 'recipeon-files';
     const branch = process.env.GITHUB_BRANCH?.trim() || 'main';
     const pathPrefix = (process.env.GITHUB_PATH_PREFIX || 'assets').trim().replace(/^\/+|\/+$/g, '');
 
