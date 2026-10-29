@@ -13,7 +13,7 @@ export class IngredientsRepository {
   mapDocToV2Ingredient(doc: any): V2Ingredient {
     const id = doc.slug || doc.id || String(doc._id || '');
     const slug = doc.slug || doc.id || id;
-    const isStaple = Boolean(doc.staple || doc.category === 'staple');
+    const isStaple = doc.staple !== undefined ? Boolean(doc.staple) : doc.category === 'staple';
 
     const rawImg = doc.image || '';
     const imageKey = deriveImageKey(rawImg, slug, doc.category) || rawImg;
@@ -77,10 +77,15 @@ export class IngredientsRepository {
         }
 
         if (query.staple === 'false') {
-          filter.staple = { $ne: true };
-          filter.category = { $ne: 'staple' };
+          filter.$or = [
+            { staple: false },
+            { staple: { $ne: true }, category: { $ne: 'staple' } },
+          ];
         } else if (query.staple === 'true') {
-          filter.$or = [{ staple: true }, { category: 'staple' }];
+          filter.$or = [
+            { staple: true },
+            { staple: { $ne: false }, category: 'staple' },
+          ];
         }
 
         const sortOptions: Record<string, 1 | -1> = {};

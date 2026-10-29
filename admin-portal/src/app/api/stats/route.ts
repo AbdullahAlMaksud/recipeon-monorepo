@@ -33,7 +33,10 @@ export async function GET() {
       aiRecipesCol.countDocuments({}),
       ingredientsCol.countDocuments({}),
       ingredientsCol.countDocuments({
-        $or: [{ staple: true }, { category: 'staple' }],
+        $or: [
+          { staple: true },
+          { staple: { $ne: false }, category: 'staple' },
+        ],
       }),
     ]);
 

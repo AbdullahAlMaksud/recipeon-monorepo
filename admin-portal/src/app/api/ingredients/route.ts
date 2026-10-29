@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getIngredientsCol, recordSyncChange } from '@/lib/mongodb';
+import { getIngredientsCol, recordSyncChange, buildIdFilter } from '@/lib/mongodb';
 
 
 export async function GET(req: NextRequest) {
@@ -30,10 +30,15 @@ export async function GET(req: NextRequest) {
     }
 
     if (staple === 'true') {
-      filter.$or = [{ staple: true }, { category: 'staple' }];
+      filter.$or = [
+        { staple: true },
+        { staple: { $ne: false }, category: 'staple' },
+      ];
     } else if (staple === 'false') {
-      filter.staple = { $ne: true };
-      filter.category = { $ne: 'staple' };
+      filter.$or = [
+        { staple: false },
+        { staple: { $ne: true }, category: { $ne: 'staple' } },
+      ];
     }
 
     const sortOptions: Record<string, 1 | -1> = {};
@@ -57,7 +62,7 @@ export async function GET(req: NextRequest) {
       ...doc,
       _id: String(doc._id),
       id: doc.slug || doc.id || String(doc._id),
-      staple: Boolean(doc.staple || doc.category === 'staple'),
+      staple: doc.staple !== undefined ? Boolean(doc.staple) : doc.category === 'staple',
     }));
 
     return NextResponse.json({
@@ -111,15 +116,22 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date();
+    const rawStaple = body.staple !== undefined ? body.staple : body.isStaple;
+    const isStapleBool = Boolean(rawStaple === true || rawStaple === 'true' || rawStaple === 1 || rawStaple === '1');
+    let category = (body.category || 'other').trim().toLowerCase();
+    if (!isStapleBool && category === 'staple') {
+      category = 'other';
+    }
+
     const newDoc = {
       slug,
       id: slug,
       nameBn: body.nameBn.trim(),
       nameEn: (body.nameEn || '').trim(),
-      category: (body.category || 'other').trim().toLowerCase(),
+      category,
       emoji: body.emoji || '🌿',
       image: (body.image || '').trim(),
-      staple: Boolean(body.staple),
+      staple: isStapleBool,
       createdAt: now,
       updatedAt: now,
     };
@@ -149,3 +161,84 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export async function PUT(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const body = await req.json();
+    const id = body.id || body.slug || body._id || searchParams.get('id') || searchParams.get('slug');
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, error: 'উপকরণের id বা slug আবশ্যক' },
+        { status: 400 }
+      );
+    }
+
+    const col = await getIngredientsCol();
+    const filter = buildIdFilter(String(id));
+
+    const existing = await col.findOne(filter);
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, error: 'উপকরণ পাওয়া যায়নি' },
+        { status: 404 }
+      );
+    }
+
+    const now = new Date();
+    const updateFields: Record<string, any> = {
+      updatedAt: now,
+    };
+
+    if (body.nameBn !== undefined) updateFields.nameBn = body.nameBn.trim();
+    if (body.nameEn !== undefined) updateFields.nameEn = body.nameEn.trim();
+    if (body.slug !== undefined && body.slug.trim()) updateFields.slug = body.slug.trim().toLowerCase();
+    if (body.category !== undefined) updateFields.category = body.category.trim().toLowerCase();
+    if (body.emoji !== undefined) updateFields.emoji = body.emoji;
+    if (body.image !== undefined) updateFields.image = body.image.trim();
+
+    const rawStaple = body.staple !== undefined ? body.staple : body.isStaple;
+    if (rawStaple !== undefined) {
+      const isStapleBool = Boolean(rawStaple === true || rawStaple === 'true' || rawStaple === 1 || rawStaple === '1');
+      updateFields.staple = isStapleBool;
+
+      if (!isStapleBool) {
+        if (updateFields.category === 'staple' || (!updateFields.category && existing.category === 'staple')) {
+          updateFields.category = 'other';
+        }
+      }
+    }
+
+    const result = await col.findOneAndUpdate(
+      filter,
+      { $set: updateFields },
+      { returnDocument: 'after' }
+    );
+
+    const updatedDoc = result || (await col.findOne(filter));
+    const entityId = updatedDoc?.slug || updatedDoc?.id || String(id);
+    const normalizedUpdated = {
+      ...updatedDoc,
+      _id: String(updatedDoc?._id),
+      id: entityId,
+      staple: updatedDoc?.staple !== undefined ? Boolean(updatedDoc.staple) : updatedDoc?.category === 'staple',
+    };
+
+    await recordSyncChange('ingredient', entityId, 'update', normalizedUpdated);
+
+    return NextResponse.json({
+      success: true,
+      message: 'উপকরণ সফলভাবে আপডেট করা হয়েছে',
+      data: normalizedUpdated,
+    });
+  } catch (error: any) {
+    console.error('[API ingredients PUT] Error:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Failed to update ingredient' },
+      { status: 500 }
+    );
+  }
+}
+
+export const PATCH = PUT;

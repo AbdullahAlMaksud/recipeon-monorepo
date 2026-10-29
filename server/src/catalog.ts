@@ -101,7 +101,7 @@ export async function loadIngredients(): Promise<Ingredient[]> {
     if (docs && docs.length > 0) {
       const normalized: Ingredient[] = docs.map((doc: any) => {
         const id = doc.slug || doc.id || String(doc._id);
-        const isStaple = Boolean(doc.staple || doc.category === 'staple');
+        const isStaple = doc.staple !== undefined ? Boolean(doc.staple) : doc.category === 'staple';
         return {
           _id: doc._id ? String(doc._id) : undefined,
           slug: doc.slug || id,

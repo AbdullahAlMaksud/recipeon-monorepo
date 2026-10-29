@@ -24,6 +24,7 @@ export async function GET(
         ...doc,
         _id: String(doc._id),
         id: doc.slug || doc.id || String(doc._id),
+        staple: doc.staple !== undefined ? Boolean(doc.staple) : doc.category === 'staple',
       },
     });
   } catch (error: any) {
@@ -64,7 +65,19 @@ export async function PUT(
     if (body.category !== undefined) updateFields.category = body.category.trim().toLowerCase();
     if (body.emoji !== undefined) updateFields.emoji = body.emoji;
     if (body.image !== undefined) updateFields.image = body.image.trim();
-    if (body.staple !== undefined) updateFields.staple = Boolean(body.staple);
+
+    const rawStaple = body.staple !== undefined ? body.staple : body.isStaple;
+    if (rawStaple !== undefined) {
+      const isStapleBool = Boolean(rawStaple === true || rawStaple === 'true' || rawStaple === 1 || rawStaple === '1');
+      updateFields.staple = isStapleBool;
+
+      // If staple is explicitly set to false, make sure category is not left as 'staple'
+      if (!isStapleBool) {
+        if (updateFields.category === 'staple' || (!updateFields.category && existing.category === 'staple')) {
+          updateFields.category = 'other';
+        }
+      }
+    }
 
     const result = await col.findOneAndUpdate(
       filter,
@@ -74,20 +87,20 @@ export async function PUT(
 
     const updatedDoc = result || (await col.findOne(filter));
     const entityId = updatedDoc?.slug || updatedDoc?.id || id;
-
-    // Record sync change
-    await recordSyncChange('ingredient', entityId, 'update', {
+    const normalizedUpdated = {
       ...updatedDoc,
       _id: String(updatedDoc?._id),
-    });
+      id: entityId,
+      staple: updatedDoc?.staple !== undefined ? Boolean(updatedDoc.staple) : updatedDoc?.category === 'staple',
+    };
+
+    // Record sync change
+    await recordSyncChange('ingredient', entityId, 'update', normalizedUpdated);
 
     return NextResponse.json({
       success: true,
       message: 'উপকরণ সফলভাবে আপডেট করা হয়েছে',
-      data: {
-        ...updatedDoc,
-        _id: String(updatedDoc?._id),
-      },
+      data: normalizedUpdated,
     });
   } catch (error: any) {
     console.error('[API ingredients/[id] PUT] Error:', error);
@@ -97,6 +110,8 @@ export async function PUT(
     );
   }
 }
+
+export const PATCH = PUT;
 
 export async function DELETE(
   _req: NextRequest,
