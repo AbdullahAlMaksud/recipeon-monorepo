@@ -54,10 +54,10 @@ export default function RecipesPage() {
         setRecipesTotal(data.total || 0);
         setRecipesTotalPages(data.totalPages || 1);
       } else {
-        showToast('error', data.error || t('রেসিপি লোড করতে সমস্যা হয়েছে'));
+        showToast('error', data.error || t("could-not-load-recipes"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
+      showToast('error', e.message || t("network-error"));
     } finally {
       setIsLoading(false);
     }
@@ -110,8 +110,8 @@ export default function RecipesPage() {
         showToast(
           'success',
           data.isVerified
-            ? t('Recipe verified: {{name}}', { name: recipe.nameBn })
-            : t('Recipe pending: {{name}}', { name: recipe.nameBn })
+            ? t("recipe-verified-toast", { name: recipe.nameBn })
+            : t("recipe-pending-toast", { name: recipe.nameBn })
         );
         setRecipes((prev) =>
           prev.map((r) =>
@@ -122,10 +122,10 @@ export default function RecipesPage() {
           setViewingRecipe({ ...viewingRecipe, isVerified: data.isVerified });
         }
       } else {
-        showToast('error', data.error || t('ভেরিফিকেশন ব্যর্থ হয়েছে'));
+        showToast('error', data.error || t("verification-failed"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
+      showToast('error', e.message || t("network-error"));
     }
   };
 
@@ -181,12 +181,12 @@ export default function RecipesPage() {
 
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('রেসিপি সফলভাবে সংরক্ষণ করা হয়েছে'));
+        showToast('success', t("recipe-saved-success"));
         setRecipeModalOpen(false);
         setEditingRecipe(null);
         fetchRecipes();
       } else {
-        throw new Error(t('সংরক্ষণ ব্যর্থ হয়েছে'));
+        throw new Error(t("save-failed"));
       }
     } finally {
       setIsSavingRecipe(false);
@@ -202,15 +202,15 @@ export default function RecipesPage() {
       });
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('Deleted: {{name}}', { name: recipeToDelete.name }));
+        showToast('success', t("item-deleted-toast", { name: recipeToDelete.name }));
         setDeleteModalOpen(false);
         setRecipeToDelete(null);
         fetchRecipes();
       } else {
-        showToast('error', data.error || t('ডিলিট করতে ব্যর্থ হয়েছে'));
+        showToast('error', data.error || t("delete-failed"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('ডিলিট অপারেশনে ত্রুটি'));
+      showToast('error', e.message || t("delete-operation-error"));
     } finally {
       setIsDeleting(false);
     }

@@ -88,21 +88,21 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem>
                 <IconUserCircle />
-                {t("Account")}
+                {t("account-2")}
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconCreditCard />
-                {t("Billing")}
+                {t("billing-2")}
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconNotification />
-                {t("Notifications")}
+                {t("notifications-2")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
               <IconLogout />
-              {t("Log out")}
+              {t("log-out-2")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

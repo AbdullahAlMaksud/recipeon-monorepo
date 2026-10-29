@@ -37,7 +37,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       window.dispatchEvent(new CustomEvent('recipeon:refresh'));
     }
     setIsRefreshing(false);
-    showToast('info', t('ডাটা রিফ্রেশ সম্পন্ন হয়েছে'));
+    showToast('info', t("data-refreshed-successfully"));
   };
 
   return (

@@ -79,13 +79,13 @@ export default function AiLabPage() {
       });
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('AI recipe published: {{name}}', { name: aiRecipe.nameBn }));
+        showToast('success', t("ai-recipe-published-toast", { name: aiRecipe.nameBn }));
         fetchAiRecipes();
       } else {
-        showToast('error', data.error || t('পাবলিশ করতে ব্যর্থ হয়েছে'));
+        showToast('error', data.error || t("publish-failed"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
+      showToast('error', e.message || t("network-error"));
     } finally {
       setProcessingAiId(null);
     }
@@ -131,12 +131,12 @@ export default function AiLabPage() {
 
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('রেসিপি সফলভাবে সংরক্ষণ করা হয়েছে'));
+        showToast('success', t("recipe-saved-success"));
         setRecipeModalOpen(false);
         setEditingRecipe(null);
         fetchAiRecipes();
       } else {
-        throw new Error(t('সংরক্ষণ ব্যর্থ হয়েছে'));
+        throw new Error(t("save-failed"));
       }
     } finally {
       setIsSavingRecipe(false);
@@ -152,15 +152,15 @@ export default function AiLabPage() {
       });
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('Deleted: {{name}}', { name: draftToDelete.name }));
+        showToast('success', t("item-deleted-toast", { name: draftToDelete.name }));
         setDeleteModalOpen(false);
         setDraftToDelete(null);
         fetchAiRecipes();
       } else {
-        showToast('error', data.error || t('ডিলিট করতে ব্যর্থ হয়েছে'));
+        showToast('error', data.error || t("delete-failed"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('ডিলিট অপারেশনে ত্রুটি'));
+      showToast('error', e.message || t("delete-operation-error"));
     } finally {
       setIsDeleting(false);
     }

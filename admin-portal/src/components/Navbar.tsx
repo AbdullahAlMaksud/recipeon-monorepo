@@ -24,11 +24,11 @@ interface NavbarProps {
   isRefreshing: boolean;
 }
 
-const navItems: Array<{ id: TabType; label: string; icon: React.ElementType }> = [
-  { id: 'overview', label: 'ড্যাশবোর্ড', icon: LayoutDashboard },
-  { id: 'recipes', label: 'রেসিপি', icon: ChefHat },
-  { id: 'ai-lab', label: 'এআই ল্যাব', icon: CpuAi },
-  { id: 'ingredients', label: 'উপকরণ', icon: Carrot },
+const navItems: Array<{ id: TabType; labelKey: string; icon: React.ElementType }> = [
+  { id: 'overview', labelKey: 'nav-dashboard', icon: LayoutDashboard },
+  { id: 'recipes', labelKey: 'nav-recipes', icon: ChefHat },
+  { id: 'ai-lab', labelKey: 'nav-ai-lab', icon: CpuAi },
+  { id: 'ingredients', labelKey: 'nav-ingredients', icon: Carrot },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -61,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'dashboard-nav-button'}
       >
         <Icon className="h-4 w-4 shrink-0" />
-        <span>{t(item.label)}</span>
+        <span>{t(item.labelKey as any)}</span>
         {item.id === 'ai-lab' && aiDraftsCount > 0 && (
           <Badge variant={active ? 'secondary' : 'outline'} className="ml-auto h-5 min-w-5 justify-center px-1 text-[10px]">
             {aiDraftsCount}
@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const languageControl = (
-    <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-1" aria-label={t('Language')}>
+    <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-1" aria-label={t("language-2")}>
       <Languages className="ml-1.5 h-3.5 w-3.5 text-zinc-500" />
       <button
         type="button"
@@ -88,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         aria-pressed={currentLanguage === 'bn'}
         className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${currentLanguage === 'bn' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`}
       >
-        {t("বাংলা")}</button>
+        {t("bengali")}</button>
     </div>
   );
 
@@ -99,8 +99,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       size="icon"
       onClick={onRefresh}
       disabled={isRefreshing}
-      title={t('রিফ্রেশ ডাটা')}
-      aria-label={t('রিফ্রেশ ডাটা')}
+      title={t("refresh-data")}
+      aria-label={t("refresh-data")}
       className="h-9 w-9 bg-white"
     >
       <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -109,21 +109,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <aside className="dashboard-sidebar" aria-label={t('Main navigation')}>
+      <aside className="dashboard-sidebar" aria-label={t("main-navigation")}>
         <div className="flex items-center gap-3 px-2">
           <div className="dashboard-brand-mark">
             <span className="text-xl" aria-hidden="true">🍲</span>
           </div>
           <div className="min-w-0">
             <div className="text-base font-semibold tracking-tight text-zinc-950">Recipeon</div>
-            <div className="mt-0.5 text-xs text-zinc-500">{t('Admin portal')}</div>
+            <div className="mt-0.5 text-xs text-zinc-500">{t("admin-portal")}</div>
           </div>
         </div>
 
         <div className="mb-3 mt-9 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
-          {t('Workspace')}
+          {t("workspace-2")}
         </div>
-        <nav className="flex flex-col gap-1" aria-label={t('Workspace navigation')}>
+        <nav className="flex flex-col gap-1" aria-label={t("workspace-navigation")}>
           {navItems.map((item) => renderNavItem(item))}
         </nav>
 
@@ -132,9 +132,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-2 text-xs font-medium text-zinc-700">
               <span className="h-2 w-2 rounded-full bg-zinc-900" />
               <Database className="h-3.5 w-3.5 text-zinc-500" />
-              {t('MongoDB connection')}
+              {t("mongodb-connection")}
             </div>
-            <p className="mt-1.5 pl-[22px] text-[11px] leading-relaxed text-zinc-500">{t('Live status · synced catalog')}</p>
+            <p className="mt-1.5 pl-[22px] text-[11px] leading-relaxed text-zinc-500">{t("live-status-synced-catalog")}</p>
           </div>
 
           <div className="flex items-center justify-between gap-2">
@@ -153,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="dashboard-brand-mark h-9 w-9 rounded-lg"><span aria-hidden="true">🍲</span></div>
             <div className="min-w-0">
               <div className="text-sm font-semibold text-zinc-950">Recipeon</div>
-              <div className="text-[11px] text-zinc-500">{t('Admin portal')}</div>
+              <div className="text-[11px] text-zinc-500">{t("admin-portal")}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">

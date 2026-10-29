@@ -47,26 +47,26 @@ export function AppSidebar({
   const navItems = [
     {
       id: "overview",
-      title: t("ড্যাশবোর্ড"),
+      title: t("nav-dashboard"),
       icon: IconDashboard,
       href: "/",
     },
     {
       id: "recipes",
-      title: t("রেসিপি"),
+      title: t("recipes"),
       icon: IconChefHat,
       href: "/recipes",
     },
     {
       id: "ai-lab",
-      title: t("এআই ল্যাব"),
+      title: t("nav-ai-lab"),
       icon: CpuAi,
       badge: aiDraftsCount > 0 ? aiDraftsCount : undefined,
       href: "/ai-lab",
     },
     {
       id: "ingredients",
-      title: t("উপকরণ"),
+      title: t("ingredients"),
       icon: IconCarrot,
       href: "/ingredients",
     },
@@ -94,7 +94,7 @@ export function AppSidebar({
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold tracking-tight text-foreground">Recipeon</span>
-                  <span className="truncate text-xs text-muted-foreground">{t("Admin portal")}</span>
+                  <span className="truncate text-xs text-muted-foreground">{t("admin-portal")}</span>
                 </div>
               </Link>
             </SidebarMenuButton>
@@ -105,7 +105,7 @@ export function AppSidebar({
       <SidebarContent>
         {/* Workspace Nav */}
         <SidebarGroup>
-          <SidebarGroupLabel>{t("Workspace")}</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("workspace-2")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => {
@@ -141,20 +141,20 @@ export function AppSidebar({
 
         {/* System & Telemetry */}
         <SidebarGroup className="mt-auto">
-          <SidebarGroupLabel>{t("System")}</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("system-2")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={t("MongoDB Atlas")}>
+                <SidebarMenuButton asChild tooltip={t("mongodb-atlas")}>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <IconDatabase className="size-4 text-emerald-500" />
-                    <span>{t("MongoDB Atlas")}</span>
+                    <span>{t("mongodb-atlas")}</span>
                     <span className="ml-auto size-2 rounded-full bg-emerald-500" />
                   </div>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={t("GitHub Assets")}>
+                <SidebarMenuButton asChild tooltip={t("github-assets")}>
                   <a
                     href="https://github.com/AbdullahAlMaksud/recipeon-monorepo"
                     target="_blank"
@@ -162,7 +162,7 @@ export function AppSidebar({
                     className="flex items-center gap-2 text-xs text-muted-foreground"
                   >
                     <IconBrandGithub className="size-4" />
-                    <span>{t("GitHub Assets")}</span>
+                    <span>{t("github-assets")}</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -171,11 +171,11 @@ export function AppSidebar({
                   <SidebarMenuButton
                     onClick={onRefresh}
                     disabled={isRefreshing}
-                    tooltip={t("রিফ্রেশ")}
+                    tooltip={t("refresh")}
                     className="cursor-pointer text-xs text-muted-foreground"
                   >
                     <IconRefresh className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />
-                    <span>{t("রিফ্রেশ")}</span>
+                    <span>{t("refresh")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}

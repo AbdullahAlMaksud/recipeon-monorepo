@@ -38,10 +38,10 @@ export function SiteHeader({
   }
 
   const getPageTitle = () => {
-    if (pathname.startsWith("/recipes")) return t("রেসিপি")
-    if (pathname.startsWith("/ai-lab")) return t("এআই ল্যাব")
-    if (pathname.startsWith("/ingredients")) return t("উপকরণ")
-    return t("ড্যাশবোর্ড")
+    if (pathname.startsWith("/recipes")) return t("recipes")
+    if (pathname.startsWith("/ai-lab")) return t("nav-ai-lab")
+    if (pathname.startsWith("/ingredients")) return t("ingredients")
+    return t("nav-dashboard")
   }
 
   return (
@@ -74,7 +74,7 @@ export function SiteHeader({
           <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium bg-muted/50 text-muted-foreground">
             <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
             <Database className="size-3.5" />
-            <span>{t("MongoDB Live")}</span>
+            <span>{t("mongodb-live")}</span>
           </div>
 
           {/* Language Switcher */}
@@ -111,7 +111,7 @@ export function SiteHeader({
               size="icon"
               onClick={onRefresh}
               disabled={isRefreshing}
-              title={t("রিফ্রেশ ডাটা")}
+              title={t("refresh-data")}
               className="size-8"
             >
               <RefreshCw

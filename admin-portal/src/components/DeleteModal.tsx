@@ -16,20 +16,20 @@ interface DeleteModalProps {
   isDeleting: boolean;
 }
 
-const TYPE_CONFIG: Record<DeleteItemType, { titleKey: string; typeKey: string }> = {
+const TYPE_CONFIG = {
   recipe: {
-    titleKey: 'রেসিপি ডিলিট করুন',
-    typeKey: 'রেসিপি',
+    titleKey: 'delete-recipe',
+    typeKey: 'nav-recipes',
   },
   ingredient: {
-    titleKey: 'উপকরণ ডিলিট করুন',
-    typeKey: 'উপকরণ',
+    titleKey: 'delete-ingredient',
+    typeKey: 'nav-ingredients',
   },
   'ai-recipe': {
-    titleKey: 'AI রেসিপি ড্রাফট ডিলিট করুন',
-    typeKey: 'AI ড্রাফট',
+    titleKey: 'delete-ai-recipe-draft',
+    typeKey: 'ai-draft',
   },
-};
+} as const;
 
 export const DeleteModal: React.FC<DeleteModalProps> = ({
   isOpen,
@@ -44,8 +44,8 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
   if (!isOpen) return null;
 
   const config = itemType && itemType in TYPE_CONFIG ? TYPE_CONFIG[itemType as DeleteItemType] : null;
-  const modalTitle = title || (config ? t(config.titleKey) : t('ডিলিট করুন'));
-  const modalItemType = config ? t(config.typeKey) : (itemType || '');
+  const modalTitle = title || (config ? String(t(config.titleKey)) : String(t("delete")));
+  const modalItemType = config ? String(t(config.typeKey)) : String(itemType || '');
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -64,14 +64,14 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
         <div>
           <h3 className="text-lg font-bold text-white">{modalTitle}</h3>
           <p className="text-xs text-slate-300 mt-1">
-            {t("আপনি কি নিশ্চিত যে আপনি এই")}{' '}{modalItemType}{t("টি ডিলিট করতে চান?")}</p>
+            {t("confirm-delete-prompt")}{' '}{modalItemType}{t("confirm-delete-suffix")}</p>
           <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-white/5">
             <span className="text-sm font-bold text-rose-400 font-sans break-all">
               {itemName}
             </span>
           </div>
           <p className="text-[11px] text-slate-400 mt-2">
-            {t("এই পরিবর্তনটি ডাটাবেস ও মোবাইল অফলাইন সিঙ্ক উভয় স্থান থেকেই স্থায়ীভাবে মুছে যাবে।")}</p>
+            {t("delete-permanent-warning")}</p>
         </div>
 
         <div className="flex items-center justify-center gap-3 pt-2">
@@ -81,7 +81,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
             disabled={isDeleting}
             className="px-4 py-2 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/5 transition-all"
           >
-            {t("বাতিল")}</button>
+            {t("cancel")}</button>
           <button
             type="button"
             onClick={onConfirm}
@@ -91,12 +91,12 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
             {isDeleting ? (
               <>
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>{t("ডিলিট হচ্ছে...")}</span>
+                <span>{t("deleting")}</span>
               </>
             ) : (
               <>
                 <Trash2 className="w-4 h-4" />
-                <span>{t("হ্যাঁ, ডিলিট করুন")}</span>
+                <span>{t("confirm-delete")}</span>
               </>
             )}
           </button>

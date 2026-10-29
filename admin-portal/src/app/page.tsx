@@ -163,8 +163,8 @@ export default function OverviewPage() {
         showToast(
           'success',
           data.isVerified
-            ? t('Recipe verified: {{name}}', { name: recipe.nameBn })
-            : t('Recipe pending: {{name}}', { name: recipe.nameBn })
+            ? t("recipe-verified-toast", { name: recipe.nameBn })
+            : t("recipe-pending-toast", { name: recipe.nameBn })
         );
         setRecipes((prev) =>
           prev.map((r) =>
@@ -176,10 +176,10 @@ export default function OverviewPage() {
         }
         fetchStats();
       } else {
-        showToast('error', data.error || t('ভেরিফিকেশন ব্যর্থ হয়েছে'));
+        showToast('error', data.error || t("verification-failed"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
+      showToast('error', e.message || t("network-error"));
     }
   };
 
@@ -235,13 +235,13 @@ export default function OverviewPage() {
 
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('রেসিপি সফলভাবে সংরক্ষণ করা হয়েছে'));
+        showToast('success', t("recipe-saved-success"));
         setRecipeModalOpen(false);
         setEditingRecipe(null);
         fetchRecentRecipes();
         fetchStats();
       } else {
-        throw new Error(t('সংরক্ষণ ব্যর্থ হয়েছে'));
+        throw new Error(t("save-failed"));
       }
     } finally {
       setIsSavingRecipe(false);
@@ -258,15 +258,15 @@ export default function OverviewPage() {
       });
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('AI recipe published: {{name}}', { name: aiRecipe.nameBn }));
+        showToast('success', t("ai-recipe-published-toast", { name: aiRecipe.nameBn }));
         fetchRecentAi();
         fetchRecentRecipes();
         fetchStats();
       } else {
-        showToast('error', data.error || t('পাবলিশ করতে ব্যর্থ হয়েছে'));
+        showToast('error', data.error || t("publish-failed"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
+      showToast('error', e.message || t("network-error"));
     } finally {
       setProcessingAiId(null);
     }
@@ -317,13 +317,13 @@ export default function OverviewPage() {
 
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('উপকরণ সফলভাবে সংরক্ষণ করা হয়েছে'));
+        showToast('success', t("ingredient-saved-success"));
         setIngredientModalOpen(false);
         setEditingIngredient(null);
         fetchRecentIngredients();
         fetchStats();
       } else {
-        throw new Error(t('উপকরণ সংরক্ষণ ব্যর্থ হয়েছে'));
+        throw new Error(t("ingredient-save-failed"));
       }
     } finally {
       setIsSavingIngredient(false);
@@ -344,15 +344,15 @@ export default function OverviewPage() {
       const res = await fetch(endpoint, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('Deleted: {{name}}', { name: itemToDelete.name }));
+        showToast('success', t("item-deleted-toast", { name: itemToDelete.name }));
         setDeleteModalOpen(false);
         setItemToDelete(null);
         refreshAll();
       } else {
-        showToast('error', data.error || t('ডিলিট করতে ব্যর্থ হয়েছে'));
+        showToast('error', data.error || t("delete-failed"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('ডিলিট অপারেশনে ত্রুটি'));
+      showToast('error', e.message || t("delete-operation-error"));
     } finally {
       setIsDeleting(false);
     }

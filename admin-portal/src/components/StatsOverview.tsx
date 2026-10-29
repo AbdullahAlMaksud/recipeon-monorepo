@@ -18,35 +18,35 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ stats, onNavigateT
   const { t } = useTranslation();
   const statCards = [
     {
-      label: t('মোট রেসিপি (Total)'),
+      label: t("total-recipes"),
       value: stats?.totalRecipes ?? '—',
       icon: ChefHat,
-      detailOne: `${stats?.verifiedRecipes ?? 0} ${t('ভেরিফাইড')}`,
-      detailTwo: `${stats?.unverifiedRecipes ?? 0} ${t('পেন্ডিং')}`,
+      detailOne: `${stats?.verifiedRecipes ?? 0} ${t("verified")}`,
+      detailTwo: `${stats?.unverifiedRecipes ?? 0} ${t("pending")}`,
       target: 'recipes' as const,
     },
     {
-      label: t('এআই রেসিপি ড্রাফট'),
+      label: t("ai-recipe-drafts"),
       value: stats?.aiDraftsCount ?? '—',
       icon: CpuAi,
-      detailOne: t('ভেরিফিকেশন প্রয়োজন'),
-      detailTwo: t('ল্যাবে যান &rarr;'),
+      detailOne: t("needs-review"),
+      detailTwo: t("open-lab-2"),
       target: 'ai-lab' as const,
     },
     {
-      label: t('মোট উপকরণ (Ingredients)'),
+      label: t("total-ingredients"),
       value: stats?.totalIngredients ?? '—',
       icon: Carrot,
-      detailOne: `${stats?.stapleIngredients ?? 0} ${t('নিত্যপ্রয়োজনীয়')}`,
-      detailTwo: t('ক্যাটালগ রেডি'),
+      detailOne: `${stats?.stapleIngredients ?? 0} ${t("staple")}`,
+      detailTwo: t("catalog-ready"),
       target: 'ingredients' as const,
     },
     {
-      label: t('অফলাইন সিঙ্ক ইঞ্জিন'),
-      value: t('স্বয়ংক্রিয় সিঙ্ক'),
+      label: t("offline-sync-engine"),
+      value: t("automatic-sync"),
       icon: Layers,
       detailOne: 'MongoDB',
-      detailTwo: t('লোকাল/ক্লাউড রেডি'),
+      detailTwo: t("local-cloud-ready"),
       target: 'overview' as const,
     },
   ];
@@ -57,18 +57,18 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ stats, onNavigateT
         <CardHeader className="gap-3 p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="rounded-md border-zinc-200 bg-zinc-50 px-2.5 py-1 font-medium text-zinc-600">
-              {t('✨ Recipeon অ্যাডমিন হাব')}
+              {t("recipeon-2")}
             </Badge>
             <Badge variant="secondary" className="rounded-md px-2.5 py-1 font-medium">
               <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-zinc-900" />
-              {t('Live workspace')}
+              {t("live-workspace")}
             </Badge>
           </div>
           <CardTitle className="max-w-3xl text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">
-            {t('রেসিপি ও উপকরণ ম্যানেজমেন্ট কন্ট্রোল')}
+            {t("recipe-ingredient-management")}
           </CardTitle>
           <CardDescription className="max-w-3xl text-sm leading-7 text-zinc-600 sm:text-base">
-            {t('এখানে সহজেই রেসিপি ও উপকরণ যোগ, এডিট বা ডিলিট করতে পারবেন। এআই দ্বারা তৈরি নতুন নতুন রেসিপি আইডিয়াগুলো রিভিউ করে ১-ক্লিকেই ভেরিফাই ও পাবলিশ করতে পারবেন।')}
+            {t("manage-recipes-and-ingredients-and-review")}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -122,12 +122,12 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ stats, onNavigateT
 
       <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-zinc-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="text-sm font-medium text-zinc-900">{t('ভেরিফাই ও এডিট করুন')}</div>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">{t('ব্যবহারকারীদের সিলেক্ট করা উপকরণের ভিত্তিতে AI-র তৈরি আইডিয়া')}</p>
+          <div className="text-sm font-medium text-zinc-900">{t("review-and-edit")}</div>
+          <p className="mt-1 text-xs leading-5 text-zinc-500">{t("ai-generated-ideas-based-on-ingredients")}</p>
         </div>
         <Button variant="outline" onClick={() => onNavigateTab('ai-lab')} className="w-full bg-white sm:w-auto">
           <CpuAi className="h-4 w-4" />
-          {t('ল্যাবে যান &rarr;')}
+          {t("open-lab-2")}
         </Button>
       </div>
     </div>

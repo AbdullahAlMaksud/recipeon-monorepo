@@ -37,7 +37,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   const handleFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setError(t('অনুগ্রহ করে একটি সঠিক ইমেজ ফাইল (PNG, JPG, WEBP, SVG) নির্বাচন করুন'));
+      setError(t("invalid-image-file-error"));
       return;
     }
 
@@ -66,10 +66,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           message: data.message,
         });
       } else {
-        setError(data.error || t('আপলোড ব্যর্থ হয়েছে'));
+        setError(data.error || t("upload-failed"));
       }
     } catch (err: any) {
-      setError(err.message || t('নেটওয়ার্ক ত্রুটি'));
+      setError(err.message || t("network-error"));
     } finally {
       setIsUploading(false);
     }
@@ -100,14 +100,14 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <label className="block text-xs font-semibold text-slate-300">
-          {label || (type === 'recipe' ? t("রেসিপির কভার ছবি") : t("উপকরণের ছবি"))}
+          {label || (type === 'recipe' ? t("recipe-cover-image") : t("ingredient-image"))}
         </label>
         <button
           type="button"
           onClick={() => setShowManualInput(!showManualInput)}
           className="text-[11px] text-amber-400 hover:text-amber-300 underline cursor-pointer"
         >
-          {showManualInput ? t("ফাইল আপলোডার দেখান") : t("সরাসরি কী / URL এডিট করুন")}
+          {showManualInput ? t("show-file-uploader") : t("edit-key-url-directly")}
         </button>
       </div>
 
@@ -159,7 +159,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           {isUploading ? (
             <div className="py-4 flex flex-col items-center space-y-2 text-amber-400">
               <div className="w-7 h-7 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-medium">{t("ইমেজ আপলোড হচ্ছে...")}</p>
+              <p className="text-xs font-medium">{t("uploading-image")}</p>
             </div>
           ) : value ? (
             /* Uploaded Preview State */
@@ -183,7 +183,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                       <Check className="w-3 h-3" />
-                      <span>{t("আপলোড সম্পন্ন")}</span>
+                      <span>{t("upload-complete")}</span>
                     </span>
 
                     {successInfo?.storageType === 'github' ? (
@@ -196,7 +196,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     ) : (
                       <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
                         <HardDrive className="w-3 h-3" />
-                        <span>{t("লোকাল/ক্লাউড রেডি")}</span>
+                        <span>{t("local-cloud-ready")}</span>
                       </span>
                     )}
                   </div>
@@ -205,7 +205,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     {value}
                   </p>
                   <p className="text-[10px] text-slate-400">
-                    {t("ক্লিক করে নতুন ছবি দিয়ে পরিবর্তন করতে পারবেন")}</p>
+                    {t("click-to-replace-with-a-new")}</p>
                 </div>
               </div>
 
@@ -214,7 +214,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   type="button"
                   onClick={handleCopyKey}
                   className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
-                  title={t("ইমেজ কী কপি করুন")}
+                  title={t("copy-image-key")}
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                 </button>
@@ -222,7 +222,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   type="button"
                   onClick={() => onChange('')}
                   className="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors"
-                  title={t("ছবি বাদ দিন")}
+                  title={t("remove-image-2")}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -235,7 +235,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                 <UploadCloud className="w-5 h-5" />
               </div>
               <p className="text-xs font-semibold text-white">
-                {t("ছবি নির্বাচন করতে ক্লিক করুন বা এখানে টেনে এনে ছেড়ে দিন")}</p>
+                {t("choose-an-image-or-drag-and")}</p>
               <p className="text-[11px] text-slate-400 font-mono">
                 {type === 'recipe'
                   ? `Path: /recipe/${targetId || 'id'}/${targetId || 'id'}-${index}.webp`

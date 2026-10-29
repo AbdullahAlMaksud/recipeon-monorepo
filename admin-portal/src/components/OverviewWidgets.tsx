@@ -44,18 +44,18 @@ interface OverviewWidgetsProps {
   onOpenCreateRecipe: () => void;
 }
 
-const CATEGORY_NAMES_BN: Record<string, string> = {
-  all: 'সব উপকরণ',
-  vegetable: 'শাকসবজি',
-  protein: 'প্রোটিন ও মাংস',
-  spice: 'মশলাপাতি',
-  dairy: 'দুগ্ধজাত',
-  grain: 'শস্য ও চাল',
-  oil: 'তেল ও ঘি',
-  oil_fat: 'তেল ও ঘি',
-  fruit: 'ফলমূল',
-  staple: 'নিত্যপ্রয়োজনীয়',
-  other: 'অন্যান্য',
+const CATEGORY_I18N_KEYS: Record<string, string> = {
+  all: 'all-ingredients',
+  vegetable: 'category-vegetable',
+  protein: 'category-protein-meat',
+  spice: 'category-spice',
+  dairy: 'category-dairy',
+  grain: 'category-grain-rice',
+  oil: 'category-oil-ghee',
+  oil_fat: 'category-oil-ghee',
+  fruit: 'category-fruit',
+  staple: 'category-staple',
+  other: 'category-other',
 };
 
 export function OverviewWidgets({
@@ -100,12 +100,12 @@ export function OverviewWidgets({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-foreground">{t('সর্বশেষ রেসিপিসমূহ')}</h3>
+                  <h3 className="text-sm font-semibold text-foreground">{t("latest-recipes")}</h3>
                   <Badge variant="secondary" className="h-5 px-1.5 text-[11px] font-mono">
                     {recipesTotal}
                   </Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">{t('ডাটাবেসের সাম্প্রতিক রেসিপি তালিকা')}</p>
+                <p className="text-xs text-muted-foreground">{t("recent-recipes-from-database")}</p>
               </div>
             </div>
 
@@ -117,7 +117,7 @@ export function OverviewWidgets({
                 className="h-8 gap-1 px-2.5 text-xs cursor-pointer"
               >
                 <Plus className="size-3.5" />
-                <span>{t('নতুন')}</span>
+                <span>{t("new")}</span>
               </Button>
               <Button
                 variant="ghost"
@@ -126,7 +126,7 @@ export function OverviewWidgets({
                 className="h-8 gap-1 px-2.5 text-xs text-primary cursor-pointer hover:bg-primary/5"
               >
                 <Link href="/recipes">
-                  <span>{t('সব দেখুন')}</span>
+                  <span>{t("view-all-2")}</span>
                   <ArrowRight className="size-3" />
                 </Link>
               </Button>
@@ -138,22 +138,22 @@ export function OverviewWidgets({
             {isLoadingRecipes ? (
               <div className="flex items-center justify-center py-16 text-muted-foreground">
                 <Loader2 className="size-6 animate-spin text-primary" />
-                <span className="ml-2 text-xs">{t('রেসিপি লোড হচ্ছে...')}</span>
+                <span className="ml-2 text-xs">{t("loading-recipes")}</span>
               </div>
             ) : recentRecipes.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
                 <ChefHat className="size-8 text-muted-foreground/40 mb-2" />
-                <p className="text-sm font-medium text-foreground">{t('কোনো রেসিপি নেই')}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{t('নতুন রেসিপি যোগ করে শুরু করুন।')}</p>
+                <p className="text-sm font-medium text-foreground">{t("no-recipes")}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t("add-new-recipes-to-get-started")}</p>
               </div>
             ) : (
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-border/60 text-muted-foreground text-[11px]">
-                    <th className="py-2.5 pl-4 pr-3 font-medium">{t('রেসিপি')}</th>
-                    <th className="py-2.5 px-3 font-medium">{t('সময়')}</th>
-                    <th className="py-2.5 px-3 font-medium">{t('স্ট্যাটাস')}</th>
-                    <th className="py-2.5 pl-3 pr-4 text-right font-medium">{t('অ্যাকশন')}</th>
+                    <th className="py-2.5 pl-4 pr-3 font-medium">{t("recipes")}</th>
+                    <th className="py-2.5 px-3 font-medium">{t("time-2")}</th>
+                    <th className="py-2.5 px-3 font-medium">{t("status")}</th>
+                    <th className="py-2.5 pl-3 pr-4 text-right font-medium">{t("actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/40">
@@ -202,7 +202,7 @@ export function OverviewWidgets({
                           {recipe.cookTimeMin ? (
                             <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px]">
                               <Clock className="size-3 text-muted-foreground" />
-                              <span>{recipe.cookTimeMin} {t('মি.')}</span>
+                              <span>{recipe.cookTimeMin} {t("min")}</span>
                             </span>
                           ) : (
                             <span className="text-[11px] text-muted-foreground/70">—</span>
@@ -214,7 +214,7 @@ export function OverviewWidgets({
                             type="button"
                             onClick={() => onToggleRecipeVerify(recipe)}
                             className="cursor-pointer"
-                            title={t('ভেরিফিকেশন স্ট্যাটাস পরিবর্তন করতে ক্লিক করুন')}
+                            title={t("click-to-toggle-verification-status")}
                           >
                             {isVerified ? (
                               <Badge
@@ -222,7 +222,7 @@ export function OverviewWidgets({
                                 className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium"
                               >
                                 <CheckCircle2 className="size-3" />
-                                <span>{t('ভেরিফাইড')}</span>
+                                <span>{t("verified")}</span>
                               </Badge>
                             ) : (
                               <Badge
@@ -230,7 +230,7 @@ export function OverviewWidgets({
                                 className="gap-1 border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-medium"
                               >
                                 <Clock className="size-3" />
-                                <span>{t('পেন্ডিং')}</span>
+                                <span>{t("pending")}</span>
                               </Badge>
                             )}
                           </button>
@@ -242,7 +242,7 @@ export function OverviewWidgets({
                               variant="ghost"
                               size="icon"
                               onClick={() => onOpenRecipeDetail(recipe)}
-                              title={t('বিস্তারিত দেখুন')}
+                              title={t("view-details")}
                               className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
                             >
                               <Eye className="size-3.5" />
@@ -251,7 +251,7 @@ export function OverviewWidgets({
                               variant="ghost"
                               size="icon"
                               onClick={() => onOpenEditRecipe(recipe)}
-                              title={t('এডিট করুন')}
+                              title={t("edit")}
                               className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
                             >
                               <Edit className="size-3.5" />
@@ -273,7 +273,7 @@ export function OverviewWidgets({
                 href="/recipes"
                 className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer inline-flex items-center gap-1"
               >
-                <span>{t('সব রেসিপি দেখতে ক্লিক করুন')}</span>
+                <span>{t("view-all-recipes")}</span>
                 <ArrowRight className="size-3" />
               </Link>
             </div>
@@ -290,12 +290,12 @@ export function OverviewWidgets({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-foreground">{t('এআই রেসিপি ড্রাফট')}</h3>
+                  <h3 className="text-sm font-semibold text-foreground">{t("ai-recipe-drafts")}</h3>
                   <Badge variant="secondary" className="h-5 px-1.5 text-[11px] font-mono">
                     {aiRecipesTotal}
                   </Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">{t('ব্যবহারকারীদের সিলেক্ট করা উপকরণের এআই আইডিয়া')}</p>
+                <p className="text-xs text-muted-foreground">{t("ai-ideas-from-user-selected-ingredients")}</p>
               </div>
             </div>
 
@@ -306,7 +306,7 @@ export function OverviewWidgets({
               className="h-8 gap-1 px-2.5 text-xs text-violet-600 dark:text-violet-400 cursor-pointer hover:bg-violet-500/10"
             >
               <Link href="/ai-lab">
-                <span>{t('ল্যাবে যান')}</span>
+                <span>{t("open-lab")}</span>
                 <ArrowRight className="size-3" />
               </Link>
             </Button>
@@ -317,22 +317,22 @@ export function OverviewWidgets({
             {isLoadingAi ? (
               <div className="flex items-center justify-center py-16 text-muted-foreground">
                 <Loader2 className="size-6 animate-spin text-violet-500" />
-                <span className="ml-2 text-xs">{t('এআই রেসিপি লোড হচ্ছে...')}</span>
+                <span className="ml-2 text-xs">{t("loading-ai-recipes")}</span>
               </div>
             ) : recentAiRecipes.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
                 <CpuAi className="size-8 text-muted-foreground/40 mb-2" />
-                <p className="text-sm font-medium text-foreground">{t('কোনো এআই ড্রাফট সংরক্ষিত নেই')}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{t('নতুন এআই ড্রাফট তৈরি হলে এখানে প্রদর্শিত হবে।')}</p>
+                <p className="text-sm font-medium text-foreground">{t("no-ai-drafts-saved")}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t("new-ai-drafts-will-appear-here")}</p>
               </div>
             ) : (
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-border/60 text-muted-foreground text-[11px]">
-                    <th className="py-2.5 pl-4 pr-3 font-medium">{t('এআই রেসিপি')}</th>
-                    <th className="py-2.5 px-3 font-medium">{t('উপকরণ')}</th>
-                    <th className="py-2.5 px-3 font-medium">{t('স্ট্যাটাস')}</th>
-                    <th className="py-2.5 pl-3 pr-4 text-right font-medium">{t('অ্যাকশন')}</th>
+                    <th className="py-2.5 pl-4 pr-3 font-medium">{t("ai-recipes")}</th>
+                    <th className="py-2.5 px-3 font-medium">{t("ingredients")}</th>
+                    <th className="py-2.5 px-3 font-medium">{t("status")}</th>
+                    <th className="py-2.5 pl-3 pr-4 text-right font-medium">{t("actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/40">
@@ -368,7 +368,7 @@ export function OverviewWidgets({
 
                         <td className="py-2.5 px-3 text-muted-foreground whitespace-nowrap">
                           <span className="text-[11px]">
-                            {ingCount} {t('টি')}
+                            {ingCount} {t("items-count")}
                           </span>
                         </td>
 
@@ -379,14 +379,14 @@ export function OverviewWidgets({
                               className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px]"
                             >
                               <CheckCircle2 className="size-3" />
-                              <span>{t('পাবলিশড')}</span>
+                              <span>{t("published")}</span>
                             </Badge>
                           ) : (
                             <Badge
                               variant="outline"
                               className="border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400 text-[10px]"
                             >
-                              {t('ড্রাফট')}
+                              {t("draft")}
                             </Badge>
                           )}
                         </td>
@@ -404,7 +404,7 @@ export function OverviewWidgets({
                                 {isProcessing ? (
                                   <Loader2 className="size-3 animate-spin" />
                                 ) : (
-                                  <span>{t('ভেরিফাই')}</span>
+                                  <span>{t("verify")}</span>
                                 )}
                               </Button>
                             )}
@@ -412,7 +412,7 @@ export function OverviewWidgets({
                               variant="ghost"
                               size="icon"
                               onClick={() => onEditAiRecipe(ai)}
-                              title={t('এডিট করুন')}
+                              title={t("edit")}
                               className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
                             >
                               <Edit className="size-3.5" />
@@ -434,7 +434,7 @@ export function OverviewWidgets({
                 href="/ai-lab"
                 className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer inline-flex items-center gap-1"
               >
-                <span>{t('এআই ল্যাবে সব ড্রাফট ব্রাউজ করুন')}</span>
+                <span>{t("browse-all-drafts-in-ai-lab")}</span>
                 <ArrowRight className="size-3" />
               </Link>
             </div>
@@ -452,12 +452,12 @@ export function OverviewWidgets({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-semibold text-foreground">{t('উপকরণ ক্যাটালগ')}</h3>
+                <h3 className="text-sm font-semibold text-foreground">{t("ingredients-catalog")}</h3>
                 <Badge variant="secondary" className="h-5 px-1.5 text-[11px] font-mono">
                   {ingredientsTotal}
                 </Badge>
               </div>
-              <p className="text-xs text-muted-foreground">{t('স্মার্ট ফ্রিজ ও রেসিপি তৈরির উপকরণ ডাটাবেস')}</p>
+              <p className="text-xs text-muted-foreground">{t("smart-fridge-recipe-ingredients-database")}</p>
             </div>
           </div>
 
@@ -472,10 +472,10 @@ export function OverviewWidgets({
                     ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-                title={t('গ্রিড/কার্ড ভিউ')}
+                title={t("grid-card-view")}
               >
                 <LayoutGrid className="size-3.5" />
-                <span>{t('কার্ড ভিউ')}</span>
+                <span>{t("card-view")}</span>
               </button>
               <button
                 type="button"
@@ -485,10 +485,10 @@ export function OverviewWidgets({
                     ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-                title={t('টেবিল ভিউ')}
+                title={t("table-view")}
               >
                 <TableIcon className="size-3.5" />
-                <span>{t('টেবিল ভিউ')}</span>
+                <span>{t("table-view")}</span>
               </button>
             </div>
 
@@ -499,7 +499,7 @@ export function OverviewWidgets({
               className="h-8 gap-1 px-2.5 text-xs cursor-pointer"
             >
               <Plus className="size-3.5" />
-              <span>{t('নতুন উপকরণ')}</span>
+              <span>{t("new-ingredient")}</span>
             </Button>
 
             <Button
@@ -509,7 +509,7 @@ export function OverviewWidgets({
               className="h-8 gap-1 px-2.5 text-xs text-primary cursor-pointer hover:bg-primary/5"
             >
               <Link href="/ingredients">
-                <span>{t('সব দেখুন')}</span>
+                <span>{t("view-all-2")}</span>
                 <ArrowRight className="size-3" />
               </Link>
             </Button>
@@ -520,21 +520,21 @@ export function OverviewWidgets({
         {isLoadingIngredients ? (
           <div className="flex items-center justify-center py-20 text-muted-foreground">
             <Loader2 className="size-6 animate-spin text-amber-500" />
-            <span className="ml-2 text-xs">{t('উপকরণ লোড হচ্ছে...')}</span>
+            <span className="ml-2 text-xs">{t("loading-ingredients")}</span>
           </div>
         ) : recentIngredients.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14 text-center text-muted-foreground">
             <Carrot className="size-8 text-muted-foreground/40 mb-2" />
-            <p className="text-sm font-medium text-foreground">{t('কোনো উপকরণ নেই')}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{t('নতুন উপকরণ যোগ করে শুরু করুন।')}</p>
+            <p className="text-sm font-medium text-foreground">{t("no-ingredients")}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{t("add-new-ingredients-to-get-started")}</p>
           </div>
         ) : ingredientViewMode === 'grid' ? (
           /* 1 Column Container -> Card / Grid View */
           <div className="p-4">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {recentIngredients.map((ing) => {
-                const isStaple = Boolean(ing.staple || ing.category === 'staple');
-                const catName = ing.category ? t(CATEGORY_NAMES_BN[ing.category] || ing.category) : '';
+                const isStaple = ing.staple !== undefined ? Boolean(ing.staple) : ing.category === 'staple';
+                const catName = ing.category ? (CATEGORY_I18N_KEYS[ing.category] ? t(CATEGORY_I18N_KEYS[ing.category] as any) : ing.category) : '';
                 const primaryName = isEnglish && ing.nameEn ? ing.nameEn : ing.nameBn;
                 const secondaryName = isEnglish ? ing.nameBn : ing.nameEn;
 
@@ -547,7 +547,7 @@ export function OverviewWidgets({
                     {isStaple && (
                       <div
                         className="absolute right-2 top-2 text-amber-500"
-                        title={t('নিত্যপ্রয়োজনীয়')}
+                        title={t("staple")}
                       >
                         <Star className="size-3.5 fill-amber-400 text-amber-400" />
                       </div>
@@ -600,16 +600,16 @@ export function OverviewWidgets({
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-border/60 text-muted-foreground text-[11px]">
-                  <th className="py-2.5 pl-4 pr-3 font-medium">{t('উপকরণ')}</th>
-                  <th className="py-2.5 px-3 font-medium">{t('ক্যাটাগরি')}</th>
-                  <th className="py-2.5 px-3 font-medium">{t('স্ট্যাপল')}</th>
-                  <th className="py-2.5 pl-3 pr-4 text-right font-medium">{t('অ্যাকশন')}</th>
+                  <th className="py-2.5 pl-4 pr-3 font-medium">{t("ingredients")}</th>
+                  <th className="py-2.5 px-3 font-medium">{t("category")}</th>
+                  <th className="py-2.5 px-3 font-medium">{t("staple")}</th>
+                  <th className="py-2.5 pl-3 pr-4 text-right font-medium">{t("actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40">
                 {recentIngredients.map((ing) => {
-                  const isStaple = Boolean(ing.staple || ing.category === 'staple');
-                  const catName = ing.category ? t(CATEGORY_NAMES_BN[ing.category] || ing.category) : '';
+                  const isStaple = ing.staple !== undefined ? Boolean(ing.staple) : ing.category === 'staple';
+                  const catName = ing.category ? (CATEGORY_I18N_KEYS[ing.category] ? t(CATEGORY_I18N_KEYS[ing.category] as any) : ing.category) : '';
                   const primaryName = isEnglish && ing.nameEn ? ing.nameEn : ing.nameBn;
                   const secondaryName = isEnglish ? ing.nameBn : ing.nameEn;
 
@@ -654,7 +654,7 @@ export function OverviewWidgets({
                         {isStaple ? (
                           <span className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-medium">
                             <Star className="size-3 fill-amber-400 text-amber-400" />
-                            <span>{t('হ্যাঁ')}</span>
+                            <span>{t("yes")}</span>
                           </span>
                         ) : (
                           <span className="text-[11px] text-muted-foreground/70">—</span>
@@ -666,7 +666,7 @@ export function OverviewWidgets({
                           variant="ghost"
                           size="icon"
                           onClick={() => onOpenEditIngredient(ing)}
-                          title={t('এডিট করুন')}
+                          title={t("edit")}
                           className="size-7 text-muted-foreground hover:text-foreground cursor-pointer"
                         >
                           <Edit className="size-3.5" />
@@ -687,7 +687,7 @@ export function OverviewWidgets({
               href="/ingredients"
               className="text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer inline-flex items-center gap-1"
             >
-              <span>{t('সব উপকরণ ক্যাটালগ দেখতে ক্লিক করুন')}</span>
+              <span>{t("view-complete-ingredients-catalog")}</span>
               <ArrowRight className="size-3" />
             </Link>
           </div>

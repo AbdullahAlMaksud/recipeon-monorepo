@@ -73,7 +73,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
             type="text"
             value={search || ''}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t("রেসিপির নাম বা উপকরণ দিয়ে খুঁজুন...")}
+            placeholder={t("search-recipes-by-name-or-ingredient")}
             className="h-10 w-full rounded-lg pl-10 pr-4 text-sm"
           />
         </div>
@@ -82,7 +82,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
         <div className="flex items-center gap-2">
           <Button onClick={onOpenCreateModal} className="h-10 rounded-lg px-4 text-sm font-semibold">
             <Plus className="h-4 w-4" />
-            <span>{t("নতুন রেসিপি যোগ করুন")}</span>
+            <span>{t("add-recipe")}</span>
           </Button>
         </div>
       </div>
@@ -93,7 +93,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-slate-400 flex items-center gap-1 mr-1">
             <Filter className="w-3.5 h-3.5" />
-            <span>{t("ফিল্টার:")}</span>
+            <span>{t("filters")}</span>
           </span>
 
           {/* Source filters */}
@@ -104,14 +104,14 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                 sourceFilter === 'all' ? 'bg-amber-500/20 text-amber-300 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
-              {t("সব উৎস")}</button>
+              {t("all-sources")}</button>
             <button
               onClick={() => onSourceFilterChange('manual')}
               className={`px-2.5 py-1 rounded-md transition-all ${
                 sourceFilter === 'manual' ? 'bg-amber-500/20 text-amber-300 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
-              {t("ম্যানুয়াল")}</button>
+              {t("manual")}</button>
             <button
               onClick={() => onSourceFilterChange('ai')}
               className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1 ${
@@ -119,7 +119,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
               }`}
             >
               <CpuAi className="w-3 h-3" />
-              <span>{t("এআই রেসিপি")}</span>
+              <span>{t("ai-recipes")}</span>
             </button>
           </div>
 
@@ -131,7 +131,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                 verifyFilter === 'all' ? 'bg-amber-500/20 text-amber-300 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
-              {t("সব স্ট্যাটাস")}</button>
+              {t("all-statuses")}</button>
             <button
               onClick={() => onVerifyFilterChange('true')}
               className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1 ${
@@ -139,7 +139,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
               }`}
             >
               <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-              <span>{t("ভেরিফাইড")}</span>
+              <span>{t("verified")}</span>
             </button>
             <button
               onClick={() => onVerifyFilterChange('false')}
@@ -148,28 +148,28 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
               }`}
             >
               <Clock className="w-3 h-3 text-amber-400" />
-              <span>{t("পেন্ডিং")}</span>
+              <span>{t("pending")}</span>
             </button>
           </div>
         </div>
 
         {/* Count summary */}
         <span className="text-xs text-slate-400">
-          {t("মোট")}{' '}<strong className="text-white font-mono">{total}</strong> {' '}{t("টি রেসিপি পাওয়া গেছে")}</span>
+          {t("total")}{' '}<strong className="text-white font-mono">{total}</strong> {' '}{t("recipes-found-suffix")}</span>
       </div>
 
       {/* Recipes Cards Grid */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
           <div className="w-8 h-8 border-3 border-amber-500/30 border-t-amber-400 rounded-full animate-spin" />
-          <p className="text-sm">{t("রেসিপি লোড হচ্ছে...")}</p>
+          <p className="text-sm">{t("loading-recipes")}</p>
         </div>
       ) : recipes.length === 0 ? (
         <div className="text-center py-16 glass-card rounded-2xl border border-white/5 space-y-3">
           <div className="text-4xl">🍲</div>
-          <p className="text-base font-semibold text-white">{t("কোনো রেসিপি পাওয়া যায়নি")}</p>
+          <p className="text-base font-semibold text-white">{t("no-recipes-found")}</p>
           <p className="text-xs text-slate-400 max-w-sm mx-auto">
-            {t("অন্য কোনো কীওয়ার্ড দিয়ে সার্চ করুন অথবা নতুন রেসিপি তৈরি করতে ওপরের বাটনে ক্লিক করুন।")}</p>
+            {t("no-recipes-description")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -209,7 +209,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                           </span>
                         ) : (
                           <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/5">
-                            {t("ম্যানুয়াল")}</span>
+                            {t("manual")}</span>
                         )}
 
                         {/* 1-Click Verification Toggle Button */}
@@ -220,17 +220,17 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                               ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 shadow-sm shadow-emerald-500/10'
                               : 'bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30'
                           }`}
-                          title={t("ক্লিক করে ভেরিফিকেশন পরিবর্তন করুন")}
+                          title={t("click-to-toggle-verification")}
                         >
                           {recipe.isVerified ? (
                             <>
                               <CheckCircle2 className="w-3 h-3" />
-                              <span>{t("ভেরিফাইড")}</span>
+                              <span>{t("verified")}</span>
                             </>
                           ) : (
                             <>
                               <Clock className="w-3 h-3" />
-                              <span>{t("পেন্ডিং")}</span>
+                              <span>{t("pending")}</span>
                             </>
                           )}
                         </button>
@@ -260,18 +260,18 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mb-3">
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/60 border border-white/5">
                       <Clock className="w-3 h-3 text-amber-400" />
-                      <span>{recipe.cookTimeMin} {' '}{t("মি.")}</span>
+                      <span>{recipe.cookTimeMin} {' '}{t("min")}</span>
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/60 border border-white/5">
                       <Users className="w-3 h-3 text-cyan-400" />
-                      <span>{recipe.servings} {' '}{t("জন")}</span>
+                      <span>{recipe.servings} {' '}{t("servings-unit")}</span>
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/60 border border-white/5">
                       <Flame className="w-3 h-3 text-rose-400" />
                       <span className="capitalize">{recipe.difficulty}</span>
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      {recipe.ingredients?.length || 0} {' '}{t("উপকরণ")}</span>
+                      {recipe.ingredients?.length || 0} {' '}{t("ingredients")}</span>
                   </div>
                 </div>
 
@@ -282,21 +282,21 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                     className="flex items-center gap-1 text-slate-400 hover:text-white transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>{t("বিস্তারিত")}</span>
+                    <span>{t("details")}</span>
                   </button>
 
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => onOpenEditModal(recipe)}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-white/5 transition-colors"
-                      title={t("এডিট করুন")}
+                      title={t("edit")}
                     >
                       <Edit className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => onOpenDeleteModal(recipe)}
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/5 transition-colors"
-                      title={t("ডিলিট করুন")}
+                      title={t("delete")}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -312,7 +312,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-4 border-t border-white/5">
           <span className="text-xs text-slate-400">
-            {t("পৃষ্ঠা")}{' '}<strong className="text-white font-mono">{page}</strong> {' '}{t("এর")}{' '}
+            {t("page")}{' '}<strong className="text-white font-mono">{page}</strong> {' '}{t("of")}{' '}
             <strong className="text-white font-mono">{totalPages}</strong>
           </span>
 
@@ -323,14 +323,14 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
               className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium glass-panel border border-white/10 hover:border-white/20 text-slate-300 disabled:opacity-30 disabled:pointer-events-none transition-all"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>{t("পূর্ববর্তী")}</span>
+              <span>{t("previous")}</span>
             </button>
             <button
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages || isLoading}
               className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium glass-panel border border-white/10 hover:border-white/20 text-slate-300 disabled:opacity-30 disabled:pointer-events-none transition-all"
             >
-              <span>{t("পরবর্তী")}</span>
+              <span>{t("next")}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>

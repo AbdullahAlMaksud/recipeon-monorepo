@@ -38,10 +38,16 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
       setNameBn(initialIngredient.nameBn || '');
       setNameEn(initialIngredient.nameEn || '');
       setSlug(initialIngredient.slug || '');
-      setCategory(initialIngredient.category || 'vegetable');
+      const initialIsStaple = initialIngredient.staple !== undefined
+        ? Boolean(initialIngredient.staple)
+        : initialIngredient.category === 'staple';
+      const initialCat = (initialIngredient.category === 'staple' && !initialIsStaple)
+        ? 'other'
+        : (initialIngredient.category || 'vegetable');
+      setCategory(initialCat);
       setEmoji(initialIngredient.emoji || '🥕');
       setImage(initialIngredient.image || '');
-      setStaple(Boolean(initialIngredient.staple));
+      setStaple(initialIsStaple);
     } else {
       setNameBn('');
       setNameEn('');
@@ -56,28 +62,45 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
 
   if (!isOpen) return null;
 
+  const handleToggleStaple = () => {
+    const nextStaple = !staple;
+    setStaple(nextStaple);
+    if (!nextStaple && category === 'staple') {
+      setCategory('other');
+    }
+  };
+
+  const handleCategoryChange = (newCat: string) => {
+    setCategory(newCat);
+    if (newCat === 'staple') {
+      setStaple(true);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     if (!nameBn.trim()) {
-      setError(t('উপকরণের বাংলা নাম দেওয়া আবশ্যক'));
+      setError(t("ingredient-bn-name-required"));
       return;
     }
+
+    const finalCategory = (!staple && category.trim() === 'staple') ? 'other' : category.trim();
 
     try {
       await onSave({
         nameBn: nameBn.trim(),
         nameEn: nameEn.trim(),
         slug: slug.trim(),
-        category: category.trim(),
+        category: finalCategory,
         emoji: emoji.trim(),
         image: image.trim(),
         staple,
       });
       onClose();
     } catch (err: any) {
-      setError(err.message || t('উপকরণ সংরক্ষণ করতে ব্যর্থ হয়েছে'));
+      setError(err.message || t("ingredient-save-failed"));
     }
   };
 
@@ -92,10 +115,10 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
             </div>
             <div>
               <h2 className="text-lg font-bold text-white">
-                {initialIngredient ? t("উপকরণ এডিট করুন") : t("নতুন উপকরণ যোগ করুন")}
+                {initialIngredient ? t("edit-ingredient") : t("add-ingredient")}
               </h2>
               <p className="text-xs text-slate-400">
-                {t("উপকরণের বিবরণ ও ক্যাটাগরি নির্ধারণ করুন")}</p>
+                {t("ingredient-modal-subtitle")}</p>
             </div>
           </div>
           <button
@@ -119,13 +142,13 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {t("উপকরণের নাম (বাংলায়)")}{' '}<span className="text-amber-400">*</span>
+                {t("ingredient-name-bn")}{' '}<span className="text-amber-400">*</span>
               </label>
               <input
                 type="text"
                 value={nameBn || ''}
                 onChange={(e) => setNameBn(e.target.value)}
-                placeholder={t("যেমন: আলু, পেঁয়াজ, ডিম")}
+                placeholder={t("ingredient-placeholder-examples")}
                 required
                 className="w-full glass-input px-3.5 py-2 rounded-xl text-sm"
               />
@@ -133,7 +156,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {t("উপকরণের নাম (ইংরেজিতে)")}</label>
+                {t("ingredient-name-en")}</label>
               <input
                 type="text"
                 value={nameEn || ''}
@@ -148,7 +171,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {t("Slug (ইউনিক কোড)")}</label>
+                {t("slug-unique-code")}</label>
               <input
                 type="text"
                 value={slug || ''}
@@ -160,20 +183,20 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {t("ক্যাটাগরি (Category)")}</label>
+                {t("category")}</label>
               <select
                 value={category || 'vegetable'}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 className="w-full glass-input px-3.5 py-2 rounded-xl text-sm bg-slate-900"
               >
-                <option value="vegetable">{t("শাকসবজি (vegetable)")}</option>
-                <option value="protein">{t("প্রোটিন (protein)")}</option>
-                <option value="spice">{t("মশলা (spice)")}</option>
-                <option value="dairy">{t("দুগ্ধজাত (dairy)")}</option>
-                <option value="grain">{t("শস্য ও ডাল (grain)")}</option>
-                <option value="oil">{t("তেল ও ঘি (oil)")}</option>
-                <option value="staple">{t("নিত্যপ্রয়োজনীয় (staple)")}</option>
-                <option value="other">{t("অন্যান্য (other)")}</option>
+                <option value="vegetable">{t("category-vegetable")}</option>
+                <option value="protein">{t("category-protein")}</option>
+                <option value="spice">{t("category-spice")}</option>
+                <option value="dairy">{t("category-dairy")}</option>
+                <option value="grain">{t("category-grain-dal")}</option>
+                <option value="oil">{t("category-oil-ghee")}</option>
+                <option value="staple">{t("category-staple")}</option>
+                <option value="other">{t("category-other")}</option>
                 {categories
                   .filter(
                     (c) =>
@@ -201,7 +224,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
           <div className="grid grid-cols-2 gap-4 p-3 rounded-xl bg-slate-900/40 border border-white/5 items-center">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {t("ইমোজি (Emoji)")}</label>
+                {t("emoji")}</label>
               <input
                 type="text"
                 value={emoji || '🥕'}
@@ -213,10 +236,10 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                {t("নিত্যপ্রয়োজনীয় (Staple)")}</label>
+                {t("staple-ingredient-2")}</label>
               <button
                 type="button"
-                onClick={() => setStaple(!staple)}
+                onClick={handleToggleStaple}
                 className={`w-full py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                   staple
                     ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
@@ -224,7 +247,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
                 }`}
               >
                 <Star className={`w-3.5 h-3.5 ${staple ? 'text-amber-400 fill-amber-400' : 'text-slate-500'}`} />
-                {staple ? t("হ্যাঁ (Staple)") : t("না (Regular)")}
+                {staple ? t("staple-yes") : t("staple-no")}
               </button>
             </div>
           </div>
@@ -235,8 +258,8 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
             onChange={setImage}
             type="ingredient"
             targetId={slug || nameEn || nameBn}
-            label={t("উপকরণের ছবি (GitHub / Cloud Storage)")}
-            helperText={t("ছবি আপলোড করলে স্বয়ংক্রিয়ভাবে ingredient/{id}.webp ফরম্যাটে ইমেজ কী তৈরি হবে।")}
+            label={t("ingredient-image-label")}
+            helperText={t("ingredient-image-helper")}
           />
 
           {/* Actions */}
@@ -247,7 +270,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               disabled={isSaving}
               className="px-4 py-2 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/5 transition-all"
             >
-              {t("বাতিল (Cancel)")}</button>
+              {t("cancel")}</button>
             <button
               type="submit"
               disabled={isSaving}
@@ -256,10 +279,10 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               {isSaving ? (
                 <>
                   <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                  <span>{t("সংরক্ষণ হচ্ছে...")}</span>
+                  <span>{t("saving")}</span>
                 </>
               ) : (
-                <span>{initialIngredient ? t("পরিবর্তন সংরক্ষণ করুন") : t("উপকরণ যোগ করুন")}</span>
+                <span>{initialIngredient ? t("save-changes") : t("add-ingredient")}</span>
               )}
             </button>
           </div>

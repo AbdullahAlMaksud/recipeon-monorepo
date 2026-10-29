@@ -49,10 +49,10 @@ export default function IngredientsPage() {
         setIngredientsTotal(data.total || 0);
         setTotalPages(data.totalPages || 1);
       } else {
-        showToast('error', data.error || t('উপকরণ লোড করতে সমস্যা হয়েছে'));
+        showToast('error', data.error || t("load-ingredients-error"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
+      showToast('error', e.message || t("network-error"));
     } finally {
       setIsLoading(false);
     }
@@ -87,12 +87,12 @@ export default function IngredientsPage() {
 
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('উপকরণ সফলভাবে সংরক্ষণ করা হয়েছে'));
+        showToast('success', t("ingredient-saved-success"));
         setModalOpen(false);
         setEditingIngredient(null);
         fetchIngredients();
       } else {
-        throw new Error(t('উপকরণ সংরক্ষণ ব্যর্থ হয়েছে'));
+        throw new Error(t("ingredient-save-failed"));
       }
     } finally {
       setIsSaving(false);
@@ -108,15 +108,15 @@ export default function IngredientsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        showToast('success', t('Deleted: {{name}}', { name: ingredientToDelete.name }));
+        showToast('success', t("item-deleted-toast", { name: ingredientToDelete.name }));
         setDeleteModalOpen(false);
         setIngredientToDelete(null);
         fetchIngredients();
       } else {
-        showToast('error', data.error || t('ডিলিট করতে ব্যর্থ হয়েছে'));
+        showToast('error', data.error || t("delete-failed"));
       }
     } catch (e: any) {
-      showToast('error', e.message || t('ডিলিট অপারেশনে ত্রুটি'));
+      showToast('error', e.message || t("delete-operation-error"));
     } finally {
       setIsDeleting(false);
     }
