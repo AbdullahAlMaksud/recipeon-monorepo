@@ -1,8 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Navbar, type TabType } from '@/components/Navbar';
-import { StatsOverview } from '@/components/StatsOverview';
+import { AppSidebar } from '@/components/app-sidebar';
+import { SiteHeader } from '@/components/site-header';
+import { SectionCards } from '@/components/section-cards';
+import { ChartAreaInteractive } from '@/components/chart-area-interactive';
+import { DataTable } from '@/components/data-table';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import dashboardData from '@/app/dashboard/data.json';
+import { type TabType } from '@/components/Navbar';
 import { RecipesTab } from '@/components/RecipesTab';
 import { AiRecipesTab } from '@/components/AiRecipesTab';
 import { IngredientsTab } from '@/components/IngredientsTab';
@@ -13,7 +19,6 @@ import { DeleteModal } from '@/components/DeleteModal';
 import { Toast, type ToastMessage } from '@/components/Toast';
 import type { Recipe, Ingredient, AiRecipeDoc, PortalStats } from '@/lib/types';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
 
 export default function AdminPortalPage() {
   const { t } = useTranslation();
@@ -438,153 +443,136 @@ export default function AdminPortalPage() {
   };
 
   return (
-    <div className="min-h-screen">
-      {/* Navigation */}
-      <Navbar
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 64)",
+          "--header-height": "calc(var(--spacing) * 14)",
+        } as React.CSSProperties
+      }
+    >
+      <AppSidebar
+        variant="inset"
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        onTabChange={setActiveTab}
         aiDraftsCount={stats?.aiDraftsCount || 0}
         onRefresh={handleRefresh}
         isRefreshing={isRefreshing}
       />
-
-      {/* Main Content Area */}
-      <main className="dashboard-main min-h-screen w-full max-w-none px-5 py-6 sm:px-8 lg:px-10 lg:py-9 xl:px-12">
-        <div className="dashboard-page-header">
-          <div>
-            <p className="dashboard-eyebrow">{t('Recipeon / Workspace')}</p>
-            <h1 className="dashboard-page-title">
-              {t(activeTab === 'overview' ? 'ড্যাশবোর্ড' : activeTab === 'recipes' ? 'রেসিপি' : activeTab === 'ai-lab' ? 'এআই ল্যাব' : 'উপকরণ')}
-            </h1>
-            <p className="dashboard-page-description">
-              {t(activeTab === 'overview' ? 'রেসিপি ও উপকরণ ম্যানেজমেন্ট কন্ট্রোল' : activeTab === 'recipes' ? 'রেসিপির নাম বা উপকরণ দিয়ে খুঁজুন...' : activeTab === 'ai-lab' ? 'এআই রেসিপি ল্যাব ও ভেরিফিকেশন কন্ট্রোল' : 'উপকরণের বিবরণ ও ক্যাটাগরি নির্ধারণ করুন')}
-            </p>
-          </div>
-          <Badge variant="outline" className="inline-flex shrink-0 items-center gap-2 rounded-lg border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600">
-            <span className="h-1.5 w-1.5 rounded-full bg-zinc-900" />
-            {t('MongoDB · Live')}
-          </Badge>
-        </div>
-
-        {activeTab === 'overview' && (
-          <div className="space-y-8">
-            <StatsOverview stats={stats} onNavigateTab={setActiveTab} />
-
-            {/* Quick Preview Section */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="dashboard-section-title">{t('সর্বশেষ রেসিপিসমূহ')}</h3>
-                  <p className="dashboard-section-description">
-                    {t('ডাটাবেসের সাম্প্রতিক রেসিপি ও ভেরিফিকেশন স্থিতি')}
-                  </p>
+      <SidebarInset>
+        <SiteHeader
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onRefresh={handleRefresh}
+          isRefreshing={isRefreshing}
+        />
+        <div className="flex flex-1 flex-col">
+          <div className="@container/main flex flex-1 flex-col gap-2">
+            {activeTab === 'overview' && (
+              <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+                <SectionCards stats={stats} />
+                <div className="px-4 lg:px-6">
+                  <ChartAreaInteractive />
                 </div>
-                <button
-                  onClick={() => setActiveTab('recipes')}
-                  className="text-xs font-semibold text-zinc-700 hover:text-zinc-950"
-                >
-                  {t('সব রেসিপি দেখুন &rarr;')}
-                </button>
+                <div className="px-4 lg:px-6">
+                  <div className="mb-3 flex items-center justify-between">
+                    <div>
+                      <h3 className="text-base font-semibold text-foreground">{t('সর্বশেষ রেসিপিসমূহ')}</h3>
+                      <p className="text-xs text-muted-foreground">
+                        {t('ডাটাবেসের সাম্প্রতিক রেসিপি ও ভেরিফিকেশন স্থিতি')}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('recipes')}
+                      className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      {t('সব রেসিপি দেখুন &rarr;')}
+                    </button>
+                  </div>
+                  <DataTable data={dashboardData} />
+                </div>
               </div>
+            )}
 
-              <RecipesTab
-                recipes={recipes.slice(0, 6)}
-                total={recipesTotal}
-                page={recipesPage}
-                totalPages={recipesTotalPages}
-                onPageChange={setRecipesPage}
-                search={recipesSearch}
-                onSearchChange={setRecipesSearch}
-                sourceFilter={recipesSourceFilter}
-                onSourceFilterChange={setRecipesSourceFilter}
-                verifyFilter={recipesVerifyFilter}
-                onVerifyFilterChange={setRecipesVerifyFilter}
-                onToggleVerify={handleToggleRecipeVerify}
-                onOpenCreateModal={() => {
-                  setEditingRecipe(null);
-                  setRecipeModalOpen(true);
-                }}
-                onOpenEditModal={handleOpenEditRecipe}
-                onOpenDetailModal={handleOpenDetailModal}
-                onOpenDeleteModal={(r) =>
-                  handleOpenDelete('recipe', r.slug || r.id || r._id || '', r.nameBn)
-                }
-                isLoading={isLoadingRecipes}
-              />
-            </div>
+            {activeTab === 'recipes' && (
+              <div className="p-4 lg:p-6">
+                <RecipesTab
+                  recipes={recipes}
+                  total={recipesTotal}
+                  page={recipesPage}
+                  totalPages={recipesTotalPages}
+                  onPageChange={setRecipesPage}
+                  search={recipesSearch}
+                  onSearchChange={setRecipesSearch}
+                  sourceFilter={recipesSourceFilter}
+                  onSourceFilterChange={setRecipesSourceFilter}
+                  verifyFilter={recipesVerifyFilter}
+                  onVerifyFilterChange={setRecipesVerifyFilter}
+                  onToggleVerify={handleToggleRecipeVerify}
+                  onOpenCreateModal={() => {
+                    setEditingRecipe(null);
+                    setRecipeModalOpen(true);
+                  }}
+                  onOpenEditModal={handleOpenEditRecipe}
+                  onOpenDetailModal={handleOpenDetailModal}
+                  onOpenDeleteModal={(r) =>
+                    handleOpenDelete('recipe', r.slug || r.id || r._id || '', r.nameBn)
+                  }
+                  isLoading={isLoadingRecipes}
+                />
+              </div>
+            )}
+
+            {activeTab === 'ai-lab' && (
+              <div className="p-4 lg:p-6">
+                <AiRecipesTab
+                  aiRecipes={aiRecipes}
+                  total={aiRecipesTotal}
+                  onPromoteAndVerify={handlePromoteAiRecipe}
+                  onEditAiRecipe={handleEditAiRecipe}
+                  onDeleteAiRecipe={(ai) =>
+                    handleOpenDelete('ai-recipe', ai.recipeId, ai.nameBn)
+                  }
+                  isLoading={isLoadingAi}
+                  isProcessing={processingAiId}
+                />
+              </div>
+            )}
+
+            {activeTab === 'ingredients' && (
+              <div className="p-4 lg:p-6">
+                <IngredientsTab
+                  ingredients={ingredients}
+                  categories={categories}
+                  total={ingredientsTotal}
+                  page={ingredientsPage}
+                  totalPages={ingredientsTotalPages}
+                  onPageChange={setIngredientsPage}
+                  search={ingredientsSearch}
+                  onSearchChange={setIngredientsSearch}
+                  selectedCategory={ingredientsCategory}
+                  onCategoryChange={setIngredientsCategory}
+                  stapleFilter={ingredientsStapleFilter}
+                  onStapleFilterChange={setIngredientsStapleFilter}
+                  onOpenCreateModal={() => {
+                    setEditingIngredient(null);
+                    setIngredientModalOpen(true);
+                  }}
+                  onOpenEditModal={(ing) => {
+                    setEditingIngredient(ing);
+                    setIngredientModalOpen(true);
+                  }}
+                  onOpenDeleteModal={(ing) =>
+                    handleOpenDelete('ingredient', ing.slug || ing.id || ing._id || '', ing.nameBn)
+                  }
+                  isLoading={isLoadingIngredients}
+                />
+              </div>
+            )}
           </div>
-        )}
-
-        {activeTab === 'recipes' && (
-          <RecipesTab
-            recipes={recipes}
-            total={recipesTotal}
-            page={recipesPage}
-            totalPages={recipesTotalPages}
-            onPageChange={setRecipesPage}
-            search={recipesSearch}
-            onSearchChange={setRecipesSearch}
-            sourceFilter={recipesSourceFilter}
-            onSourceFilterChange={setRecipesSourceFilter}
-            verifyFilter={recipesVerifyFilter}
-            onVerifyFilterChange={setRecipesVerifyFilter}
-            onToggleVerify={handleToggleRecipeVerify}
-            onOpenCreateModal={() => {
-              setEditingRecipe(null);
-              setRecipeModalOpen(true);
-            }}
-            onOpenEditModal={handleOpenEditRecipe}
-            onOpenDetailModal={handleOpenDetailModal}
-            onOpenDeleteModal={(r) =>
-              handleOpenDelete('recipe', r.slug || r.id || r._id || '', r.nameBn)
-            }
-            isLoading={isLoadingRecipes}
-          />
-        )}
-
-        {activeTab === 'ai-lab' && (
-          <AiRecipesTab
-            aiRecipes={aiRecipes}
-            total={aiRecipesTotal}
-            onPromoteAndVerify={handlePromoteAiRecipe}
-            onEditAiRecipe={handleEditAiRecipe}
-            onDeleteAiRecipe={(ai) =>
-              handleOpenDelete('ai-recipe', ai.recipeId, ai.nameBn)
-            }
-            isLoading={isLoadingAi}
-            isProcessing={processingAiId}
-          />
-        )}
-
-        {activeTab === 'ingredients' && (
-          <IngredientsTab
-            ingredients={ingredients}
-            categories={categories}
-            total={ingredientsTotal}
-            page={ingredientsPage}
-            totalPages={ingredientsTotalPages}
-            onPageChange={setIngredientsPage}
-            search={ingredientsSearch}
-            onSearchChange={setIngredientsSearch}
-            selectedCategory={ingredientsCategory}
-            onCategoryChange={setIngredientsCategory}
-            stapleFilter={ingredientsStapleFilter}
-            onStapleFilterChange={setIngredientsStapleFilter}
-            onOpenCreateModal={() => {
-              setEditingIngredient(null);
-              setIngredientModalOpen(true);
-            }}
-            onOpenEditModal={(ing) => {
-              setEditingIngredient(ing);
-              setIngredientModalOpen(true);
-            }}
-            onOpenDeleteModal={(ing) =>
-              handleOpenDelete('ingredient', ing.slug || ing.id || ing._id || '', ing.nameBn)
-            }
-            isLoading={isLoadingIngredients}
-          />
-        )}
-      </main>
+        </div>
+      </SidebarInset>
 
       {/* Modals */}
       <RecipeModal
@@ -655,6 +643,6 @@ export default function AdminPortalPage() {
 
       {/* Toast Notifications */}
       <Toast toasts={toasts} onRemove={removeToast} />
-    </div>
+    </SidebarProvider>
   );
 }

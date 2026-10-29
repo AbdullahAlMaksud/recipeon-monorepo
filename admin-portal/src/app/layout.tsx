@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { I18nProvider } from '@/components/I18nProvider';
 
+import { TooltipProvider } from '@/components/ui/tooltip';
+
 export const metadata: Metadata = {
   title: 'Recipeon Admin Portal',
   description: 'Manage recipes, ingredients, and AI-generated recipe reviews for Recipeon.',
@@ -21,7 +23,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <I18nProvider>
-          <div className="relative min-h-screen">{children}</div>
+          <TooltipProvider>
+            <div className="relative min-h-screen">{children}</div>
+          </TooltipProvider>
         </I18nProvider>
       </body>
     </html>

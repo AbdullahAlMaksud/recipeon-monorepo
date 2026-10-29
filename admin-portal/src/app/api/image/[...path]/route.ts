@@ -110,7 +110,7 @@ export async function GET(
 
       for (const localPath of candidatePaths) {
         try {
-          const fileBuffer = await fs.readFile(localPath);
+          const fileBuffer = await fs.readFile(/*turbopackIgnore: true*/ localPath);
           return new NextResponse(fileBuffer, {
             status: 200,
             headers: {
