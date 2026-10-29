@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "Recipeon",
+    "slug": "recipeon",
+    "version": "0.9.0",
+    "orientation": "portrait",
+    "icon": "./assets/app-icon/ios-light.png",
+    "scheme": "recipeon",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": {
+        "light": "./assets/app-icon/ios-light.png",
+        "dark": "./assets/app-icon/ios-dark.png",
+        "tinted": "./assets/app-icon/ios-tinted.png"
+      },
+      "bundleIdentifier": "com.abdullahalmaksud.recipeon"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#F8FAF8",
+        "foregroundImage": "./assets/app-icon/adaptive-icon.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.abdullahalmaksud.recipeon",
+      "usesCleartextTraffic": true
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F8FAF8",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 130,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#101712",
+            "image": "./assets/images/splash-icon-dark.png"
+          }
+        }
+      ],
+      "expo-sqlite"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a85c3d2f-d0db-432f-b9d0-de7e782df47a"
+      }
+    },
+    "owner": "abdullahalmaksud"
+  }
+}

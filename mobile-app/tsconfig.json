@@ -1,0 +1,30 @@
+{
+  "extends": "./node_modules/expo/tsconfig.base.json",
+  "compilerOptions": {
+    "strict": true,
+    "types": ["bun"],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@/public/*": [
+        "./assets/*"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ],
+      "@/mock": [
+        "./src/data"
+      ],
+      "@/mock/*": [
+        "./src/data/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
+}

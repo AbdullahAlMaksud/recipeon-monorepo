@@ -1,0 +1,347 @@
+'use client';
+
+import React from 'react';
+import {
+  Search,
+  Plus,
+  Filter,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+  Edit,
+  Trash2,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Users,
+} from 'lucide-react';
+import type { Recipe } from '@/lib/types';
+import { resolveImageUrl } from '@/lib/image';
+
+interface RecipesTabProps {
+  recipes: Recipe[];
+  total: number;
+  page: number;
+  totalPages: number;
+  onPageChange: (newPage: number) => void;
+  search: string;
+  onSearchChange: (search: string) => void;
+  sourceFilter: string;
+  onSourceFilterChange: (source: string) => void;
+  verifyFilter: string;
+  onVerifyFilterChange: (verify: string) => void;
+  onToggleVerify: (recipe: Recipe) => void;
+  onOpenCreateModal: () => void;
+  onOpenEditModal: (recipe: Recipe) => void;
+  onOpenDetailModal: (recipe: Recipe) => void;
+  onOpenDeleteModal: (recipe: Recipe) => void;
+  isLoading: boolean;
+}
+
+export const RecipesTab: React.FC<RecipesTabProps> = ({
+  recipes,
+  total,
+  page,
+  totalPages,
+  onPageChange,
+  search,
+  onSearchChange,
+  sourceFilter,
+  onSourceFilterChange,
+  verifyFilter,
+  onVerifyFilterChange,
+  onToggleVerify,
+  onOpenCreateModal,
+  onOpenEditModal,
+  onOpenDetailModal,
+  onOpenDeleteModal,
+  isLoading,
+}) => {
+  return (
+    <div className="space-y-5">
+      {/* Search and Action Bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Search */}
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="text"
+            value={search || ''}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="রেসিপির নাম বা উপকরণ দিয়ে খুঁজুন..."
+            className="w-full glass-input pl-10 pr-4 py-2.5 rounded-xl text-sm"
+          />
+        </div>
+
+        {/* Right action button */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onOpenCreateModal}
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>নতুন রেসিপি যোগ করুন</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Filter Chips Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        {/* Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-slate-400 flex items-center gap-1 mr-1">
+            <Filter className="w-3.5 h-3.5" />
+            <span>ফিল্টার:</span>
+          </span>
+
+          {/* Source filters */}
+          <div className="flex rounded-lg bg-slate-900/60 p-0.5 border border-white/5 text-xs">
+            <button
+              onClick={() => onSourceFilterChange('all')}
+              className={`px-2.5 py-1 rounded-md transition-all ${
+                sourceFilter === 'all' ? 'bg-amber-500/20 text-amber-300 font-semibold' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              সব উৎস
+            </button>
+            <button
+              onClick={() => onSourceFilterChange('manual')}
+              className={`px-2.5 py-1 rounded-md transition-all ${
+                sourceFilter === 'manual' ? 'bg-amber-500/20 text-amber-300 font-semibold' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              ম্যানুয়াল
+            </button>
+            <button
+              onClick={() => onSourceFilterChange('ai')}
+              className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1 ${
+                sourceFilter === 'ai' ? 'bg-violet-500/25 text-violet-300 font-semibold' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>এআই রেসিপি</span>
+            </button>
+          </div>
+
+          {/* Verification filters */}
+          <div className="flex rounded-lg bg-slate-900/60 p-0.5 border border-white/5 text-xs">
+            <button
+              onClick={() => onVerifyFilterChange('all')}
+              className={`px-2.5 py-1 rounded-md transition-all ${
+                verifyFilter === 'all' ? 'bg-amber-500/20 text-amber-300 font-semibold' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              সব স্ট্যাটাস
+            </button>
+            <button
+              onClick={() => onVerifyFilterChange('true')}
+              className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1 ${
+                verifyFilter === 'true' ? 'bg-emerald-500/25 text-emerald-300 font-semibold' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+              <span>ভেরিফাইড</span>
+            </button>
+            <button
+              onClick={() => onVerifyFilterChange('false')}
+              className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1 ${
+                verifyFilter === 'false' ? 'bg-amber-500/25 text-amber-300 font-semibold' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Clock className="w-3 h-3 text-amber-400" />
+              <span>পেন্ডিং</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Count summary */}
+        <span className="text-xs text-slate-400">
+          মোট <strong className="text-white font-mono">{total}</strong> টি রেসিপি পাওয়া গেছে
+        </span>
+      </div>
+
+      {/* Recipes Cards Grid */}
+      {isLoading ? (
+        <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
+          <div className="w-8 h-8 border-3 border-amber-500/30 border-t-amber-400 rounded-full animate-spin" />
+          <p className="text-sm">রেসিপি লোড হচ্ছে...</p>
+        </div>
+      ) : recipes.length === 0 ? (
+        <div className="text-center py-16 glass-card rounded-2xl border border-white/5 space-y-3">
+          <div className="text-4xl">🍲</div>
+          <p className="text-base font-semibold text-white">কোনো রেসিপি পাওয়া যায়নি</p>
+          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            অন্য কোনো কীওয়ার্ড দিয়ে সার্চ করুন অথবা নতুন রেসিপি তৈরি করতে ওপরের বাটনে ক্লিক করুন।
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {recipes.map((recipe) => {
+            const isAi = recipe.sourceType === 'ai' || (recipe.id && recipe.id.startsWith('ai-'));
+            const cover = recipe.image || (recipe.coverImages && recipe.coverImages[0]);
+
+            return (
+              <div
+                key={recipe.id || recipe.slug || recipe._id}
+                className="glass-card rounded-2xl p-4 flex flex-col justify-between group hover:border-amber-500/30 transition-all"
+              >
+                <div>
+                  {/* Thumbnail / Header */}
+                  <div className="flex items-start gap-3 mb-3">
+                    {cover ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={resolveImageUrl(cover)}
+                        alt={recipe.nameBn}
+                        className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/10 shadow-md group-hover:scale-105 transition-transform"
+                        onError={(e) => {
+                          (e.target as any).style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-xl bg-slate-800/80 border border-white/5 flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition-transform">
+                        {recipe.emoji || '🍲'}
+                      </div>
+                    )}
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {isAi ? (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                            <Sparkles className="w-2.5 h-2.5" /> AI
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/5">
+                            ম্যানুয়াল
+                          </span>
+                        )}
+
+                        {/* 1-Click Verification Toggle Button */}
+                        <button
+                          onClick={() => onToggleVerify(recipe)}
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full transition-all cursor-pointer ${
+                            recipe.isVerified
+                              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30 shadow-sm shadow-emerald-500/10'
+                              : 'bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30'
+                          }`}
+                          title="ক্লিক করে ভেরিফিকেশন পরিবর্তন করুন"
+                        >
+                          {recipe.isVerified ? (
+                            <>
+                              <CheckCircle2 className="w-3 h-3" />
+                              <span>ভেরিফাইড</span>
+                            </>
+                          ) : (
+                            <>
+                              <Clock className="w-3 h-3" />
+                              <span>পেন্ডিং</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <h3
+                        onClick={() => onOpenDetailModal(recipe)}
+                        className="text-base font-bold text-white truncate hover:text-amber-400 transition-colors cursor-pointer mt-1"
+                        title={recipe.nameBn}
+                      >
+                        {recipe.nameBn}
+                      </h3>
+                      {recipe.nameEn && (
+                        <p className="text-[11px] text-slate-400 truncate">{recipe.nameEn}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Description preview */}
+                  {recipe.descriptionBn && (
+                    <p className="text-xs text-slate-300 line-clamp-2 mb-3 leading-relaxed">
+                      {recipe.descriptionBn}
+                    </p>
+                  )}
+
+                  {/* Meta Pills */}
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mb-3">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/60 border border-white/5">
+                      <Clock className="w-3 h-3 text-amber-400" />
+                      <span>{recipe.cookTimeMin} মি.</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/60 border border-white/5">
+                      <Users className="w-3 h-3 text-cyan-400" />
+                      <span>{recipe.servings} জন</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900/60 border border-white/5">
+                      <Flame className="w-3 h-3 text-rose-400" />
+                      <span className="capitalize">{recipe.difficulty}</span>
+                    </span>
+                    <span className="text-[10px] text-slate-400">
+                      {recipe.ingredients?.length || 0} উপকরণ
+                    </span>
+                  </div>
+                </div>
+
+                {/* Card Actions Footer */}
+                <div className="flex items-center justify-between pt-3 border-t border-white/5 text-xs">
+                  <button
+                    onClick={() => onOpenDetailModal(recipe)}
+                    className="flex items-center gap-1 text-slate-400 hover:text-white transition-colors"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>বিস্তারিত</span>
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => onOpenEditModal(recipe)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-white/5 transition-colors"
+                      title="এডিট করুন"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => onOpenDeleteModal(recipe)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/5 transition-colors"
+                      title="ডিলিট করুন"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between pt-4 border-t border-white/5">
+          <span className="text-xs text-slate-400">
+            পৃষ্ঠা <strong className="text-white font-mono">{page}</strong> এর{' '}
+            <strong className="text-white font-mono">{totalPages}</strong>
+          </span>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => onPageChange(page - 1)}
+              disabled={page <= 1 || isLoading}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium glass-panel border border-white/10 hover:border-white/20 text-slate-300 disabled:opacity-30 disabled:pointer-events-none transition-all"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>পূর্ববর্তী</span>
+            </button>
+            <button
+              onClick={() => onPageChange(page + 1)}
+              disabled={page >= totalPages || isLoading}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium glass-panel border border-white/10 hover:border-white/20 text-slate-300 disabled:opacity-30 disabled:pointer-events-none transition-all"
+            >
+              <span>পরবর্তী</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

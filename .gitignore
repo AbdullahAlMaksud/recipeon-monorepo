@@ -36,3 +36,8 @@ local.properties
 *.iml
 *.hprof
 .vercel
+
+# Archives
+*.zip
+*.tar.gz
+*.tgz

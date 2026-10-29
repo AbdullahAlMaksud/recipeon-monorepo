@@ -3,10 +3,12 @@
 
 echo "🧪 Running pre-commit validation..."
 
-# Check if there are changes in the app directory
-if git diff --cached --name-only | grep -q '^app/'; then
-  echo "📱 Validating app (lint & typecheck)..."
-  cd app
+# Check if there are changes in the mobile-app or app directory
+if git diff --cached --name-only | grep -E -q '^(mobile-app|app)/'; then
+  APP_DIR="mobile-app"
+  [ -d "mobile-app" ] || APP_DIR="app"
+  echo "📱 Validating $APP_DIR (lint & typecheck)..."
+  cd "$APP_DIR"
   if command -v bun >/dev/null 2>&1; then
     bun run validate
   else
