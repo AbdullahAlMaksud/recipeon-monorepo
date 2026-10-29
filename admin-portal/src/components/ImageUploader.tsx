@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect } from 'react';
 import { UploadCloud, Check, X, Copy, HardDrive, Image as ImageIcon } from 'lucide-react';
 import { resolveImageUrl } from '@/lib/image';
@@ -23,6 +24,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   label,
   helperText,
 }) => {
+  const { t } = useTranslation();
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   const handleFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setError('অনুগ্রহ করে একটি সঠিক ইমেজ ফাইল (PNG, JPG, WEBP, SVG) নির্বাচন করুন');
+      setError(t('অনুগ্রহ করে একটি সঠিক ইমেজ ফাইল (PNG, JPG, WEBP, SVG) নির্বাচন করুন'));
       return;
     }
 
@@ -64,10 +66,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           message: data.message,
         });
       } else {
-        setError(data.error || 'আপলোড ব্যর্থ হয়েছে');
+        setError(data.error || t('আপলোড ব্যর্থ হয়েছে'));
       }
     } catch (err: any) {
-      setError(err.message || 'নেটওয়ার্ক ত্রুটি');
+      setError(err.message || t('নেটওয়ার্ক ত্রুটি'));
     } finally {
       setIsUploading(false);
     }
@@ -98,14 +100,14 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <label className="block text-xs font-semibold text-slate-300">
-          {label || (type === 'recipe' ? 'রেসিপির কভার ছবি' : 'উপকরণের ছবি')}
+          {label || (type === 'recipe' ? t("রেসিপির কভার ছবি") : t("উপকরণের ছবি"))}
         </label>
         <button
           type="button"
           onClick={() => setShowManualInput(!showManualInput)}
           className="text-[11px] text-amber-400 hover:text-amber-300 underline cursor-pointer"
         >
-          {showManualInput ? 'ফাইল আপলোডার দেখান' : 'সরাসরি কী / URL এডিট করুন'}
+          {showManualInput ? t("ফাইল আপলোডার দেখান") : t("সরাসরি কী / URL এডিট করুন")}
         </button>
       </div>
 
@@ -157,7 +159,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           {isUploading ? (
             <div className="py-4 flex flex-col items-center space-y-2 text-amber-400">
               <div className="w-7 h-7 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-medium">ইমেজ আপলোড হচ্ছে...</p>
+              <p className="text-xs font-medium">{t("ইমেজ আপলোড হচ্ছে...")}</p>
             </div>
           ) : value ? (
             /* Uploaded Preview State */
@@ -181,7 +183,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                       <Check className="w-3 h-3" />
-                      <span>আপলোড সম্পন্ন</span>
+                      <span>{t("আপলোড সম্পন্ন")}</span>
                     </span>
 
                     {successInfo?.storageType === 'github' ? (
@@ -194,7 +196,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     ) : (
                       <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
                         <HardDrive className="w-3 h-3" />
-                        <span>লোকাল/ক্লাউড রেডি</span>
+                        <span>{t("লোকাল/ক্লাউড রেডি")}</span>
                       </span>
                     )}
                   </div>
@@ -203,8 +205,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                     {value}
                   </p>
                   <p className="text-[10px] text-slate-400">
-                    ক্লিক করে নতুন ছবি দিয়ে পরিবর্তন করতে পারবেন
-                  </p>
+                    {t("ক্লিক করে নতুন ছবি দিয়ে পরিবর্তন করতে পারবেন")}</p>
                 </div>
               </div>
 
@@ -213,7 +214,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   type="button"
                   onClick={handleCopyKey}
                   className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
-                  title="ইমেজ কী কপি করুন"
+                  title={t("ইমেজ কী কপি করুন")}
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                 </button>
@@ -221,7 +222,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                   type="button"
                   onClick={() => onChange('')}
                   className="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors"
-                  title="ছবি বাদ দিন"
+                  title={t("ছবি বাদ দিন")}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -234,12 +235,11 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                 <UploadCloud className="w-5 h-5" />
               </div>
               <p className="text-xs font-semibold text-white">
-                ছবি নির্বাচন করতে ক্লিক করুন বা এখানে টেনে এনে ছেড়ে দিন
-              </p>
+                {t("ছবি নির্বাচন করতে ক্লিক করুন বা এখানে টেনে এনে ছেড়ে দিন")}</p>
               <p className="text-[11px] text-slate-400 font-mono">
                 {type === 'recipe'
-                  ? `পাথ: /recipe/${targetId || 'id'}/${targetId || 'id'}-${index}.webp`
-                  : `পাথ: /ingredient/${targetId || 'id'}.webp`}
+                  ? `Path: /recipe/${targetId || 'id'}/${targetId || 'id'}-${index}.webp`
+                  : `Path: /ingredient/${targetId || 'id'}.webp`}
               </p>
             </div>
           )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Trash2, Check, Sparkles, ChefHat, Activity } from 'lucide-react';
 import type { Recipe, RecipeIngredientItem, Ingredient } from '@/lib/types';
@@ -22,6 +23,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
   availableIngredients = [],
   isSaving,
 }) => {
+  const { t } = useTranslation();
   const [nameBn, setNameBn] = useState('');
   const [nameEn, setNameEn] = useState('');
   const [slug, setSlug] = useState('');
@@ -188,7 +190,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
     setError(null);
 
     if (!nameBn.trim()) {
-      setError('রেসিপির বাংলা নাম দেওয়া আবশ্যক');
+      setError(t('রেসিপির বাংলা নাম দেওয়া আবশ্যক'));
       return;
     }
 
@@ -246,7 +248,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
       });
       onClose();
     } catch (err: any) {
-      setError(err.message || 'রেসিপি সংরক্ষণ করতে ব্যর্থ হয়েছে');
+      setError(err.message || t('রেসিপি সংরক্ষণ করতে ব্যর্থ হয়েছে'));
     }
   };
 
@@ -261,11 +263,10 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
             </div>
             <div>
               <h2 className="text-lg font-bold text-white">
-                {initialRecipe ? 'রেসিপি এডিট করুন' : 'নতুন রেসিপি যোগ করুন'}
+                {initialRecipe ? t("রেসিপি এডিট করুন") : t("নতুন রেসিপি যোগ করুন")}
               </h2>
               <p className="text-xs text-slate-400">
-                তথ্য পূরণ করুন এবং সংরক্ষণ বাটনে ক্লিক করুন
-              </p>
+                {t("তথ্য পূরণ করুন এবং সংরক্ষণ বাটনে ক্লিক করুন")}</p>
             </div>
           </div>
           <button
@@ -289,21 +290,20 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                রেসিপির নাম (বাংলায়) <span className="text-amber-400">*</span>
+                {t("রেসিপির নাম (বাংলায়)")}{' '}<span className="text-amber-400">*</span>
               </label>
               <input
                 type="text"
                 value={nameBn || ''}
                 onChange={(e) => setNameBn(e.target.value)}
-                placeholder="যেমন: আলু ভর্তা, ডিম ভুনা"
+                placeholder={t("যেমন: আলু ভর্তা, ডিম ভুনা")}
                 required
                 className="w-full glass-input px-3.5 py-2 rounded-xl text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                রেসিপির নাম (ইংরেজিতে)
-              </label>
+                {t("রেসিপির নাম (ইংরেজিতে)")}</label>
               <input
                 type="text"
                 value={nameEn || ''}
@@ -318,8 +318,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Slug (ইউনিক আইডি)
-              </label>
+                {t("Slug (ইউনিক আইডি)")}</label>
               <input
                 type="text"
                 value={slug || ''}
@@ -331,8 +330,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                ইমোজি (Emoji)
-              </label>
+                {t("ইমোজি (Emoji)")}</label>
               <input
                 type="text"
                 value={emoji || '🍲'}
@@ -344,16 +342,15 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                কঠিনতা (Difficulty)
-              </label>
+                {t("কঠিনতা (Difficulty)")}</label>
               <select
                 value={difficulty || 'medium'}
                 onChange={(e) => setDifficulty(e.target.value as any)}
                 className="w-full glass-input px-3.5 py-2 rounded-xl text-sm bg-slate-900"
               >
-                <option value="easy">সহজ (Easy)</option>
-                <option value="medium">মাঝারি (Medium)</option>
-                <option value="hard">কঠিন (Hard)</option>
+                <option value="easy">{t("সহজ (Easy)")}</option>
+                <option value="medium">{t("মাঝারি (Medium)")}</option>
+                <option value="hard">{t("কঠিন (Hard)")}</option>
               </select>
             </div>
           </div>
@@ -362,8 +359,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-900/40 border border-white/5">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                রান্নার সময় (মিনিট)
-              </label>
+                {t("রান্নার সময় (মিনিট)")}</label>
               <input
                 type="number"
                 min="1"
@@ -375,8 +371,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                পরিবেশন (জন)
-              </label>
+                {t("পরিবেশন (জন)")}</label>
               <input
                 type="number"
                 min="1"
@@ -388,22 +383,20 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                উৎস (Source Type)
-              </label>
+                {t("উৎস (Source Type)")}</label>
               <select
                 value={sourceType || 'manual'}
                 onChange={(e) => setSourceType(e.target.value as any)}
                 className="w-full glass-input px-2.5 py-1.5 rounded-lg text-sm bg-slate-900"
               >
-                <option value="manual">Manual / ক্যাটালগ</option>
-                <option value="ai">AI জেনারেটেড</option>
+                <option value="manual">{t("Manual / ক্যাটালগ")}</option>
+                <option value="ai">{t("AI জেনারেটেড")}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                ভেরিফিকেশন স্টেটাস
-              </label>
+                {t("ভেরিফিকেশন স্টেটাস")}</label>
               <button
                 type="button"
                 onClick={() => setIsVerified(!isVerified)}
@@ -414,7 +407,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                 }`}
               >
                 <Check className={`w-3.5 h-3.5 ${isVerified ? 'text-emerald-400' : 'text-slate-500'}`} />
-                {isVerified ? 'ভেরিফাইড (Yes)' : 'আনভেরিফাইড (No)'}
+                {isVerified ? t("ভেরিফাইড (Yes)") : t("আনভেরিফাইড (No)")}
               </button>
             </div>
           </div>
@@ -422,13 +415,12 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           {/* Description */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              রেসিপির বিবরণ (বাংলায়)
-            </label>
+              {t("রেসিপির বিবরণ (বাংলায়)")}</label>
             <textarea
               rows={2}
               value={descriptionBn || ''}
               onChange={(e) => setDescriptionBn(e.target.value)}
-              placeholder="রেসিপি সম্পর্কে সংক্ষিপ্ত আকর্ষণীয় বিবরণ..."
+              placeholder={t("রেসিপি সম্পর্কে সংক্ষিপ্ত আকর্ষণীয় বিবরণ...")}
               className="w-full glass-input px-3.5 py-2 rounded-xl text-sm"
             />
           </div>
@@ -440,8 +432,8 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
             type="recipe"
             targetId={slug || nameBn}
             index={1}
-            label="রেসিপির কভার ছবি (GitHub / Cloud Storage)"
-            helperText="ছবি আপলোড করলে স্বয়ংক্রিয়ভাবে recipe/{id}/{id}-1.webp ফরম্যাটে ইমেজ কী তৈরি হবে।"
+            label={t("রেসিপির কভার ছবি (GitHub / Cloud Storage)")}
+            helperText={t("ছবি আপলোড করলে স্বয়ংক্রিয়ভাবে recipe/{id}/{id}-1.webp ফরম্যাটে ইমেজ কী তৈরি হবে।")}
           />
 
           {/* Datalist for available ingredients */}
@@ -457,7 +449,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           <div className="p-4 rounded-xl bg-slate-900/50 border border-white/5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                <span>🥕 প্রয়োজনীয় উপকরণসমূহ</span>
+                <span>{t("🥕 প্রয়োজনীয় উপকরণসমূহ")}</span>
                 <span className="text-slate-400 font-normal">({ingredients.length})</span>
               </span>
               <button
@@ -466,7 +458,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                 className="text-xs flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500/25 transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>উপকরণ যোগ করুন</span>
+                <span>{t("উপকরণ যোগ করুন")}</span>
               </button>
             </div>
 
@@ -478,14 +470,14 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     list="recipe-ingredients-datalist"
                     value={ing.nameBn || ''}
                     onChange={(e) => handleIngredientNameChange(idx, e.target.value)}
-                    placeholder="উপকরণের নাম (যেমন: আলু, মসুর ডাল)"
+                    placeholder={t("উপকরণের নাম (যেমন: আলু, মসুর ডাল)")}
                     className="flex-1 glass-input px-3 py-1.5 rounded-lg text-xs"
                   />
                   <input
                     type="text"
                     value={ing.qtyBn || ''}
                     onChange={(e) => handleIngredientChange(idx, 'qtyBn', e.target.value)}
-                    placeholder="পরিমাণ (যেমন: ৩টি মাঝারি)"
+                    placeholder={t("পরিমাণ (যেমন: ৩টি মাঝারি)")}
                     className="w-32 glass-input px-3 py-1.5 rounded-lg text-xs"
                   />
                   <label className="flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer whitespace-nowrap">
@@ -495,7 +487,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                       onChange={(e) => handleIngredientChange(idx, 'optional', e.target.checked)}
                       className="rounded accent-amber-500"
                     />
-                    <span>অপশনাল</span>
+                    <span>{t("অপশনাল")}</span>
                   </label>
                   <button
                     type="button"
@@ -513,7 +505,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           <div className="p-4 rounded-xl bg-slate-900/50 border border-white/5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                <span>📝 রান্নার ধাপসমূহ (Steps)</span>
+                <span>{t("📝 রান্নার ধাপসমূহ (Steps)")}</span>
                 <span className="text-slate-400 font-normal">({stepsBn.length})</span>
               </span>
               <button
@@ -522,7 +514,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                 className="text-xs flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500/25 transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>ধাপ যোগ করুন</span>
+                <span>{t("ধাপ যোগ করুন")}</span>
               </button>
             </div>
 
@@ -536,7 +528,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     rows={1}
                     value={step || ''}
                     onChange={(e) => handleStepChange(idx, e.target.value)}
-                    placeholder={`ধাপ ${idx + 1} এর বিস্তারিত লিখুন...`}
+                    placeholder={t("ধাপ {{number}} এর বিস্তারিত লিখুন...", { number: idx + 1 })}
                     className="flex-1 glass-input px-3 py-1.5 rounded-lg text-xs"
                   />
                   <button
@@ -555,20 +547,18 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                বিশেষ টিপস (Tips)
-              </label>
+                {t("বিশেষ টিপস (Tips)")}</label>
               <input
                 type="text"
                 value={tipsBn || ''}
                 onChange={(e) => setTipsBn(e.target.value)}
-                placeholder="যেমন: শুকনো মরিচ ভাজলে স্বাদ বাড়ে..."
+                placeholder={t("যেমন: শুকনো মরিচ ভাজলে স্বাদ বাড়ে...")}
                 className="w-full glass-input px-3.5 py-2 rounded-xl text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                ভিডিও লিংক বা সার্চ কুয়েরি (YouTube URL)
-              </label>
+                {t("ভিডিও লিংক বা সার্চ কুয়েরি (YouTube URL)")}</label>
               <input
                 type="text"
                 value={videoUrl || ''}
@@ -584,14 +574,14 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5 text-amber-400" />
-                <span>📊 পুষ্টি তথ্য (Nutrition Info - ঐচ্ছিক)</span>
+                <span>{t("📊 পুষ্টি তথ্য (Nutrition Info - ঐচ্ছিক)")}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setShowNutrition(!showNutrition)}
                 className="text-xs text-amber-400 hover:text-amber-300 underline cursor-pointer"
               >
-                {showNutrition ? 'লুকান' : 'এডিট করুন'}
+                {showNutrition ? t("লুকান") : t("এডিট করুন")}
               </button>
             </div>
 
@@ -599,20 +589,19 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
               <div className="space-y-3 pt-2">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                    পরিবেশন সাইজ (Serving Size)
-                  </label>
+                    {t("পরিবেশন সাইজ (Serving Size)")}</label>
                   <input
                     type="text"
                     value={servingSize}
                     onChange={(e) => setServingSize(e.target.value)}
-                    placeholder="যেমন: ১ বাটি (প্রায় ২০০ গ্রাম)"
+                    placeholder={t("যেমন: ১ বাটি (প্রায় ২০০ গ্রাম)")}
                     className="w-full glass-input px-3 py-1.5 rounded-lg text-xs"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                   <div>
-                    <label className="block text-[10px] text-slate-400 mb-1">ক্যালোরি (kcal)</label>
+                    <label className="block text-[10px] text-slate-400 mb-1">{t("ক্যালোরি (kcal)")}</label>
                     <input
                       type="number"
                       min="0"
@@ -623,7 +612,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400 mb-1">প্রোটিন (g)</label>
+                    <label className="block text-[10px] text-slate-400 mb-1">{t("প্রোটিন (g)")}</label>
                     <input
                       type="number"
                       min="0"
@@ -635,7 +624,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400 mb-1">কার্বোহাইড্রেট (g)</label>
+                    <label className="block text-[10px] text-slate-400 mb-1">{t("কার্বোহাইড্রেট (g)")}</label>
                     <input
                       type="number"
                       min="0"
@@ -647,7 +636,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400 mb-1">ফ্যাট (g)</label>
+                    <label className="block text-[10px] text-slate-400 mb-1">{t("ফ্যাট (g)")}</label>
                     <input
                       type="number"
                       min="0"
@@ -659,7 +648,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400 mb-1">সোডিয়াম (mg)</label>
+                    <label className="block text-[10px] text-slate-400 mb-1">{t("সোডিয়াম (mg)")}</label>
                     <input
                       type="number"
                       min="0"
@@ -682,8 +671,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
               disabled={isSaving}
               className="px-4 py-2 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/5 transition-all"
             >
-              বাতিল (Cancel)
-            </button>
+              {t("বাতিল (Cancel)")}</button>
             <button
               type="submit"
               disabled={isSaving}
@@ -692,10 +680,10 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
               {isSaving ? (
                 <>
                   <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                  <span>সংরক্ষণ হচ্ছে...</span>
+                  <span>{t("সংরক্ষণ হচ্ছে...")}</span>
                 </>
               ) : (
-                <span>{initialRecipe ? 'পরিবর্তন সংরক্ষণ করুন' : 'রেসিপি যোগ করুন'}</span>
+                <span>{initialRecipe ? t("পরিবর্তন সংরক্ষণ করুন") : t("রেসিপি যোগ করুন")}</span>
               )}
             </button>
           </div>

@@ -1,7 +1,18 @@
 'use client';
 
 import React from 'react';
-import { ChefHat, Sparkles, Carrot, LayoutDashboard, Database, RefreshCw } from 'lucide-react';
+import {
+  ChefHat,
+  Sparkles,
+  Carrot,
+  LayoutDashboard,
+  Database,
+  RefreshCw,
+  Languages,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 export type TabType = 'overview' | 'recipes' | 'ai-lab' | 'ingredients';
 
@@ -13,6 +24,13 @@ interface NavbarProps {
   isRefreshing: boolean;
 }
 
+const navItems: Array<{ id: TabType; label: string; icon: React.ElementType }> = [
+  { id: 'overview', label: 'ড্যাশবোর্ড', icon: LayoutDashboard },
+  { id: 'recipes', label: 'রেসিপি', icon: ChefHat },
+  { id: 'ai-lab', label: 'এআই ল্যাব', icon: Sparkles },
+  { id: 'ingredients', label: 'উপকরণ', icon: Carrot },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
@@ -20,103 +38,133 @@ export const Navbar: React.FC<NavbarProps> = ({
   onRefresh,
   isRefreshing,
 }) => {
+  const { t, i18n } = useTranslation();
+  const currentLanguage = i18n.resolvedLanguage === 'bn' ? 'bn' : 'en';
+
+  const changeLanguage = (language: 'en' | 'bn') => {
+    window.localStorage.setItem('recipeon-language', language);
+    void i18n.changeLanguage(language);
+  };
+
+  const renderNavItem = (item: (typeof navItems)[number], mobile = false) => {
+    const Icon = item.icon;
+    const active = activeTab === item.id;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => setActiveTab(item.id)}
+        aria-current={active ? 'page' : undefined}
+        data-active={active}
+        className={mobile
+          ? `inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${active ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100'}`
+          : 'dashboard-nav-button'}
+      >
+        <Icon className="h-4 w-4 shrink-0" />
+        <span>{t(item.label)}</span>
+        {item.id === 'ai-lab' && aiDraftsCount > 0 && (
+          <Badge variant={active ? 'secondary' : 'outline'} className="ml-auto h-5 min-w-5 justify-center px-1 text-[10px]">
+            {aiDraftsCount}
+          </Badge>
+        )}
+      </button>
+    );
+  };
+
+  const languageControl = (
+    <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-1" aria-label={t('Language')}>
+      <Languages className="ml-1.5 h-3.5 w-3.5 text-zinc-500" />
+      <button
+        type="button"
+        onClick={() => changeLanguage('en')}
+        aria-pressed={currentLanguage === 'en'}
+        className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${currentLanguage === 'en' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        onClick={() => changeLanguage('bn')}
+        aria-pressed={currentLanguage === 'bn'}
+        className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${currentLanguage === 'bn' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`}
+      >
+        {t("বাংলা")}</button>
+    </div>
+  );
+
+  const refreshButton = (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      onClick={onRefresh}
+      disabled={isRefreshing}
+      title={t('রিফ্রেশ ডাটা')}
+      aria-label={t('রিফ্রেশ ডাটা')}
+      className="h-9 w-9 bg-white"
+    >
+      <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+    </Button>
+  );
+
   return (
-    <header className="sticky top-0 z-40 w-full glass-panel border-b border-white/10 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Brand Logo */}
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-bold text-xl">
-              🍲
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-lg tracking-tight text-white">রেসিপিয়ন</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 font-medium">
-                  Recipeon Admin
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 font-sans">
-                ম্যানেজমেন্ট ও এআই ভেরিফিকেশন পোর্টাল
-              </p>
-            </div>
+    <>
+      <aside className="dashboard-sidebar" aria-label={t('Main navigation')}>
+        <div className="flex items-center gap-3 px-2">
+          <div className="dashboard-brand-mark">
+            <span className="text-xl" aria-hidden="true">🍲</span>
           </div>
-
-          {/* Navigation Tabs */}
-          <nav className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-900/60 border border-white/5">
-            <button
-              onClick={() => setActiveTab('overview')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'overview'
-                  ? 'bg-amber-500 text-slate-950 font-semibold shadow-md shadow-amber-500/20'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <LayoutDashboard className="w-4 h-4" />
-              <span>ড্যাশবোর্ড</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('recipes')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'recipes'
-                  ? 'bg-amber-500 text-slate-950 font-semibold shadow-md shadow-amber-500/20'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <ChefHat className="w-4 h-4" />
-              <span>রেসিপি</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('ai-lab')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all relative ${
-                activeTab === 'ai-lab'
-                  ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold shadow-md shadow-violet-500/25'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <Sparkles className="w-4 h-4 text-violet-300" />
-              <span>এআই ল্যাব</span>
-              {aiDraftsCount > 0 && (
-                <span className="ml-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-violet-400 text-slate-950">
-                  {aiDraftsCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab('ingredients')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                activeTab === 'ingredients'
-                  ? 'bg-amber-500 text-slate-950 font-semibold shadow-md shadow-amber-500/20'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <Carrot className="w-4 h-4" />
-              <span>উপকরণ</span>
-            </button>
-          </nav>
-
-          {/* Connection Status & Refresh */}
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <Database className="w-3.5 h-3.5" />
-              <span>MongoDB Live</span>
-            </div>
-
-            <button
-              onClick={onRefresh}
-              disabled={isRefreshing}
-              className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all disabled:opacity-50"
-              title="রিফ্রেশ ডাটা"
-            >
-              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-amber-400' : ''}`} />
-            </button>
+          <div className="min-w-0">
+            <div className="text-base font-semibold tracking-tight text-zinc-950">Recipeon</div>
+            <div className="mt-0.5 text-xs text-zinc-500">{t('Admin portal')}</div>
           </div>
         </div>
-      </div>
-    </header>
+
+        <div className="mb-3 mt-9 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+          {t('Workspace')}
+        </div>
+        <nav className="flex flex-col gap-1" aria-label={t('Workspace navigation')}>
+          {navItems.map((item) => renderNavItem(item))}
+        </nav>
+
+        <div className="mt-auto space-y-4">
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-zinc-700">
+              <span className="h-2 w-2 rounded-full bg-zinc-900" />
+              <Database className="h-3.5 w-3.5 text-zinc-500" />
+              {t('MongoDB connection')}
+            </div>
+            <p className="mt-1.5 pl-[22px] text-[11px] leading-relaxed text-zinc-500">{t('Live status · synced catalog')}</p>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            {languageControl}
+            {refreshButton}
+          </div>
+          <div className="border-t border-zinc-200 px-2 pt-3 text-[11px] text-zinc-400">
+            Recipeon Admin · v1.0
+          </div>
+        </div>
+      </aside>
+
+      <header className="dashboard-mobile-header">
+        <div className="flex items-center justify-between gap-3 pb-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="dashboard-brand-mark h-9 w-9 rounded-lg"><span aria-hidden="true">🍲</span></div>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-zinc-950">Recipeon</div>
+              <div className="text-[11px] text-zinc-500">{t('Admin portal')}</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {languageControl}
+            {refreshButton}
+          </div>
+        </div>
+        <nav className="dashboard-mobile-tabs" aria-label="Mobile navigation">
+          {navItems.map((item) => renderNavItem(item, true))}
+        </nav>
+      </header>
+    </>
   );
 };

@@ -19,7 +19,7 @@ import {
 
 export const ProfileScreen = () => {
   const { t, i18n } = useTranslation();
-  const currentLang = (i18n.language || 'bn') as SupportedLanguage;
+  const currentLang = (i18n.language || 'en') as SupportedLanguage;
 
   const { name, avatarUri, setName, setAvatarUri } = useProfile();
   const { themePreference, fontPreset } = useSettings();

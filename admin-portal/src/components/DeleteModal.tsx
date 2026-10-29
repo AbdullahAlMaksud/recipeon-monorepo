@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 
@@ -22,6 +23,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
   itemType,
   isDeleting,
 }) => {
+  const { t } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -41,16 +43,14 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
         <div>
           <h3 className="text-lg font-bold text-white">{title}</h3>
           <p className="text-xs text-slate-300 mt-1">
-            আপনি কি নিশ্চিত যে আপনি এই {itemType}টি ডিলিট করতে চান?
-          </p>
+            {t("আপনি কি নিশ্চিত যে আপনি এই")}{' '}{itemType}{t("টি ডিলিট করতে চান?")}</p>
           <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-white/5">
             <span className="text-sm font-bold text-rose-400 font-sans break-all">
               {itemName}
             </span>
           </div>
           <p className="text-[11px] text-slate-400 mt-2">
-            এই পরিবর্তনটি ডাটাবেস ও মোবাইল অফলাইন সিঙ্ক উভয় স্থান থেকেই স্থায়ীভাবে মুছে যাবে।
-          </p>
+            {t("এই পরিবর্তনটি ডাটাবেস ও মোবাইল অফলাইন সিঙ্ক উভয় স্থান থেকেই স্থায়ীভাবে মুছে যাবে।")}</p>
         </div>
 
         <div className="flex items-center justify-center gap-3 pt-2">
@@ -60,8 +60,7 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
             disabled={isDeleting}
             className="px-4 py-2 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-white/5 transition-all"
           >
-            বাতিল
-          </button>
+            {t("বাতিল")}</button>
           <button
             type="button"
             onClick={onConfirm}
@@ -71,12 +70,12 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
             {isDeleting ? (
               <>
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>ডিলিট হচ্ছে...</span>
+                <span>{t("ডিলিট হচ্ছে...")}</span>
               </>
             ) : (
               <>
                 <Trash2 className="w-4 h-4" />
-                <span>হ্যাঁ, ডিলিট করুন</span>
+                <span>{t("হ্যাঁ, ডিলিট করুন")}</span>
               </>
             )}
           </button>

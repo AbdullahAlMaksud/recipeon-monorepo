@@ -2,6 +2,13 @@
 
 RecipeOn (পাতিল) অ্যাপের রেসিপি ও উপকরণ কালেকশন পরিচালনার জন্য Next.js (App Router) ও Tailwind CSS দ্বারা নির্মিত একটি স্বয়ংসম্পূর্ণ অ্যাডমিন পোর্টাল।
 
+## UI ও ভাষা
+
+- shadcn/ui-inspired reusable `Button`, `Input`, `Card`, ও `Badge` components (`src/components/ui`) এবং `components.json` কনফিগারেশন।
+- White-first, black-and-white dashboard layout; desktop sidebar এবং responsive mobile navigation।
+- English ডিফল্ট; বাংলা/English language switcher, `i18next` ও `react-i18next` ব্যবহার করে। পছন্দ করা ভাষা browser local storage-এ থাকে।
+- dependency manifest-এ বর্তমান compatible releases নির্ধারিত। প্রথমবার dependency ও lockfile তৈরি/আপডেট করতে `npm install` চালান।
+
 ## 🌟 প্রধান ফিচারসমূহ (Key Features)
 
 1. **রেসিপি ম্যানেজমেন্ট (Recipe CRUD)**:

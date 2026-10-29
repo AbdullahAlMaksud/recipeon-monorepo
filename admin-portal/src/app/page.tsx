@@ -12,8 +12,11 @@ import { RecipeDetailModal } from '@/components/RecipeDetailModal';
 import { DeleteModal } from '@/components/DeleteModal';
 import { Toast, type ToastMessage } from '@/components/Toast';
 import type { Recipe, Ingredient, AiRecipeDoc, PortalStats } from '@/lib/types';
+import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminPortalPage() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [stats, setStats] = useState<PortalStats | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -113,14 +116,14 @@ export default function AdminPortalPage() {
         setRecipesTotal(data.total || 0);
         setRecipesTotalPages(data.totalPages || 1);
       } else {
-        addToast('error', data.error || 'রেসিপি লোড করতে সমস্যা হয়েছে');
+        addToast('error', data.error || t('রেসিপি লোড করতে সমস্যা হয়েছে'));
       }
     } catch (e: any) {
-      addToast('error', e.message || 'নেটওয়ার্ক ত্রুটি');
+      addToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
     } finally {
       setIsLoadingRecipes(false);
     }
-  }, [recipesPage, recipesSearch, recipesSourceFilter, recipesVerifyFilter]);
+  }, [recipesPage, recipesSearch, recipesSourceFilter, recipesVerifyFilter, t]);
 
   // Fetch AI Recipes
   const fetchAiRecipes = useCallback(async () => {
@@ -158,14 +161,14 @@ export default function AdminPortalPage() {
         setIngredientsTotal(data.total || 0);
         setIngredientsTotalPages(data.totalPages || 1);
       } else {
-        addToast('error', data.error || 'উপকরণ লোড করতে সমস্যা হয়েছে');
+        addToast('error', data.error || t('উপকরণ লোড করতে সমস্যা হয়েছে'));
       }
     } catch (e: any) {
-      addToast('error', e.message || 'নেটওয়ার্ক ত্রুটি');
+      addToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
     } finally {
       setIsLoadingIngredients(false);
     }
-  }, [ingredientsPage, ingredientsSearch, ingredientsCategory, ingredientsStapleFilter]);
+  }, [ingredientsPage, ingredientsSearch, ingredientsCategory, ingredientsStapleFilter, t]);
 
   // Fetch All Ingredients for Autocomplete & Reference
   const fetchAllIngredientsList = useCallback(async () => {
@@ -200,7 +203,7 @@ export default function AdminPortalPage() {
       fetchAllIngredientsList(),
     ]);
     setIsRefreshing(false);
-    addToast('info', 'ডাটা রিফ্রেশ সম্পন্ন হয়েছে');
+    addToast('info', t('ডাটা রিফ্রেশ সম্পন্ন হয়েছে'));
   };
 
   // Open Recipe Edit Modal with complete Single Recipe API Fetch
@@ -256,7 +259,7 @@ export default function AdminPortalPage() {
       if (data.success) {
         addToast(
           'success',
-          data.isVerified ? `"${recipe.nameBn}" ভেরিফাই করা হয়েছে` : `"${recipe.nameBn}" পেন্ডিং করা হয়েছে`
+          data.isVerified ? t('Recipe verified: {{name}}', { name: recipe.nameBn }) : t('Recipe pending: {{name}}', { name: recipe.nameBn })
         );
         // Optimistic update
         setRecipes((prev) =>
@@ -269,10 +272,10 @@ export default function AdminPortalPage() {
         }
         fetchStats();
       } else {
-        addToast('error', data.error || 'ভেরিফিকেশন ব্যর্থ হয়েছে');
+        addToast('error', data.error || t('ভেরিফিকেশন ব্যর্থ হয়েছে'));
       }
     } catch (e: any) {
-      addToast('error', e.message || 'নেটওয়ার্ক ত্রুটি');
+      addToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
     }
   };
 
@@ -293,13 +296,13 @@ export default function AdminPortalPage() {
 
       const data = await res.json();
       if (data.success) {
-        addToast('success', data.message || 'রেসিপি সফলভাবে সংরক্ষণ করা হয়েছে');
+        addToast('success', t('রেসিপি সফলভাবে সংরক্ষণ করা হয়েছে'));
         setRecipeModalOpen(false);
         setEditingRecipe(null);
         fetchRecipes();
         fetchStats();
       } else {
-        throw new Error(data.error || 'সংরক্ষণ ব্যর্থ হয়েছে');
+        throw new Error(t('সংরক্ষণ ব্যর্থ হয়েছে'));
       }
     } finally {
       setIsSavingRecipe(false);
@@ -317,15 +320,15 @@ export default function AdminPortalPage() {
       });
       const data = await res.json();
       if (data.success) {
-        addToast('success', `"${aiRecipe.nameBn}" ভেরিফাই ও মেইন রেসিপিতে যুক্ত হয়েছে`);
+        addToast('success', t('AI recipe published: {{name}}', { name: aiRecipe.nameBn }));
         fetchAiRecipes();
         fetchRecipes();
         fetchStats();
       } else {
-        addToast('error', data.error || 'পাবলিশ করতে ব্যর্থ হয়েছে');
+        addToast('error', data.error || t('পাবলিশ করতে ব্যর্থ হয়েছে'));
       }
     } catch (e: any) {
-      addToast('error', e.message || 'নেটওয়ার্ক ত্রুটি');
+      addToast('error', e.message || t('নেটওয়ার্ক ত্রুটি'));
     } finally {
       setProcessingAiId(null);
     }
@@ -378,13 +381,13 @@ export default function AdminPortalPage() {
 
       const data = await res.json();
       if (data.success) {
-        addToast('success', data.message || 'উপকরণ সফলভাবে সংরক্ষণ করা হয়েছে');
+        addToast('success', t('উপকরণ সফলভাবে সংরক্ষণ করা হয়েছে'));
         setIngredientModalOpen(false);
         setEditingIngredient(null);
         fetchIngredients();
         fetchStats();
       } else {
-        throw new Error(data.error || 'উপকরণ সংরক্ষণ ব্যর্থ হয়েছে');
+        throw new Error(t('উপকরণ সংরক্ষণ ব্যর্থ হয়েছে'));
       }
     } finally {
       setIsSavingIngredient(false);
@@ -416,7 +419,7 @@ export default function AdminPortalPage() {
       const data = await res.json();
 
       if (data.success) {
-        addToast('success', `"${itemToDelete.name}" সফলভাবে ডিলিট করা হয়েছে`);
+        addToast('success', t('Deleted: {{name}}', { name: itemToDelete.name }));
         setDeleteModalOpen(false);
         setItemToDelete(null);
 
@@ -425,17 +428,17 @@ export default function AdminPortalPage() {
         if (itemToDelete.type === 'ai-recipe') fetchAiRecipes();
         fetchStats();
       } else {
-        addToast('error', data.error || 'ডিলিট করতে ব্যর্থ হয়েছে');
+        addToast('error', data.error || t('ডিলিট করতে ব্যর্থ হয়েছে'));
       }
     } catch (e: any) {
-      addToast('error', e.message || 'ডিলিট অপারেশনে ত্রুটি');
+      addToast('error', e.message || t('ডিলিট অপারেশনে ত্রুটি'));
     } finally {
       setIsDeleting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen">
       {/* Navigation */}
       <Navbar
         activeTab={activeTab}
@@ -446,7 +449,23 @@ export default function AdminPortalPage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="dashboard-main min-h-screen w-full max-w-none px-5 py-6 sm:px-8 lg:px-10 lg:py-9 xl:px-12">
+        <div className="dashboard-page-header">
+          <div>
+            <p className="dashboard-eyebrow">{t('Recipeon / Workspace')}</p>
+            <h1 className="dashboard-page-title">
+              {t(activeTab === 'overview' ? 'ড্যাশবোর্ড' : activeTab === 'recipes' ? 'রেসিপি' : activeTab === 'ai-lab' ? 'এআই ল্যাব' : 'উপকরণ')}
+            </h1>
+            <p className="dashboard-page-description">
+              {t(activeTab === 'overview' ? 'রেসিপি ও উপকরণ ম্যানেজমেন্ট কন্ট্রোল' : activeTab === 'recipes' ? 'রেসিপির নাম বা উপকরণ দিয়ে খুঁজুন...' : activeTab === 'ai-lab' ? 'এআই রেসিপি ল্যাব ও ভেরিফিকেশন কন্ট্রোল' : 'উপকরণের বিবরণ ও ক্যাটাগরি নির্ধারণ করুন')}
+            </p>
+          </div>
+          <Badge variant="outline" className="inline-flex shrink-0 items-center gap-2 rounded-lg border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-900" />
+            {t('MongoDB · Live')}
+          </Badge>
+        </div>
+
         {activeTab === 'overview' && (
           <div className="space-y-8">
             <StatsOverview stats={stats} onNavigateTab={setActiveTab} />
@@ -455,16 +474,16 @@ export default function AdminPortalPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-white">সর্বশেষ রেসিপিসমূহ</h3>
-                  <p className="text-xs text-slate-400">
-                    ডাটাবেসের সাম্প্রতিক রেসিপি ও ভেরিফিকেশন স্থিতি
+                  <h3 className="dashboard-section-title">{t('সর্বশেষ রেসিপিসমূহ')}</h3>
+                  <p className="dashboard-section-description">
+                    {t('ডাটাবেসের সাম্প্রতিক রেসিপি ও ভেরিফিকেশন স্থিতি')}
                   </p>
                 </div>
                 <button
                   onClick={() => setActiveTab('recipes')}
-                  className="text-xs text-amber-400 hover:text-amber-300 font-semibold"
+                  className="text-xs font-semibold text-zinc-700 hover:text-zinc-950"
                 >
-                  সব রেসিপি দেখুন &rarr;
+                  {t('সব রেসিপি দেখুন &rarr;')}
                 </button>
               </div>
 
@@ -618,18 +637,18 @@ export default function AdminPortalPage() {
         onConfirm={handleConfirmDelete}
         title={
           itemToDelete?.type === 'recipe'
-            ? 'রেসিপি ডিলিট করুন'
+            ? t("রেসিপি ডিলিট করুন")
             : itemToDelete?.type === 'ingredient'
-            ? 'উপকরণ ডিলিট করুন'
-            : 'AI রেসিপি ড্রাফট ডিলিট করুন'
+            ? t("উপকরণ ডিলিট করুন")
+            : t("AI রেসিপি ড্রাফট ডিলিট করুন")
         }
         itemName={itemToDelete?.name || ''}
         itemType={
           itemToDelete?.type === 'recipe'
-            ? 'রেসিপি'
+            ? t("রেসিপি")
             : itemToDelete?.type === 'ingredient'
-            ? 'উপকরণ'
-            : 'AI ড্রাফট'
+            ? t("উপকরণ")
+            : t("AI ড্রাফট")
         }
         isDeleting={isDeleting}
       />

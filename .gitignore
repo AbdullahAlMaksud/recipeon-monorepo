@@ -41,3 +41,6 @@ local.properties
 *.zip
 *.tar.gz
 *.tgz
+
+# Backups
+admin-portal-og/

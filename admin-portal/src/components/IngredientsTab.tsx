@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import {
   Search,
@@ -13,6 +14,8 @@ import {
 } from 'lucide-react';
 import type { Ingredient } from '@/lib/types';
 import { resolveImageUrl } from '@/lib/image';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface IngredientsTabProps {
   ingredients: Ingredient[];
@@ -63,6 +66,7 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
   onOpenDeleteModal,
   isLoading,
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-5">
       {/* Search and Action Bar */}
@@ -70,23 +74,20 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
         {/* Search */}
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
+          <Input
             type="text"
             value={search || ''}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="উপকরণের বাংলা বা ইংরেজি নাম দিয়ে খুঁজুন..."
-            className="w-full glass-input pl-10 pr-4 py-2.5 rounded-xl text-sm"
+            placeholder={t("উপকরণের বাংলা বা ইংরেজি নাম দিয়ে খুঁজুন...")}
+            className="h-10 w-full rounded-lg pl-10 pr-4 text-sm"
           />
         </div>
 
         {/* Add Button */}
-        <button
-          onClick={onOpenCreateModal}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm shadow-lg shadow-cyan-500/20 transition-all cursor-pointer shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>নতুন উপকরণ যোগ করুন</span>
-        </button>
+        <Button onClick={onOpenCreateModal} className="h-10 shrink-0 rounded-lg px-4 text-sm font-semibold">
+          <Plus className="h-4 w-4" />
+          <span>{t("নতুন উপকরণ যোগ করুন")}</span>
+        </Button>
       </div>
 
       {/* Filter Chips Bar */}
@@ -94,7 +95,7 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-slate-400 flex items-center gap-1 mr-1">
             <Filter className="w-3.5 h-3.5" />
-            <span>ক্যাটাগরি:</span>
+            <span>{t("ক্যাটাগরি:")}</span>
           </span>
 
           {/* Category Tabs */}
@@ -107,7 +108,7 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              সব ({total})
+              {t("সব (")}{total})
             </button>
             {categories.slice(0, 7).map((cat) => (
               <button
@@ -119,7 +120,7 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                {CATEGORY_NAMES_BN[cat] || cat}
+                {t(CATEGORY_NAMES_BN[cat] || cat)}
               </button>
             ))}
           </div>
@@ -132,8 +133,7 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
                 stapleFilter === 'all' ? 'bg-amber-500/20 text-amber-300 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
-              সব
-            </button>
+              {t("সব")}</button>
             <button
               onClick={() => onStapleFilterChange('true')}
               className={`px-2 py-1 rounded-md transition-all flex items-center gap-1 ${
@@ -141,29 +141,27 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
               }`}
             >
               <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-              <span>নিত্যপ্রয়োজনীয়</span>
+              <span>{t("নিত্যপ্রয়োজনীয়")}</span>
             </button>
           </div>
         </div>
 
         <span className="text-xs text-slate-400">
-          মোট <strong className="text-white font-mono">{total}</strong> টি উপকরণ পাওয়া গেছে
-        </span>
+          {t("মোট")}{' '}<strong className="text-white font-mono">{total}</strong> {' '}{t("টি উপকরণ পাওয়া গেছে")}</span>
       </div>
 
       {/* Grid of Ingredients */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 text-slate-400 space-y-3">
           <div className="w-8 h-8 border-3 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin" />
-          <p className="text-sm">উপকরণসমূহ লোড হচ্ছে...</p>
+          <p className="text-sm">{t("উপকরণসমূহ লোড হচ্ছে...")}</p>
         </div>
       ) : ingredients.length === 0 ? (
         <div className="text-center py-16 glass-card rounded-2xl border border-white/5 space-y-3">
           <div className="text-4xl">🥕</div>
-          <p className="text-base font-semibold text-white">কোনো উপকরণ পাওয়া যায়নি</p>
+          <p className="text-base font-semibold text-white">{t("কোনো উপকরণ পাওয়া যায়নি")}</p>
           <p className="text-xs text-slate-400 max-w-sm mx-auto">
-            অন্য কোনো কীওয়ার্ড দিয়ে সার্চ করুন অথবা নতুন উপকরণ যোগ করতে ওপরের বাটনে ক্লিক করুন।
-          </p>
+            {t("অন্য কোনো কীওয়ার্ড দিয়ে সার্চ করুন অথবা নতুন উপকরণ যোগ করতে ওপরের বাটনে ক্লিক করুন।")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
@@ -179,7 +177,7 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
                 {isStaple && (
                   <div
                     className="absolute top-2 right-2 text-amber-400"
-                    title="নিত্যপ্রয়োজনীয় উপকরণ (Staple)"
+                    title={t("নিত্যপ্রয়োজনীয় উপকরণ (Staple)")}
                   >
                     <Star className="w-3.5 h-3.5 fill-amber-400" />
                   </div>
@@ -227,14 +225,14 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
                   <button
                     onClick={() => onOpenEditModal(ing)}
                     className="p-1.5 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-white/5 transition-colors"
-                    title="এডিট করুন"
+                    title={t("এডিট করুন")}
                   >
                     <Edit className="w-3 h-3" />
                   </button>
                   <button
                     onClick={() => onOpenDeleteModal(ing)}
                     className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/5 transition-colors"
-                    title="ডিলিট করুন"
+                    title={t("ডিলিট করুন")}
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -249,7 +247,7 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-4 border-t border-white/5">
           <span className="text-xs text-slate-400">
-            পৃষ্ঠা <strong className="text-white font-mono">{page}</strong> এর{' '}
+            {t("পৃষ্ঠা")}{' '}<strong className="text-white font-mono">{page}</strong> {' '}{t("এর")}{' '}
             <strong className="text-white font-mono">{totalPages}</strong>
           </span>
 
@@ -260,14 +258,14 @@ export const IngredientsTab: React.FC<IngredientsTabProps> = ({
               className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium glass-panel border border-white/10 hover:border-white/20 text-slate-300 disabled:opacity-30 disabled:pointer-events-none transition-all"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>পূর্ববর্তী</span>
+              <span>{t("পূর্ববর্তী")}</span>
             </button>
             <button
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages || isLoading}
               className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium glass-panel border border-white/10 hover:border-white/20 text-slate-300 disabled:opacity-30 disabled:pointer-events-none transition-all"
             >
-              <span>পরবর্তী</span>
+              <span>{t("পরবর্তী")}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>

@@ -7,8 +7,8 @@ import enTranslations from '@/locales/en.json';
 
 export type SupportedLanguage = 'bn' | 'en';
 
-export const LANGUAGE_STORAGE_KEY = '@patil_app_language';
-export const DEFAULT_LANGUAGE: SupportedLanguage = 'bn';
+export const LANGUAGE_STORAGE_KEY = '@recipeon_app_language';
+export const DEFAULT_LANGUAGE: SupportedLanguage = 'en';
 
 const resources = {
   bn: { translation: bnTranslations },
