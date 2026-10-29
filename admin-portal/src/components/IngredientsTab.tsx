@@ -44,6 +44,8 @@ const CATEGORY_NAMES_BN: Record<string, string> = {
   dairy: 'দুগ্ধজাত',
   grain: 'শস্য ও চাল',
   oil: 'তেল ও ঘি',
+  oil_fat: 'তেল ও ঘি',
+  fruit: 'ফলমূল',
   staple: 'নিত্যপ্রয়োজনীয়',
   other: 'অন্যান্য',
 };

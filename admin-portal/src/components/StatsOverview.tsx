@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChefHat, CheckCircle2, Clock, Sparkles, Carrot, Layers, ArrowUpRight } from 'lucide-react';
+import { ChefHat, CheckCircle2, Clock, CpuAi, Carrot, Layers, ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +28,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ stats, onNavigateT
     {
       label: t('এআই রেসিপি ড্রাফট'),
       value: stats?.aiDraftsCount ?? '—',
-      icon: Sparkles,
+      icon: CpuAi,
       detailOne: t('ভেরিফিকেশন প্রয়োজন'),
       detailTwo: t('ল্যাবে যান &rarr;'),
       target: 'ai-lab' as const,
@@ -126,7 +126,7 @@ export const StatsOverview: React.FC<StatsOverviewProps> = ({ stats, onNavigateT
           <p className="mt-1 text-xs leading-5 text-zinc-500">{t('ব্যবহারকারীদের সিলেক্ট করা উপকরণের ভিত্তিতে AI-র তৈরি আইডিয়া')}</p>
         </div>
         <Button variant="outline" onClick={() => onNavigateTab('ai-lab')} className="w-full bg-white sm:w-auto">
-          <Sparkles className="h-4 w-4" />
+          <CpuAi className="h-4 w-4" />
           {t('ল্যাবে যান &rarr;')}
         </Button>
       </div>

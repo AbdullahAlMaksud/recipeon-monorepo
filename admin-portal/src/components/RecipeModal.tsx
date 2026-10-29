@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Trash2, Check, Sparkles, ChefHat, Activity } from 'lucide-react';
+import { X, Plus, Trash2, Check, CpuAi, ChefHat, Activity } from 'lucide-react';
 import type { Recipe, RecipeIngredientItem, Ingredient } from '@/lib/types';
 import { ImageUploader } from './ImageUploader';
 
@@ -259,7 +259,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/60">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
-              {sourceType === 'ai' ? <Sparkles className="w-5 h-5 text-violet-400" /> : <ChefHat className="w-5 h-5" />}
+              {sourceType === 'ai' ? <CpuAi className="w-5 h-5 text-violet-400" /> : <ChefHat className="w-5 h-5" />}
             </div>
             <div>
               <h2 className="text-lg font-bold text-white">

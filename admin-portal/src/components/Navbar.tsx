@@ -3,7 +3,7 @@
 import React from 'react';
 import {
   ChefHat,
-  Sparkles,
+  CpuAi,
   Carrot,
   LayoutDashboard,
   Database,
@@ -27,7 +27,7 @@ interface NavbarProps {
 const navItems: Array<{ id: TabType; label: string; icon: React.ElementType }> = [
   { id: 'overview', label: 'ড্যাশবোর্ড', icon: LayoutDashboard },
   { id: 'recipes', label: 'রেসিপি', icon: ChefHat },
-  { id: 'ai-lab', label: 'এআই ল্যাব', icon: Sparkles },
+  { id: 'ai-lab', label: 'এআই ল্যাব', icon: CpuAi },
   { id: 'ingredients', label: 'উপকরণ', icon: Carrot },
 ];
 

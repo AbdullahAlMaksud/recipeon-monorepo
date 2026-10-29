@@ -1,12 +1,26 @@
 'use client';
 
-import React from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
 
 export interface ToastMessage {
   id: string;
   type: 'success' | 'error' | 'info';
   message: string;
+}
+
+interface ToastContextValue {
+  showToast: (type: 'success' | 'error' | 'info', message: string) => void;
+}
+
+const ToastContext = createContext<ToastContextValue | null>(null);
+
+export function useToast() {
+  const ctx = useContext(ToastContext);
+  if (!ctx) {
+    throw new Error('useToast must be used within ToastProvider');
+  }
+  return ctx;
 }
 
 interface ToastProps {
@@ -48,3 +62,26 @@ export const Toast: React.FC<ToastProps> = ({ toasts, onRemove }) => {
     </div>
   );
 };
+
+export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const showToast = useCallback((type: 'success' | 'error' | 'info', message: string) => {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    setToasts((prev) => [...prev, { id, type, message }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4000);
+  }, []);
+
+  const removeToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  return (
+    <ToastContext.Provider value={{ showToast }}>
+      {children}
+      <Toast toasts={toasts} onRemove={removeToast} />
+    </ToastContext.Provider>
+  );
+}

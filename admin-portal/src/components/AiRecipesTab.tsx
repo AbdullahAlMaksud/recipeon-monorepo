@@ -3,7 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import {
-  Sparkles,
+  CpuAi,
   Search,
   CheckCircle2,
   Trash2,
@@ -59,7 +59,7 @@ export const AiRecipesTab: React.FC<AiRecipesTabProps> = ({
       <div className="p-6 rounded-2xl bg-gradient-to-r from-violet-950/60 via-slate-900 to-slate-900 border border-violet-500/20 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-violet-400 font-semibold text-xs mb-1">
-            <Sparkles className="w-4 h-4" />
+            <CpuAi className="w-4 h-4" />
             <span>{t("এআই রেসিপি ল্যাব ও ভেরিফিকেশন কন্ট্রোল")}</span>
           </div>
           <h2 className="text-xl font-bold text-white">
@@ -69,7 +69,7 @@ export const AiRecipesTab: React.FC<AiRecipesTabProps> = ({
         </div>
 
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-300 text-xs font-mono shrink-0">
-          <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+          <CpuAi className="w-3.5 h-3.5 text-violet-400" />
           <span>{total} {' '}{t("টি AI ড্রাফট সংরক্ষিত")}</span>
         </div>
       </div>

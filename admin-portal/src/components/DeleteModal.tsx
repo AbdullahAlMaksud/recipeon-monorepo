@@ -4,27 +4,48 @@ import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 
+export type DeleteItemType = 'recipe' | 'ingredient' | 'ai-recipe';
+
 interface DeleteModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void>;
-  title: string;
+  itemType?: DeleteItemType | string;
+  title?: string;
   itemName: string;
-  itemType: string;
   isDeleting: boolean;
 }
+
+const TYPE_CONFIG: Record<DeleteItemType, { titleKey: string; typeKey: string }> = {
+  recipe: {
+    titleKey: 'রেসিপি ডিলিট করুন',
+    typeKey: 'রেসিপি',
+  },
+  ingredient: {
+    titleKey: 'উপকরণ ডিলিট করুন',
+    typeKey: 'উপকরণ',
+  },
+  'ai-recipe': {
+    titleKey: 'AI রেসিপি ড্রাফট ডিলিট করুন',
+    typeKey: 'AI ড্রাফট',
+  },
+};
 
 export const DeleteModal: React.FC<DeleteModalProps> = ({
   isOpen,
   onClose,
   onConfirm,
+  itemType,
   title,
   itemName,
-  itemType,
   isDeleting,
 }) => {
   const { t } = useTranslation();
   if (!isOpen) return null;
+
+  const config = itemType && itemType in TYPE_CONFIG ? TYPE_CONFIG[itemType as DeleteItemType] : null;
+  const modalTitle = title || (config ? t(config.titleKey) : t('ডিলিট করুন'));
+  const modalItemType = config ? t(config.typeKey) : (itemType || '');
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -41,9 +62,9 @@ export const DeleteModal: React.FC<DeleteModalProps> = ({
         </div>
 
         <div>
-          <h3 className="text-lg font-bold text-white">{title}</h3>
+          <h3 className="text-lg font-bold text-white">{modalTitle}</h3>
           <p className="text-xs text-slate-300 mt-1">
-            {t("আপনি কি নিশ্চিত যে আপনি এই")}{' '}{itemType}{t("টি ডিলিট করতে চান?")}</p>
+            {t("আপনি কি নিশ্চিত যে আপনি এই")}{' '}{modalItemType}{t("টি ডিলিট করতে চান?")}</p>
           <div className="mt-3 p-3 rounded-xl bg-slate-900/60 border border-white/5">
             <span className="text-sm font-bold text-rose-400 font-sans break-all">
               {itemName}

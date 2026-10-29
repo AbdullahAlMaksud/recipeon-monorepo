@@ -1,6 +1,8 @@
 "use client"
 
 import React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
@@ -14,22 +16,18 @@ import {
 } from "@/components/ui/breadcrumb"
 import { RefreshCw, Database, Languages } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import type { TabType } from "@/components/Navbar"
 
 interface SiteHeaderProps {
-  activeTab?: TabType
-  onTabChange?: (tab: TabType) => void
   onRefresh?: () => void
   isRefreshing?: boolean
 }
 
 export function SiteHeader({
-  activeTab = "overview",
-  onTabChange = () => {},
   onRefresh,
   isRefreshing,
 }: SiteHeaderProps) {
   const { t, i18n } = useTranslation()
+  const pathname = usePathname()
   const currentLanguage = i18n.language || "en"
 
   const changeLanguage = (lang: string) => {
@@ -39,19 +37,11 @@ export function SiteHeader({
     void i18n.changeLanguage(lang)
   }
 
-  const getTabLabel = (tab: TabType) => {
-    switch (tab) {
-      case "overview":
-        return t("ড্যাশবোর্ড")
-      case "recipes":
-        return t("রেসিপি")
-      case "ai-lab":
-        return t("এআই ল্যাব")
-      case "ingredients":
-        return t("উপকরণ")
-      default:
-        return t("ড্যাশবোর্ড")
-    }
+  const getPageTitle = () => {
+    if (pathname.startsWith("/recipes")) return t("রেসিপি")
+    if (pathname.startsWith("/ai-lab")) return t("এআই ল্যাব")
+    if (pathname.startsWith("/ingredients")) return t("উপকরণ")
+    return t("ড্যাশবোর্ড")
   }
 
   return (
@@ -67,19 +57,13 @@ export function SiteHeader({
         <Breadcrumb className="hidden sm:flex">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault()
-                  onTabChange("overview")
-                }}
-              >
-                Recipeon
+              <BreadcrumbLink asChild>
+                <Link href="/">Recipeon</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>{getTabLabel(activeTab)}</BreadcrumbPage>
+              <BreadcrumbPage>{getPageTitle()}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -90,7 +74,7 @@ export function SiteHeader({
           <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium bg-muted/50 text-muted-foreground">
             <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
             <Database className="size-3.5" />
-            <span>MongoDB Live</span>
+            <span>{t("MongoDB Live")}</span>
           </div>
 
           {/* Language Switcher */}

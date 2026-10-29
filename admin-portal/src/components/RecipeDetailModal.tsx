@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 import React from 'react';
-import { X, Clock, Users, Flame, CheckCircle2, AlertCircle, Sparkles, ExternalLink, Edit3, Trash2 } from 'lucide-react';
+import { X, Clock, Users, Flame, CheckCircle2, AlertCircle, CpuAi, ExternalLink, Edit3, Trash2 } from 'lucide-react';
 import type { Recipe } from '@/lib/types';
 import { resolveImageUrl } from '@/lib/image';
 
@@ -109,7 +109,7 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
             {/* Source */}
             {isAi ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                <Sparkles className="w-3.5 h-3.5" />
+                <CpuAi className="w-3.5 h-3.5" />
                 <span>{t("এআই জেনারেটেড")}</span>
               </span>
             ) : (

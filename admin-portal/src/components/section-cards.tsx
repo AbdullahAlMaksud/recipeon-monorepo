@@ -1,6 +1,7 @@
 "use client"
 
-import { IconChefHat, IconSparkles, IconCarrot, IconCircleCheck, IconTrendingUp } from "@tabler/icons-react"
+import { IconChefHat, IconCarrot, IconCircleCheck, IconTrendingUp } from "@tabler/icons-react"
+import { CpuAi } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -60,7 +61,7 @@ export function SectionCards({ stats }: SectionCardsProps) {
           </CardTitle>
           <CardAction>
             <Badge variant={aiDrafts > 0 ? "secondary" : "outline"} className="gap-1">
-              <IconSparkles className="size-3.5 text-violet-500" />
+              <CpuAi className="size-3.5 text-violet-500" />
               {aiDrafts > 0 ? t('রিভিউ প্রয়োজন') : t('সব রিভিউড')}
             </Badge>
           </CardAction>

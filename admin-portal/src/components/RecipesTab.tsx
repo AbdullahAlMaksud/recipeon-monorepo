@@ -8,7 +8,7 @@ import {
   Filter,
   CheckCircle2,
   Clock,
-  Sparkles,
+  CpuAi,
   Edit,
   Trash2,
   Eye,
@@ -118,7 +118,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                 sourceFilter === 'ai' ? 'bg-violet-500/25 text-violet-300 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Sparkles className="w-3 h-3" />
+              <CpuAi className="w-3 h-3" />
               <span>{t("এআই রেসিপি")}</span>
             </button>
           </div>
@@ -205,7 +205,7 @@ export const RecipesTab: React.FC<RecipesTabProps> = ({
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {isAi ? (
                           <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30">
-                            <Sparkles className="w-2.5 h-2.5" /> AI
+                            <CpuAi className="w-2.5 h-2.5" /> AI
                           </span>
                         ) : (
                           <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/5">

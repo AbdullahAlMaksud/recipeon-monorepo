@@ -1,15 +1,17 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import {
   IconDashboard,
   IconChefHat,
-  IconSparkles,
   IconCarrot,
   IconDatabase,
   IconBrandGithub,
   IconRefresh,
 } from "@tabler/icons-react"
+import { CpuAi } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import {
   Sidebar,
@@ -24,48 +26,49 @@ import {
   SidebarGroupContent,
 } from "@/components/ui/sidebar"
 import { NavUser } from "@/components/nav-user"
-import type { TabType } from "@/components/Navbar"
+import { RecipeonLogo } from "@/components/icons/recipeon-logo"
 import { useTranslation } from "react-i18next"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
-  activeTab?: TabType
-  onTabChange?: (tab: TabType) => void
   aiDraftsCount?: number
   onRefresh?: () => void
   isRefreshing?: boolean
 }
 
 export function AppSidebar({
-  activeTab = "overview",
-  onTabChange = () => {},
   aiDraftsCount = 0,
   onRefresh,
   isRefreshing,
   ...props
 }: AppSidebarProps) {
   const { t } = useTranslation()
+  const pathname = usePathname()
 
   const navItems = [
     {
-      id: "overview" as TabType,
+      id: "overview",
       title: t("ড্যাশবোর্ড"),
       icon: IconDashboard,
+      href: "/",
     },
     {
-      id: "recipes" as TabType,
+      id: "recipes",
       title: t("রেসিপি"),
       icon: IconChefHat,
+      href: "/recipes",
     },
     {
-      id: "ai-lab" as TabType,
+      id: "ai-lab",
       title: t("এআই ল্যাব"),
-      icon: IconSparkles,
+      icon: CpuAi,
       badge: aiDraftsCount > 0 ? aiDraftsCount : undefined,
+      href: "/ai-lab",
     },
     {
-      id: "ingredients" as TabType,
+      id: "ingredients",
       title: t("উপকরণ"),
       icon: IconCarrot,
+      href: "/ingredients",
     },
   ]
 
@@ -83,15 +86,17 @@ export function AppSidebar({
             <SidebarMenuButton
               size="lg"
               className="data-[slot=sidebar-menu-button]:p-2"
-              onClick={() => onTabChange("overview")}
+              asChild
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <span className="text-lg">🍲</span>
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold tracking-tight text-foreground">Recipeon</span>
-                <span className="truncate text-xs text-muted-foreground">{t("Admin portal")}</span>
-              </div>
+              <Link href="/">
+                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <RecipeonLogo className="size-5" />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold tracking-tight text-foreground">Recipeon</span>
+                  <span className="truncate text-xs text-muted-foreground">{t("Admin portal")}</span>
+                </div>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -105,25 +110,27 @@ export function AppSidebar({
             <SidebarMenu>
               {navItems.map((item) => {
                 const Icon = item.icon
-                const isActive = activeTab === item.id
+                const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
                 return (
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
+                      asChild
                       tooltip={item.title}
                       isActive={isActive}
-                      onClick={() => onTabChange(item.id)}
                       className="cursor-pointer"
                     >
-                      <Icon className="size-4 shrink-0" />
-                      <span>{item.title}</span>
-                      {item.badge !== undefined && (
-                        <Badge
-                          variant="secondary"
-                          className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full p-0 text-[10px]"
-                        >
-                          {item.badge}
-                        </Badge>
-                      )}
+                      <Link href={item.href}>
+                        <Icon className="size-4 shrink-0" />
+                        <span>{item.title}</span>
+                        {item.badge !== undefined && (
+                          <Badge
+                            variant="secondary"
+                            className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full p-0 text-[10px]"
+                          >
+                            {item.badge}
+                          </Badge>
+                        )}
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )
@@ -138,16 +145,16 @@ export function AppSidebar({
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="MongoDB Atlas">
+                <SidebarMenuButton asChild tooltip={t("MongoDB Atlas")}>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <IconDatabase className="size-4 text-emerald-500" />
-                    <span>MongoDB Atlas</span>
+                    <span>{t("MongoDB Atlas")}</span>
                     <span className="ml-auto size-2 rounded-full bg-emerald-500" />
                   </div>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="GitHub Storage">
+                <SidebarMenuButton asChild tooltip={t("GitHub Assets")}>
                   <a
                     href="https://github.com/AbdullahAlMaksud/recipeon-monorepo"
                     target="_blank"
@@ -155,7 +162,7 @@ export function AppSidebar({
                     className="flex items-center gap-2 text-xs text-muted-foreground"
                   >
                     <IconBrandGithub className="size-4" />
-                    <span>GitHub Assets</span>
+                    <span>{t("GitHub Assets")}</span>
                   </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
