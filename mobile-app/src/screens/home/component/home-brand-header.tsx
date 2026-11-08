@@ -1,5 +1,4 @@
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { Image } from 'expo-image';
 import React, { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, ToastAndroid, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
 
-import potIcon from '@/assets/images/icon/pot.png';
+import { AppLogo } from '@/components/icons';
 import { Text } from '@/components/shared';
 import { useSync } from '@/services';
 import { homeStyles } from './home.styles';
@@ -92,11 +91,7 @@ export const HomeBrandHeader = () => {
     <View style={homeStyles.topHeader}>
       <View style={homeStyles.brandGroup}>
         <View style={homeStyles.leafIconBox}>
-          <Image
-            source={potIcon}
-            style={homeStyles.brandIcon}
-            contentFit="contain"
-          />
+          <AppLogo size={34} variant="brand" />
         </View>
         <View style={homeStyles.titleColumn}>
           <Text size="heading" weight="bold" style={homeStyles.brandTitle}>

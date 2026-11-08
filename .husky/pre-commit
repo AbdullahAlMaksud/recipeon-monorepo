@@ -1,34 +1,35 @@
 #!/usr/bin/env sh
-. "$(dirname -- "$0")/_/h"
 
-echo "🧪 Running pre-commit validation..."
+echo "[pre-commit] Checking staged files..."
 
-# Check if there are changes in the mobile-app or app directory
-if git diff --cached --name-only | grep -E -q '^(mobile-app|app)/'; then
-  APP_DIR="mobile-app"
-  [ -d "mobile-app" ] || APP_DIR="app"
-  echo "📱 Validating $APP_DIR (lint & typecheck)..."
-  cd "$APP_DIR"
-  if command -v bun >/dev/null 2>&1; then
-    bun run validate
-  else
-    npm run validate
-  fi
-  cd ..
+STAGED_FILES=$(git diff --cached --name-only)
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
 fi
 
-# Check if there are changes in the server directory
-if git diff --cached --name-only | grep -q '^server/'; then
-  echo "🖥️ Validating server (typecheck & test)..."
-  cd server
-  if command -v pnpm >/dev/null 2>&1; then
-    pnpm run typecheck && pnpm test
-  elif command -v bun >/dev/null 2>&1; then
-    bun run typecheck && bun run test
-  else
-    npm run typecheck && npm test
-  fi
-  cd ..
+# Mobile App validation
+if echo "$STAGED_FILES" | grep -q '^mobile-app/'; then
+  echo "[pre-commit] Validating mobile-app (lint & typecheck)..."
+  (cd mobile-app && bun run validate) || exit 1
 fi
 
-echo "✅ All pre-commit checks passed!"
+# Server validation
+if echo "$STAGED_FILES" | grep -q '^server/'; then
+  echo "[pre-commit] Validating server (typecheck & test)..."
+  (cd server && bun run typecheck && bun run test) || exit 1
+fi
+
+# Admin Portal validation
+if echo "$STAGED_FILES" | grep -q '^admin-portal/'; then
+  echo "[pre-commit] Validating admin-portal (lint)..."
+  (cd admin-portal && bun run lint) || exit 1
+fi
+
+# Landing Portal validation
+if echo "$STAGED_FILES" | grep -q '^landing-portal/'; then
+  echo "[pre-commit] Validating landing-portal (typecheck & lint)..."
+  (cd landing-portal && bun run typecheck && bun run lint) || exit 1
+fi
+
+echo "[pre-commit] All pre-commit checks passed successfully."

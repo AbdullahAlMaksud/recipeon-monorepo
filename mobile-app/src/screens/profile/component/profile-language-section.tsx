@@ -1,8 +1,6 @@
-import Ionicons from '@react-native-vector-icons/ionicons';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useUnistyles } from 'react-native-unistyles';
 
 import { Text } from '@/components/shared';
 import type { SupportedLanguage } from '@/lib/i18n';
@@ -16,51 +14,103 @@ export interface ProfileLanguageSectionProps {
 
 export const ProfileLanguageSection = ({
   currentLang,
-  onOpenLanguageModal,
+  onSelectLanguage,
 }: ProfileLanguageSectionProps) => {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
 
   return (
     <View style={profileStyles.section}>
       <Text size="lead" weight="semibold">
-        {t('profile.languageSection', 'ভাষা নির্বাচন')}
+        {t('profile.languageSection', 'অ্যাপের ভাষা')}
       </Text>
       <View style={profileStyles.card}>
+        {/* Bangla Option */}
         <Pressable
-          onPress={onOpenLanguageModal}
-          accessibilityRole="button"
-          accessibilityLabel={t('profile.languageSection', 'ভাষা পরিবর্তন')}
+          onPress={() => onSelectLanguage('bn')}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: currentLang === 'bn' }}
+          accessibilityLabel={t('profile.bangla', 'বাংলা')}
           style={({ pressed }) => [
-            profileStyles.settingRow,
+            profileStyles.langOption,
+            currentLang === 'bn' && profileStyles.langOptionActive,
             pressed && profileStyles.pressed,
           ]}>
-          <View style={profileStyles.settingRowLeft}>
-            <View style={profileStyles.settingIconBox}>
-              <Ionicons
-                name="language-outline"
-                size={20}
-                color={theme.colors.primary}
-              />
+          <View style={profileStyles.langLeft}>
+            <View
+              style={[
+                profileStyles.langBadge,
+                currentLang === 'bn' && profileStyles.langBadgeActive,
+              ]}>
+              <Text
+                weight="bold"
+                style={[
+                  profileStyles.langBadgeText,
+                  currentLang === 'bn' && profileStyles.langBadgeTextActive,
+                ]}>
+                বাং
+              </Text>
             </View>
-            <View style={profileStyles.settingTextCol}>
-              <Text weight="semibold">{t('profile.languageSection', 'ভাষা')}</Text>
+            <View>
+              <Text weight="semibold" style={profileStyles.langName}>
+                {t('profile.bangla', 'বাংলা')}
+              </Text>
               <Text size="caption" tone="muted">
-                {currentLang === 'bn' ? 'বাংলা (ডিফল্ট)' : 'English'}
+                বাংলা (ডিফল্ট)
               </Text>
             </View>
           </View>
-          <View style={profileStyles.settingRowRight}>
-            <View style={profileStyles.settingValueChip}>
-              <Text size="caption" tone="primary" weight="bold">
-                {currentLang === 'bn' ? 'বাংলা' : 'English'}
+          <View
+            style={[
+              profileStyles.radioCircle,
+              currentLang === 'bn' && profileStyles.radioCircleActive,
+            ]}>
+            {currentLang === 'bn' && <View style={profileStyles.radioDot} />}
+          </View>
+        </Pressable>
+
+        <View style={profileStyles.divider} />
+
+        {/* English Option */}
+        <Pressable
+          onPress={() => onSelectLanguage('en')}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: currentLang === 'en' }}
+          accessibilityLabel={t('profile.english', 'English')}
+          style={({ pressed }) => [
+            profileStyles.langOption,
+            currentLang === 'en' && profileStyles.langOptionActive,
+            pressed && profileStyles.pressed,
+          ]}>
+          <View style={profileStyles.langLeft}>
+            <View
+              style={[
+                profileStyles.langBadge,
+                currentLang === 'en' && profileStyles.langBadgeActive,
+              ]}>
+              <Text
+                weight="bold"
+                style={[
+                  profileStyles.langBadgeText,
+                  currentLang === 'en' && profileStyles.langBadgeTextActive,
+                ]}>
+                EN
               </Text>
             </View>
-            <Ionicons
-              name="chevron-forward"
-              size={18}
-              color={theme.colors.textSubtle}
-            />
+            <View>
+              <Text weight="semibold" style={profileStyles.langName}>
+                {t('profile.english', 'English')}
+              </Text>
+              <Text size="caption" tone="muted">
+                English
+              </Text>
+            </View>
+          </View>
+          <View
+            style={[
+              profileStyles.radioCircle,
+              currentLang === 'en' && profileStyles.radioCircleActive,
+            ]}>
+            {currentLang === 'en' && <View style={profileStyles.radioDot} />}
           </View>
         </Pressable>
       </View>

@@ -62,7 +62,7 @@ export const RecipeImagesUploader: React.FC<RecipeImagesUploaderProps> = ({
     setUploadStatus(null);
 
     const newlyUploaded: string[] = [];
-    let currentTotal = images.length;
+    const currentTotal = images.length;
 
     try {
       for (let i = 0; i < files.length; i++) {

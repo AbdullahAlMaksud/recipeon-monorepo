@@ -1,13 +1,14 @@
 # Recipeon — Your Ingredients, Recipeon's Recipes
 
-An offline-first culinary assistant and intelligent recipe matching platform built for kitchens worldwide, featuring a React Native mobile app with local SQLite sync, Next.js admin dashboard, backend sync services, and complete English & Bengali localization.
+An offline-first culinary assistant and intelligent recipe matching platform built for kitchens worldwide, featuring a cross-platform React Native mobile app with local SQLite sync, Next.js admin dashboard, public landing portal, backend sync services, and complete English and Bengali localization.
 
-[![pnpm](https://img.shields.io/badge/pnpm-12+-4a4a55?style=for-the-badge&logo=pnpm&logoColor=f69220)](https://pnpm.io/)
-[![Bun](https://img.shields.io/badge/Bun-1.3+-f472b6?style=for-the-badge&logo=bun&logoColor=white)](https://bun.sh/)
+[![Bun](https://img.shields.io/badge/Bun-1.4+-f472b6?style=for-the-badge&logo=bun&logoColor=white)](https://bun.sh/)
 [![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev/)
 [![Next.js](https://img.shields.io/badge/Next.js-16.4-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5+-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+[![Husky](https://img.shields.io/badge/Husky-9+-green?style=for-the-badge&logo=git)](https://typicode.github.io/husky/)
+[![Commitlint](https://img.shields.io/badge/Commitlint-Conventional-orange?style=for-the-badge)](https://commitlint.js.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 ---
@@ -19,15 +20,21 @@ An offline-first culinary assistant and intelligent recipe matching platform bui
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
+- [Root Monorepo Scripts](#root-monorepo-scripts)
+- [Git Hooks & Conventional Commits](#git-hooks--conventional-commits)
 - [Contributing](#contributing)
 - [License](#license)
 - [Contact](#contact)
+
+---
 
 ## About
 
 **Recipeon (রেসিপিয়ন)** is an intelligent, offline-first recipe discovery system and kitchen management monorepo designed for home cooks and culinary enthusiasts. Users select the raw ingredients they currently have in their kitchen or refrigerator, and Recipeon computes available recipes, guides step-by-step cooking, shows detailed nutrition facts, and works 100% offline via SQLite synchronization.
 
-The monorepo unites the cross-platform mobile client, an administrative portal for recipe and taxonomy curation, a public landing portal, and high-performance backend sync services into a cohesive, production-grade workspace.
+The monorepo unites the cross-platform mobile client, an administrative portal for recipe and taxonomy curation, a public showcase portal, and high-performance backend sync services into a cohesive, production-grade workspace.
+
+---
 
 ## Monorepo Architecture
 
@@ -35,63 +42,62 @@ The monorepo unites the cross-platform mobile client, an administrative portal f
 recipeon-monorepo/
 ├── mobile-app/          # Cross-platform Expo mobile app (iOS, Android, Web)
 ├── admin-portal/        # Next.js 16 + Tailwind CSS 4 admin dashboard
-├── landing-portal/      # Next.js public showcase & marketing portal
+├── landing-portal/      # Next.js 16 public showcase & marketing portal
 ├── server/              # Backend sync & catalog API service (Hono / MongoDB)
-└── assets/              # Centralized high-resolution recipe & ingredient imagery
+├── assets/              # Centralized high-resolution recipe & ingredient imagery
+├── .husky/              # Git hooks (pre-commit validation, commit-msg Commitlint)
+├── commitlint.config.mjs# Conventional Commits rules configuration
+├── package.json         # Root monorepo orchestrator and scripts
+└── tsconfig.json        # Root TypeScript workspace settings
 ```
+
+---
 
 ## Features
 
 - **Smart Fridge & Ingredient Matching:** Select items from your kitchen pantry (vegetables, spices, protein, staples) and discover what you can cook immediately without extra grocery runs.
-- **100% Offline-First SQLite Sync:** Mobile users can download the entire verified catalog once and browse, filter, search, and cook completely offline. Automatic 24-hour delta sync fetches updates seamlessly in the background.
-- **Curated Admin Portal:** Comprehensive editorial interface for reviewing and publishing recipes, categorizing ingredients, and promoting community and AI drafts with 1 click.
+- **100% Offline-First SQLite Sync:** Mobile users can download the entire verified catalog once and browse, filter, search, and cook completely offline. Automatic background sync fetches incremental delta updates seamlessly.
+- **Curated Admin Portal:** Comprehensive editorial interface for reviewing and publishing recipes, categorizing ingredients, uploading photography directly to GitHub, and promoting AI drafts with 1 click.
 - **Automated Sync Changelog Engine:** Every CRUD operation on recipes or ingredients records atomic changelog entries to MongoDB `sync_changes`, driving delta replication for mobile devices.
 - **Bilingual Interface:** Full localization in Bengali (বাংলা) and English across the mobile client, admin dashboard, and web properties.
 - **Botanical Design Identity:** Tailored aesthetic featuring fresh sage, mint, and forest green accents with sleek dark and light mode adaptation.
+- **Dynamic Typography:** Native support for diverse Bengali typography presets including Hind Siliguri, Anek Bangla, Baloo Da 2, and Noto Serif Bengali.
 
-### Mobile Client (`mobile-app/`)
-
-- Cross-platform support for iOS, Android, and Web using Expo SDK 58 and Expo Router.
-- Local SQLite database powered by `expo-sqlite` and repository abstraction layer.
-- First-run animated welcome and bootstrap sync screen with live progress telemetry.
-- Dynamic theme and typography switcher supporting customizable Bengali fonts (Hind Siliguri, Anek Bangla, Baloo Da 2, Noto Serif Bengali).
-- Non-intrusive modal dialogs for settings, language selection, cooking timers, and ratings.
-
-### Admin Dashboard (`admin-portal/`)
-
-- White-first dashboard interface built with shadcn/ui component primitives.
-- Comprehensive recipe editor with step-by-step directions, ingredients, prep/cook times, and video links.
-- Direct GitHub API image uploader writing photo assets to the repository with instant live previews.
-- Dedicated AI Recipe Lab for reviewing AI-suggested recipe drafts before publishing.
-
-### Backend & Sync Service (`server/`)
-
-- Lightweight and high-performance Hono API server.
-- MongoDB Atlas connection pooling and cursor-based incremental sync endpoints (`/api/sync/changes`).
-- Initial catalog bootstrap snapshot distribution for rapid first-time mobile launch.
+---
 
 ## Tech Stack
 
-### Mobile App
-- **Runtime & Framework:** [Expo SDK 58](https://expo.dev/) and [React Native 0.88](https://reactnative.dev/)
-- **Navigation:** [Expo Router](https://docs.expo.dev/router/introduction/) (File-based routing)
-- **Local Database:** [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/)
-- **Styling:** [react-native-unistyles 3](https://reactnativeunistyles.vercel.app/)
-- **State Management:** [Zustand](https://github.com/pmndrs/zustand) and [@tanstack/react-query](https://tanstack.com/query/latest)
-- **Internationalization:** [i18next](https://www.i18next.com/) & [react-i18next](https://react.i18next.com/)
-- **Package Manager:** [Bun](https://bun.sh/)
+### Mobile App (`mobile-app/`)
+- **Runtime & Framework:** Expo SDK 58 and React Native 0.88
+- **Navigation:** Expo Router (file-based routing)
+- **Local Database:** `expo-sqlite` with automated migrations and repository pattern
+- **Styling:** `react-native-unistyles` 3 (runtime theming and responsive stylesheets)
+- **State Management:** Zustand and TanStack React Query
+- **Internationalization:** `i18next` and `react-i18next`
+- **Package Manager:** Bun
 
-### Admin Portal
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router & Turbopack)
-- **Styling:** [Tailwind CSS 4](https://tailwindcss.com/) & [shadcn/ui](https://ui.shadcn.com/)
-- **Database Driver:** [MongoDB](https://www.mongodb.com/) native Node.js driver
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Package Manager:** [pnpm](https://pnpm.io/)
+### Admin Dashboard (`admin-portal/`)
+- **Framework:** Next.js 16 (App Router with Turbopack)
+- **Styling:** Tailwind CSS 4 with shadcn/ui design primitives
+- **Database:** MongoDB native driver (Atlas connection pooling)
+- **Icons:** Lucide React
+- **Package Manager:** pnpm or Bun
 
-### Backend Server
-- **Framework:** [Hono](https://hono.dev/)
-- **Database:** MongoDB Atlas
-- **Language:** TypeScript
+### Landing Portal (`landing-portal/`)
+- **Framework:** Next.js 16 with React 19
+- **Styling:** Tailwind CSS 4 with clean neutral surfaces
+- **Package Manager:** pnpm or Bun
+
+### Backend Sync Service (`server/`)
+- **Framework:** Hono on Node.js / Bun
+- **Database:** MongoDB Atlas with changelog aggregation
+- **AI Engine:** Google Gemini AI (optional prompt orchestration)
+- **Test Suite:** Comprehensive 48-test suite covering V1 and V2 endpoints
+
+### Monorepo Tooling
+- **Package Manager:** Bun 1.4+
+- **Git Hooks:** Husky 9
+- **Commit Validation:** Commitlint with Conventional Commits
 
 ---
 
@@ -99,146 +105,130 @@ recipeon-monorepo/
 
 ### Prerequisites
 
-Ensure you have the required runtimes and tools installed on your development machine:
-
 - [Node.js 20.9 or later](https://nodejs.org/)
-- [pnpm 10 or later](https://pnpm.io/installation) (`npm install -g pnpm`)
 - [Bun 1.2 or later](https://bun.sh/) (`curl -fsSL https://bun.sh/install | bash`)
+- [pnpm 10 or later](https://pnpm.io/installation) (`npm install -g pnpm`)
 
----
-
-### Installation & Running
-
-#### 1. Mobile App (`mobile-app/`)
+### Initial Monorepo Setup
 
 ```bash
-cd mobile-app
+# Clone the repository
+git clone https://github.com/AbdullahAlMaksud/recipeon-monorepo.git
+cd recipeon-monorepo
 
-# Install dependencies using Bun
+# Install root dependencies and initialize Husky git hooks
 bun install
-
-# Verify TypeScript types
-bun run typecheck
-
-# Start Expo dev server
-bun run start
 ```
-
-Press `a` for Android Emulator, `i` for iOS Simulator, or scan the QR code using the Expo Go application.
-
-#### 2. Admin Portal (`admin-portal/`)
-
-```bash
-cd admin-portal
-
-# Install dependencies using pnpm
-pnpm install
-
-# Configure environment variables
-cp .env.example .env.local
-
-# Start development server
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-#### 3. Backend Server (`server/`)
-
-```bash
-cd server
-
-# Install dependencies
-pnpm install # or bun install
-
-# Start backend API
-pnpm dev
-```
-
-The API service runs on [http://localhost:8787](http://localhost:8787).
 
 ---
 
-### Environment Variables
+## Root Monorepo Scripts
 
-Each workspace package contains a `.env.example` file documenting required settings.
+The root `package.json` provides unified commands to orchestrate all packages without manually navigating directories:
 
-#### Admin Portal (`admin-portal/.env.local`)
-```env
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.example.mongodb.net/
-MONGODB_DB=recipeon
-NEXT_PUBLIC_SERVER_URL=http://localhost:8787
-GITHUB_TOKEN=ghp_yourToken
-GITHUB_REPO_OWNER=AbdullahAlMaksud
-GITHUB_REPO_NAME=recipeon-monorepo
-GITHUB_BRANCH=main
-NEXT_PUBLIC_IMAGE_BASE_URL=https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo/main/assets/
-```
-
-#### Mobile App (`mobile-app/.env.local`)
-```env
-EXPO_PUBLIC_API_URL=http://localhost:8787
-EXPO_PUBLIC_IMAGE_BASE_URL=https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo/main/assets/
-```
-
-Never commit private credentials or real `.env.local` files to public version control.
+| Command | Description |
+|---|---|
+| `bun run validate` | Runs lint, typecheck, and tests across all 4 packages (`mobile-app`, `server`, `admin-portal`, `landing-portal`). |
+| `bun run validate:mobile` | Validates mobile app (`expo lint` and `tsc --noEmit`). |
+| `bun run validate:server` | Validates backend server (`tsc --noEmit` and full 48-test suite). |
+| `bun run validate:admin` | Runs ESLint on the admin portal. |
+| `bun run validate:landing` | Runs TypeScript check and ESLint on the landing portal. |
+| `bun run prebuild` | Runs `expo prebuild` for the mobile app. |
+| `bun run prebuild:clean` | Recreates native Android and iOS folders cleanly (`expo prebuild --clean`). |
+| `bun run mobile:android` | Builds and runs the mobile app on a connected Android device / emulator. |
+| `bun run mobile:start` | Starts the Expo Metro bundler for the mobile client. |
+| `bun run mobile:ios` | Launches the mobile app on the iOS simulator (macOS required). |
+| `bun run server:dev` | Starts the backend Hono API server in development mode. |
+| `bun run admin:dev` | Starts the Next.js admin portal. |
+| `bun run landing:dev` | Starts the Next.js landing portal. |
 
 ---
 
-### Available Scripts
+## Git Hooks & Conventional Commits
 
-| Workspace | Command | Description |
-|---|---|---|
-| `mobile-app` | `bun run start` | Start Expo Metro bundler. |
-| `mobile-app` | `bun run typecheck` | Run TypeScript validation (`tsc --noEmit`). |
-| `mobile-app` | `bun run android` | Launch on Android device / emulator. |
-| `mobile-app` | `bun run ios` | Launch on iOS simulator. |
-| `admin-portal` | `pnpm dev` | Start Admin Portal with Turbopack. |
-| `admin-portal` | `pnpm build` | Compile optimized production build. |
-| `admin-portal` | `pnpm lint` | Run ESLint checks. |
-| `server` | `pnpm dev` | Start Hono sync API server. |
+This repository enforces high code quality and clean git history using **Husky** and **Commitlint**:
+
+### 1. Pre-Commit Hook (`.husky/pre-commit`)
+Before any commit is recorded, the pre-commit hook detects staged files and runs validation only on the affected subprojects:
+- Changing files in `mobile-app/` triggers `bun run validate:mobile`.
+- Changing files in `server/` triggers `bun run validate:server`.
+- Changing files in `admin-portal/` triggers `bun run validate:admin`.
+- Changing files in `landing-portal/` triggers `bun run validate:landing`.
+
+### 2. Commit Message Validation (`.husky/commit-msg`)
+Commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/) format:
+
+```text
+<type>(<scope>): <subject>
+```
+
+**Allowed Types:**
+- `feat` : A new feature
+- `fix` : A bug fix
+- `docs` : Documentation changes
+- `style` : Formatting, missing semicolons, etc.
+- `refactor` : Code change that neither fixes a bug nor adds a feature
+- `perf` : Performance improvements
+- `test` : Adding or updating tests
+- `build` : Changes to build system or dependencies
+- `ci` : CI/CD configuration
+- `chore` : Miscellaneous repository tasks
+- `revert` : Reverting a previous commit
+
+**Examples:**
+```bash
+git commit -m "feat(mobile): add controllable vector app logo component"
+git commit -m "fix(server): resolve race condition in bootstrap delta cursor"
+git commit -m "docs(root): update monorepo readme with bun commands"
+```
+
+---
+
+## Environment Configuration
+
+Reference files exist in each subpackage:
+
+- **Admin Portal:** `admin-portal/.env.example` -> `admin-portal/.env.local`
+- **Mobile App:** `mobile-app/.env.example` -> `mobile-app/.env.local`
+- **Server:** `server/.env.example` -> `server/.env`
+
+Never commit private credentials, MongoDB connection strings, or GitHub API keys to public repositories.
 
 ---
 
 ## Contributing
 
-Contributions to Recipeon are warmly welcomed.
-
 1. Fork the repository.
 2. Create a feature branch:
-
    ```bash
    git checkout -b feature/your-feature
    ```
-
-3. Commit your changes:
-
+3. Ensure all tests and validations pass:
    ```bash
-   git commit -m "Add your feature"
+   bun run validate
    ```
-
-4. Push the branch:
-
+4. Commit your changes following Conventional Commits:
+   ```bash
+   git commit -m "feat(scope): describe your feature"
+   ```
+5. Push the branch:
    ```bash
    git push origin feature/your-feature
    ```
+6. Open a Pull Request.
 
-5. Open a pull request.
-
-For larger changes, please open an issue first to discuss the proposed improvements.
+---
 
 ## License
 
-Distributed under the MIT License. See [`LICENSE`](./LICENSE) for details.
+Distributed under the MIT License. See [LICENSE](./LICENSE) for details.
+
+---
 
 ## Contact
 
-**Abdullah Al Maksud**
-
-Email: [maksud.workspace@gmail.com](mailto:maksud.workspace@gmail.com)
-
-Website: [abdullahalmaksud.com](https://abdullahalmaksud.com)
-
-LinkedIn: [@AbdullahAlMaksud](https://linkedin.com/in/AbdullahAlMaksud)
-
+**Abdullah Al Maksud**  
+Email: [maksud.workspace@gmail.com](mailto:maksud.workspace@gmail.com)  
+Website: [abdullahalmaksud.com](https://abdullahalmaksud.com)  
+LinkedIn: [@AbdullahAlMaksud](https://linkedin.com/in/AbdullahAlMaksud)  
 GitHub: [@AbdullahAlMaksud](https://github.com/AbdullahAlMaksud)

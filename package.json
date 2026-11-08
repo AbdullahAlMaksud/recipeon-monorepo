@@ -1,0 +1,31 @@
+{
+  "name": "recipeon-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "bun@1.4.4",
+  "type": "module",
+  "scripts": {
+    "prepare": "husky",
+    "commitlint": "commitlint",
+    "validate": "bun run validate:all",
+    "validate:all": "bun run validate:mobile && bun run validate:server && bun run validate:admin && bun run validate:landing",
+    "validate:mobile": "cd mobile-app && bun run validate",
+    "validate:server": "cd server && bun run typecheck && bun run test",
+    "validate:admin": "cd admin-portal && bun run lint",
+    "validate:landing": "cd landing-portal && bun run typecheck && bun run lint",
+    "prebuild": "cd mobile-app && bun run prebuild",
+    "prebuild:clean": "cd mobile-app && bun run prebuild:clean",
+    "mobile:start": "cd mobile-app && bun start",
+    "mobile:android": "cd mobile-app && bun run android",
+    "mobile:ios": "cd mobile-app && bun run ios",
+    "server:dev": "cd server && bun dev",
+    "admin:dev": "cd admin-portal && bun dev",
+    "landing:dev": "cd landing-portal && bun dev"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@types/bun": "latest",
+    "husky": "^9.1.7"
+  }
+}

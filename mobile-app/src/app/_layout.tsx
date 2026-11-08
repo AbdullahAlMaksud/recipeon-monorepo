@@ -212,7 +212,7 @@ function RootLayoutContent() {
           onFinish={() => setSplashFinished(true)}
         />
       )}
-      <SyncProgressModal />
+      {splashFinished && <SyncProgressModal />}
     </>
   );
 }

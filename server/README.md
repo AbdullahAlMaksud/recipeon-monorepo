@@ -1,47 +1,47 @@
-# Patil Recipe API Server (পাতিল) 🍲
+# Recipeon Recipe & Sync API Server (রেসিপিয়ন)
 
-High-performance, lightweight backend for the **Patil** culinary assistant, built with [Hono](https://hono.dev/), Node.js, TypeScript, and MongoDB, powered by Google Gemini AI for smart recipe suggestions.
+High-performance, lightweight backend service for the **Recipeon** smart recipe matching platform, built with [Hono](https://hono.dev/), Node.js, TypeScript, and MongoDB Atlas, with optional Google Gemini AI for recipe drafting and recommendation workflows.
 
 ---
 
-## ⚡ Package Manager: pnpm Only
+## Package Managers: Bun and pnpm
 
-This project **strictly uses [pnpm](https://pnpm.io/)** as its package manager. Do not use `npm` or `yarn`.
+The server supports running and testing with either **Bun** or **pnpm**:
 
 ### Prerequisites
-- Node.js `v20.x` or `v24.x`
-- pnpm `v9.x` or `v11.x` (`corepack enable pnpm` or `npm install -g pnpm`)
+- Node.js `v20.x` or later (or Bun `v1.2` or later)
+- pnpm `v10.x` or later (or Bun `v1.2` or later)
 - MongoDB Atlas cluster or local MongoDB instance
 
 ### Installation
 
 ```bash
-# Clone the repository and navigate to server directory
 cd server
 
-# Install all dependencies with pnpm
+# Install dependencies using Bun
+bun install
+
+# Or using pnpm
 pnpm install
 ```
 
 ---
 
-## 🚀 Available Scripts
-
-Run all scripts using `pnpm`:
+## Available Scripts
 
 | Command | Description |
 | :--- | :--- |
-| `pnpm dev` | Starts the local development server with hot-reload via `tsx watch` |
-| `pnpm start` | Runs the server in production mode |
-| `pnpm build` | Bundles the serverless entrypoint (`src/vercel.ts` → `api/index.js`) using `esbuild` |
-| `pnpm test` | Runs the full 48-test suite verifying V1 catalog/matching and V2 sync/ratings/admin/image APIs |
-| `pnpm typecheck` | Performs TypeScript static type checking without emitting files |
-| `pnpm seed` | Seeds MongoDB collections (`ingredients` and `recipes`) from `catalog.json` |
-| `pnpm migrate:v2` | Runs safe, additive, idempotent V2 schema migration and ensures required indexes |
+| `bun run dev` / `pnpm dev` | Starts local development server with hot-reload via `tsx watch` |
+| `bun run start` / `pnpm start` | Runs server in production mode |
+| `bun run build` / `pnpm build` | Bundles serverless entrypoint (`src/vercel.ts` → `api/index.js`) using `esbuild` |
+| `bun run test` / `pnpm test` | Runs complete 48-test suite verifying V1 catalog/matching and V2 sync/ratings/admin/image APIs |
+| `bun run typecheck` / `pnpm typecheck` | Performs TypeScript static type checking (`tsc --noEmit`) |
+| `bun run seed` / `pnpm seed` | Seeds MongoDB collections (`ingredients` and `recipes`) from catalog data |
+| `bun run migrate:v2` / `pnpm migrate:v2` | Runs safe, additive, idempotent V2 schema migration and ensures indexes |
 
 ---
 
-## ⚙️ Environment Variables
+## Environment Variables
 
 Create a `.env` file in the `server` directory (reference `.env.example`):
 
@@ -51,33 +51,33 @@ PORT=8787
 
 # MongoDB Connection
 MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/?retryWrites=true&w=majority
-MONGODB_DB=patil
+MONGODB_DB=recipeon
 
 # Google Gemini AI (Optional - matching engine operates offline if omitted)
 GEMINI_API_KEY=AIzaSy...
-GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-2.5-flash
 
 # Public GitHub Asset Repository for Images (or Cloudflare R2 / CDN)
-IMAGE_BASE_URL=https://raw.githubusercontent.com/OWNER/rannabanna-assets/main
+IMAGE_BASE_URL=https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo/main/assets/
 
-# V2 Admin Authentication (Optional - if omitted, verification endpoint safely returns 503)
+# V2 Admin Authentication (Optional - verification endpoint safely returns 503 if unset)
 ADMIN_API_KEY=your_secure_admin_api_key_here
 ```
 
 ---
 
-## 📁 Project Architecture
+## Project Architecture
 
-```
+```text
 server/
 ├── api/
-│   └── index.js             # Compiled serverless bundle for Vercel
+│   └── index.js             # Compiled serverless bundle for Vercel deployment
 ├── doc/
-│   ├── AI_DOCUMENTATION.md  # Detailed Bengali AI workflow and persistence documentation
-│   ├── V2_API_DOCUMENTATION.md # Comprehensive Bengali V2 Modular API & Sync documentation
-│   └── postman_collection.json # Full Postman collection (v2.1.0) with V1 and V2 endpoints
+│   ├── AI_DOCUMENTATION.md  # Detailed AI workflow and persistence documentation
+│   ├── V2_API_DOCUMENTATION.md # Comprehensive V2 Modular API & Sync documentation
+│   └── postman_collection.json # Postman collection (v2.1.0) with V1 and V2 endpoints
 ├── public/
-│   └── index.html           # Landing status page
+│   └── index.html           # Server status landing page
 ├── scripts/
 │   ├── seed-mongo.ts        # Database seed script for MongoDB
 │   └── migrate-v2.ts        # Safe additive V2 database migration script
@@ -104,123 +104,32 @@ server/
 │   ├── test.ts              # Unit and integration test runner (V1 + V2)
 │   └── vercel.ts            # Entrypoint adapter for Vercel Serverless Functions
 ├── package.json             # Scripts, dependencies, and project metadata
-├── pnpm-lock.yaml           # pnpm lockfile
-├── pnpm-workspace.yaml      # pnpm workspace configuration
-├── postman_collection.json  # Comprehensive Postman API collection (v2.1.0)
 └── vercel.json              # Vercel deployment routing configuration
 ```
 
 ---
 
-## 📡 API Endpoints
+## API Endpoints
 
-### 1. `GET /health`
-Returns server status, AI configuration state, and loaded recipe count.
-```json
-{
-  "ok": true,
-  "ai": true,
-  "recipes": 146
-}
-```
+### 1. Health & Telemetry
+- `GET /health` : Returns server operational status, database status, and active catalog count.
 
-### 2. `GET /get-all-ingrediants` (or `/get-all-ingredients`)
-Consolidated ingredients endpoint supporting both paginated browsing/searching and flat lists for fridge pickers.
+### 2. V1 Legacy Compatibility
+- `GET /get-all-ingrediants` : Comprehensive ingredient query supporting pagination, search, category filter, and flat fridge-picker format (`?paginate=false`).
+- `GET /get-recipes` : Multi-ingredient matching search across catalog and verified recipes.
+- `GET /get-recipe?id=<id>` : Retrieves full details of a specific recipe.
 
-**Query Parameters:**
-- `staple` (boolean: `false` to hide pantry essentials like salt/oil for the fridge selector, `true` for staples only, omitted for all)
-- `paginate` (boolean: `false` or `flat=true` to return a direct flat array `Ingredient[]` with 1-hour cache header, `true` [default] for paginated response `{ success: true, data: [...], pagination: { ... } }`)
-- `page` (number, default: `1`)
-- `limit` (number, default: `20`, max: `500`)
-- `search` or `q` (string, case-insensitive Bangla/English/slug search)
-- `category` (string: `vegetable`, `meat_egg`, `fish`, `leafy`, `lentil_grain`, `baking`, `staple`, or `all`)
-- `sort` (string: `category`, `name`, `nameEn`, default: `category`)
-- `order` (string: `asc`, `desc`, default: `asc`)
-
-**Examples:**
-- `GET /get-all-ingrediants?staple=false&paginate=false` : Flat list of all 290 fridge-cookable ingredients for mobile pickers.
-- `GET /get-all-ingrediants?category=vegetable&page=1&limit=10` : Paginated vegetable ingredients.
-
-### 3. `GET /get-recipes`
-Retrieves recipes with matching algorithms and pagination. Searches across both standard catalog recipes and AI-generated recipes stored in the database.
-
-**Query Parameters:**
-- `ingredients` (comma-separated string, e.g. `egg,potato` — matches ingredients across both collections)
-- `source` (string: `all` [default], `catalog`, or `ai` — filters which recipes to return)
-- `page` (number, default: `1`)
-- `limit` (number, default: `10`, max: `100`)
-
-**Response Attributes for Distinguishing Recipes:**
-Every recipe object includes:
-- `source`: `"ai"` or `"catalog"`
-- `isAi`: `true` (if AI-generated) or `false` (if standard catalog recipe)
-- `badge`: `"AI Generated"` or `"Catalog"`
-- `id`: AI recipes have IDs prefixed with `ai-` (e.g. `ai-3947cde4bd`), while catalog recipes use human slugs (e.g. `dimer-jhol`)
-
-### 4. `GET /get-recipe` (or `/get-recipe/:id`)
-Returns the complete recipe detail by `id`, `slug`, or MongoDB `_id`. Automatically checks both the catalog collection and AI-generated collection.
-
-### 5. `POST /suggest`
-Primary recommendation endpoint. Takes selected items, matches catalog recipes, invokes Gemini AI for smart ranking and new dish generation, and saves AI recipes to MongoDB.
-
-**Payload:**
-```json
-{
-  "items": ["potato", "egg"]
-}
-```
-
-### 6. `GET /ai-recipes`
-Returns the 50 most recently generated and saved AI recipes from the `ai_recipes` collection.
+### 3. V2 Offline Sync & Catalog Engine
+- `GET /api/v2` : V2 API sitemap and capability metadata.
+- `GET /api/v2/sync/bootstrap` : Returns full initial snapshot of recipes and ingredients for first-run mobile launch.
+- `GET /api/v2/sync/changes?cursor=<cursor>` : Cursor-based incremental delta changes for background synchronization.
+- `GET /api/v2/recipes` : Paginated, verified recipes with enriched metadata and rating summaries.
+- `GET /api/v2/recipes/:id` : Single recipe with ingredients and computed image URLs.
+- `PUT /api/v2/recipes/:id/ratings/me` : Anonymous user recipe rating submission with installation UUID.
+- `PATCH /api/v2/recipes/:id/verification` : Admin endpoint for verifying and publishing AI recipes.
 
 ---
 
-## 📱 V2 Modular Mobile API (Offline-First)
+## License
 
-The server includes a dedicated **V2 Modular API** at `/api/v2` designed for offline-first mobile applications:
-
-| Endpoint | Method | Description |
-| :--- | :--- | :--- |
-| `/api/v2/sync/bootstrap` | `GET` | Initial offline dataset with revision snapshot cursor and relational mappings |
-| `/api/v2/sync/changes` | `GET` | Incremental change feed using deterministic base64url sequence cursors |
-| `/api/v2/recipes` | `GET` | Recipe catalog with filters (`sourceType`, `isVerified`, `rating`, `difficulty`) |
-| `/api/v2/recipes/:id` | `GET` | Single recipe details with enriched ingredient relationships |
-| `/api/v2/recipes/:id/ratings/me` | `PUT` | Anonymous device-based rating (1-5) with server-side atomic aggregation |
-| `/api/v2/recipes/:id/ratings/me` | `GET` | Fetch rating previously submitted by the device |
-| `/api/v2/recipes/:id/ratings/summary` | `GET` | Aggregate rating summary (average, count) and caller rating |
-| `/api/v2/ingredients` | `GET` | Ingredients catalog (supports paginated and flat lists) |
-| `/api/v2/ingredients/:id` | `GET` | Ingredient details with recipe usage count |
-| `/api/v2/admin/recipes/:id/verification` | `PATCH` | Admin-only recipe verification status update (`ADMIN_API_KEY`) |
-| `/api/v2` | `GET` | V2 API metadata and sitemap discovery |
-
-📖 **Detailed Bengali V2 Documentation**: [doc/V2_API_DOCUMENTATION.md](file:///home/abdullah/MyProject/recipeon-monorepo/server/doc/V2_API_DOCUMENTATION.md)
-
----
-
-## 🧪 Postman Documentation & Testing
-
-Comprehensive Postman v2.1.0 collections containing both V1 and V2 endpoints with request bodies, query parameters, and example responses are included in:
-- [server/doc/postman_collection.json](file:///home/abdullah/MyProject/recipeon-monorepo/server/doc/postman_collection.json)
-- [server/postman_collection.json](file:///home/abdullah/MyProject/recipeon-monorepo/server/postman_collection.json)
-
-Import either file directly into [Postman](https://www.postman.com/) to begin testing immediately.
-
-
----
-
-## 🌐 Deployment to Vercel
-
-The server is optimized for zero-cold-start deployment on Vercel Serverless Functions:
-
-1. Install Vercel CLI: `pnpm add -g vercel`
-2. Link project: `vercel link`
-3. Set environment variables on Vercel Dashboard:
-   - `MONGODB_URI`
-   - `MONGODB_DB` (e.g. `patil`)
-   - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (e.g. `gemini-3.5-flash-lite`)
-4. Build and deploy:
-   ```bash
-   pnpm run build
-   vercel --prod
-   ```
+Distributed under the MIT License. See [LICENSE](../LICENSE) for details.

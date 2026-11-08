@@ -3,7 +3,7 @@ import { Alert, ScrollView, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 
-import { FontModal, LanguageModal, ThemeModal } from '@/components/modal';
+import { FontModal, ThemeModal } from '@/components/modal';
 import { setAppLanguage, type SupportedLanguage } from '@/lib/i18n';
 import { useProfile } from '@/store/profile';
 import { FONT_PRESETS, useSettings } from '@/store/settings';
@@ -24,7 +24,6 @@ export const ProfileScreen = () => {
   const { name, avatarUri, setName, setAvatarUri } = useProfile();
   const { themePreference, fontPreset } = useSettings();
   const [editNameModalVisible, setEditNameModalVisible] = useState(false);
-  const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const [themeModalVisible, setThemeModalVisible] = useState(false);
   const [fontModalVisible, setFontModalVisible] = useState(false);
 
@@ -75,7 +74,6 @@ export const ProfileScreen = () => {
         <ProfileLanguageSection
           currentLang={currentLang}
           onSelectLanguage={handleLanguageChange}
-          onOpenLanguageModal={() => setLanguageModalVisible(true)}
         />
 
         {/* Dietary Preferences */}
@@ -102,13 +100,6 @@ export const ProfileScreen = () => {
         onClose={() => setEditNameModalVisible(false)}
       />
 
-      {/* Language Modal */}
-      <LanguageModal
-        visible={languageModalVisible}
-        currentLang={currentLang}
-        onSelectLanguage={handleLanguageChange}
-        onClose={() => setLanguageModalVisible(false)}
-      />
 
       {/* Theme Modal */}
       <ThemeModal

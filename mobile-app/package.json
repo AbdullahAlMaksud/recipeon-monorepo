@@ -72,7 +72,7 @@
     "validate": "expo lint && tsc --noEmit",
     "test": "bun test && bun run validate",
     "build:preview": "eas build --platform android --profile preview",
-    "prepare": "cd .. && mobile-app/node_modules/.bin/husky .husky"
+    "prepare": "cd .. && bun run prepare"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx,js,jsx}": [

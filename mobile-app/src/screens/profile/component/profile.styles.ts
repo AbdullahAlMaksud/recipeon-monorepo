@@ -181,9 +181,8 @@ export const profileStyles = StyleSheet.create((theme, rt) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: theme.spacing.xs,
-    paddingLeft: theme.spacing.xs,
-    paddingRight: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.sm,
     borderRadius: theme.radius.md,
   },
   langOptionActive: {
@@ -204,10 +203,17 @@ export const profileStyles = StyleSheet.create((theme, rt) => ({
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
+  langBadgeActive: {
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
+  },
   langBadgeText: {
     fontSize: 13,
     fontWeight: '700',
     color: theme.colors.primary,
+  },
+  langBadgeTextActive: {
+    color: theme.colors.onPrimary,
   },
   langName: {
     fontSize: 16,

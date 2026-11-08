@@ -15,7 +15,7 @@ export const splashStyles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'center',
     width: SCREEN_WIDTH,
     height: SCREEN_HEIGHT,
-    // backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.background,
   },
   contentContainer: {
     flex: 1,
@@ -35,7 +35,7 @@ export const splashStyles = StyleSheet.create((theme, rt) => ({
     width: 190,
     height: 190,
     borderRadius: 95,
-    // backgroundColor: theme.colors.splashHalo,
+    backgroundColor: theme.colors.splashHalo,
   },
   potIconBox: {
     width: 140,

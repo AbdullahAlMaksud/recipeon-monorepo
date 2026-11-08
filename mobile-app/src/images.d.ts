@@ -22,3 +22,9 @@ declare module '*.svg' {
   const content: number | string;
   export default content;
 }
+
+declare module '*.ttf' {
+  const content: number | string;
+  export default content;
+}
+
