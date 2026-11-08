@@ -22,6 +22,7 @@ export interface SyncStatusInfo {
   lastSyncAt: string | null;
   error: string | null;
   isBootstrapComplete: boolean;
+  isStatusLoaded: boolean;
   progress: number;
   stage: 'checking' | 'downloading' | 'saving' | 'completed' | 'failed' | 'idle';
   message: string | null;
@@ -134,11 +135,13 @@ export class SyncService {
   private isSyncing = false;
   private lastSyncTimestamp = 0;
   private minIntervalMs = 30_000; // 30s throttling for automatic triggers
+  private activeSyncPromise: Promise<{ success: boolean; changesCount?: number }> | null = null;
   private currentStatus: SyncStatusInfo = {
     state: 'idle',
     lastSyncAt: null,
     error: null,
     isBootstrapComplete: false,
+    isStatusLoaded: false,
     progress: 0,
     stage: 'idle',
     message: null,
@@ -176,9 +179,12 @@ export class SyncService {
       this.notify({
         lastSyncAt: meta.lastSyncAt,
         isBootstrapComplete: meta.bootstrapComplete,
+        isStatusLoaded: true,
       });
     } catch {
-      // Quiet initial status read
+      this.notify({
+        isStatusLoaded: true,
+      });
     }
     return this.currentStatus;
   }
@@ -197,14 +203,26 @@ export class SyncService {
 
   /**
    * Fast network / API ping check to test connectivity before triggering sync.
+   * Includes retries and sufficient timeout to handle Vercel cold starts.
    */
-  async checkApiHealth(): Promise<boolean> {
-    try {
-      const res = await apiClient.get<{ status: string }>('/health', { timeoutMs: 4000 });
-      return Boolean(res && res.data && (res.data.status === 'ok' || typeof res.data === 'object'));
-    } catch {
-      return false;
+  async checkApiHealth(retries = 2, timeoutMs = 8000): Promise<boolean> {
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        const res = await apiClient.get<{ ok?: boolean; status?: string }>('/health', { timeoutMs });
+        const data = res?.data;
+        if (data && (data.ok === true || data.status === 'ok' || typeof data === 'object')) {
+          return true;
+        }
+      } catch (err) {
+        if (__DEV__) {
+          console.log(`[sync.service] Health check attempt ${attempt}/${retries} failed:`, err);
+        }
+        if (attempt < retries) {
+          await new Promise((resolve) => setTimeout(resolve, 800));
+        }
+      }
     }
+    return false;
   }
 
   /**
@@ -221,7 +239,7 @@ export class SyncService {
       const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
       if (now - lastSync >= ONE_DAY_MS) {
-        const isOnline = await this.checkApiHealth();
+        const isOnline = await this.checkApiHealth(2, 6000);
         if (isOnline) {
           if (__DEV__) {
             console.log('[sync.service] Scheduled daily sync triggered (24h elapsed since last sync)');
@@ -256,17 +274,20 @@ export class SyncService {
       return { success: true };
     }
 
-    if (this.isSyncing) {
+    if (this.isSyncing && this.activeSyncPromise) {
       if (__DEV__) {
-        console.log('[sync.service] Sync already in progress, skipping concurrent call');
+        console.log('[sync.service] Sync already in progress, awaiting active sync operation');
       }
       if (options?.showModal) {
         this.openProgressModal();
       }
-      return { success: false };
+      return this.activeSyncPromise;
     }
 
     this.isSyncing = true;
+    if (options?.showModal) {
+      this.openProgressModal();
+    }
     this.notify({
       state: 'syncing',
       stage: 'checking',
@@ -276,50 +297,55 @@ export class SyncService {
       ...(options?.showModal != null ? { showModal: options.showModal } : {}),
     });
 
-    try {
-      const meta = await syncMetadataRepository.getMetadata();
+    this.activeSyncPromise = (async () => {
+      try {
+        const meta = await syncMetadataRepository.getMetadata();
 
-      if (options?.full || !meta.bootstrapComplete || !meta.lastCursor) {
-        if (__DEV__) {
-          console.log('[sync.service] Full bootstrap requested. Starting full bootstrap...');
+        if (options?.full || !meta.bootstrapComplete || !meta.lastCursor) {
+          if (__DEV__) {
+            console.log('[sync.service] Full bootstrap requested. Starting full bootstrap...');
+          }
+          await this.runBootstrap();
+        } else {
+          if (__DEV__) {
+            console.log(`[sync.service] Incremental sync from cursor: ${meta.lastCursor.slice(0, 16)}...`);
+          }
+          await this.runIncrementalSync(meta.lastCursor);
         }
-        await this.runBootstrap();
-      } else {
-        if (__DEV__) {
-          console.log(`[sync.service] Incremental sync from cursor: ${meta.lastCursor.slice(0, 16)}...`);
-        }
-        await this.runIncrementalSync(meta.lastCursor);
+
+        // Sync any pending offline ratings
+        await ratingsService.syncPendingRatings().catch(() => {});
+
+        this.lastSyncTimestamp = Date.now();
+        const updatedMeta = await syncMetadataRepository.getMetadata();
+        this.notify({
+          state: 'success',
+          stage: 'completed',
+          progress: 100,
+          message: 'সিঙ্ক সফলভাবে সম্পন্ন হয়েছে!',
+          lastSyncAt: updatedMeta.lastSyncAt,
+          isBootstrapComplete: updatedMeta.bootstrapComplete,
+          error: null,
+        });
+        return { success: true };
+      } catch (err) {
+        const errorMsg = (err as Error).message || 'সিঙ্ক্রোনাইজেশনে সমস্যা হয়েছে।';
+        console.error('[sync.service] Sync failed:', err);
+        this.notify({
+          state: 'error',
+          stage: 'failed',
+          progress: 0,
+          error: errorMsg,
+          message: errorMsg,
+        });
+        return { success: false };
+      } finally {
+        this.isSyncing = false;
+        this.activeSyncPromise = null;
       }
+    })();
 
-      // Sync any pending offline ratings
-      await ratingsService.syncPendingRatings().catch(() => {});
-
-      this.lastSyncTimestamp = Date.now();
-      const updatedMeta = await syncMetadataRepository.getMetadata();
-      this.notify({
-        state: 'success',
-        stage: 'completed',
-        progress: 100,
-        message: 'সিঙ্ক সফলভাবে সম্পন্ন হয়েছে!',
-        lastSyncAt: updatedMeta.lastSyncAt,
-        isBootstrapComplete: updatedMeta.bootstrapComplete,
-        error: null,
-      });
-      return { success: true };
-    } catch (err) {
-      const errorMsg = (err as Error).message || 'সিঙ্ক্রোনাইজেশনে সমস্যা হয়েছে।';
-      console.error('[sync.service] Sync failed:', err);
-      this.notify({
-        state: 'error',
-        stage: 'failed',
-        progress: 0,
-        error: errorMsg,
-        message: errorMsg,
-      });
-      return { success: false };
-    } finally {
-      this.isSyncing = false;
-    }
+    return this.activeSyncPromise;
   }
 
   /**
@@ -340,13 +366,32 @@ export class SyncService {
     while (!isComplete) {
       const endpoint = `/api/v2/sync/bootstrap?page=${currentPage}&limit=100`;
 
-      const res = await apiClient.get<{ success: boolean; data: V2BootstrapData }>(
-        endpoint,
-        { timeoutMs: 25000 },
-      );
+      let res: { data: { success: boolean; data: V2BootstrapData } } | null = null;
+      let lastErr: any = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          res = await apiClient.get<{ success: boolean; data: V2BootstrapData }>(
+            endpoint,
+            { timeoutMs: 30000 },
+          );
+          if (res?.data?.success && res.data.data) {
+            break;
+          }
+        } catch (err) {
+          lastErr = err;
+          if (__DEV__) {
+            console.warn(`[sync.service] Bootstrap page ${currentPage} attempt ${attempt} failed:`, err);
+          }
+          if (attempt < 3) {
+            await new Promise((r) => setTimeout(r, 1000 * attempt));
+          }
+        }
+      }
 
-      if (!res.data?.success || !res.data.data) {
-        throw new Error('Invalid bootstrap response received from server');
+      if (!res?.data?.success || !res.data.data) {
+        throw new Error(
+          (lastErr as Error)?.message || 'Invalid bootstrap response received from server',
+        );
       }
 
       const { recipes, ingredients, recipeIngredients, metadata } = res.data.data;

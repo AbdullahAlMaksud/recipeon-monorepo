@@ -9,17 +9,22 @@ import Animated, {
   withSequence,
   withTiming,
   Easing,
+  runOnJS,
 } from 'react-native-reanimated';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 
 import potIcon from '@/assets/images/icon/pot.png';
 import { Text } from '@/components/shared';
 
 interface WelcomeSyncScreenProps {
   visible: boolean;
+  onDismissed?: () => void;
 }
 
-export const WelcomeSyncScreen: React.FC<WelcomeSyncScreenProps> = ({ visible }) => {
+export const WelcomeSyncScreen: React.FC<WelcomeSyncScreenProps> = ({
+  visible,
+  onDismissed,
+}) => {
   const { t } = useTranslation();
 
   // Animation values
@@ -27,11 +32,26 @@ export const WelcomeSyncScreen: React.FC<WelcomeSyncScreenProps> = ({ visible })
   const pulseScale = useSharedValue(1);
 
   useEffect(() => {
-    opacity.value = withTiming(visible ? 1 : 0, {
-      duration: 500,
-      easing: Easing.out(Easing.ease),
-    });
-  }, [visible, opacity]);
+    if (visible) {
+      opacity.value = withTiming(1, {
+        duration: 350,
+        easing: Easing.out(Easing.ease),
+      });
+    } else {
+      opacity.value = withTiming(
+        0,
+        {
+          duration: 400,
+          easing: Easing.inOut(Easing.ease),
+        },
+        (finished) => {
+          if (finished && onDismissed) {
+            runOnJS(onDismissed)();
+          }
+        },
+      );
+    }
+  }, [visible, opacity, onDismissed]);
 
   useEffect(() => {
     pulseScale.value = withRepeat(
@@ -51,10 +71,6 @@ export const WelcomeSyncScreen: React.FC<WelcomeSyncScreenProps> = ({ visible })
   const animatedLogoStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pulseScale.value }],
   }));
-
-  if (!visible && opacity.value === 0) {
-    return null;
-  }
 
   return (
     <Animated.View

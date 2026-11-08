@@ -33,7 +33,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UnistylesRuntime, useUnistyles } from 'react-native-unistyles';
 
@@ -77,19 +77,35 @@ function RootLayoutContent() {
   });
 
   const [splashFinished, setSplashFinished] = useState(false);
-  const { isBootstrapComplete } = useSync();
-  const [showWelcome, setShowWelcome] = useState(!isBootstrapComplete);
+  const { isBootstrapComplete, isStatusLoaded } = useSync();
+
+  // Track initial bootstrap determination once sync metadata is loaded from local SQLite
+  const isInitialSetupRef = useRef<boolean | null>(null);
+  const [welcomeMounted, setWelcomeMounted] = useState(false);
+  const [welcomeVisible, setWelcomeVisible] = useState(false);
 
   useEffect(() => {
-    if (isBootstrapComplete) {
-      const timer = setTimeout(() => {
-        setShowWelcome(false);
-      }, 1400);
-      return () => clearTimeout(timer);
-    } else {
-      setShowWelcome(true);
+    if (!isStatusLoaded) return;
+
+    if (isInitialSetupRef.current === null) {
+      const isFirstLaunch = !isBootstrapComplete;
+      isInitialSetupRef.current = isFirstLaunch;
+
+      if (isFirstLaunch) {
+        queueMicrotask(() => {
+          setWelcomeMounted(true);
+          setWelcomeVisible(true);
+        });
+      }
+    } else if (isInitialSetupRef.current === true) {
+      if (isBootstrapComplete) {
+        const timer = setTimeout(() => {
+          setWelcomeVisible(false);
+        }, 1400);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [isBootstrapComplete]);
+  }, [isStatusLoaded, isBootstrapComplete]);
 
   const ready = fontsLoaded || fontError !== null;
 
@@ -184,12 +200,15 @@ function RootLayoutContent() {
         <Stack.Screen name="results" options={{ title: t('results.screenTitle') }} />
         <Stack.Screen name="recipe/[id]" options={{ title: '' }} />
       </Stack>
-      {showWelcome && (
-        <WelcomeSyncScreen visible={showWelcome && splashFinished} />
+      {welcomeMounted && (
+        <WelcomeSyncScreen
+          visible={welcomeVisible}
+          onDismissed={() => setWelcomeMounted(false)}
+        />
       )}
       {!splashFinished && (
         <AnimatedSplashScreen
-          isReady={ready}
+          isReady={ready && isStatusLoaded}
           onFinish={() => setSplashFinished(true)}
         />
       )}

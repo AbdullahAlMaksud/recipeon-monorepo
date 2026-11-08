@@ -1,11 +1,5 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-
-let Constants: any = null;
-try {
-  Constants = require('expo-constants')?.default || require('expo-constants');
-} catch {
-  // Safe fallback in test environments where expo native modules are not loaded
-}
 
 const ENV_API_URL = process.env.EXPO_PUBLIC_API_URL?.trim();
 
@@ -110,7 +104,13 @@ const executeRequest = async <T>(path: string, options: RequestOptions = {}): Pr
 
     return (await res.json()) as T;
   } catch (primaryErr: any) {
-    // If primary failed with network error or 404/5xx in dev, try dev host / emulator fallbacks
+    // If primary failed with network error or 404/5xx in dev, try dev host / emulator fallbacks only for local dev URLs
+    const isLocalBase =
+      BASE_URL.includes('localhost') ||
+      BASE_URL.includes('127.0.0.1') ||
+      BASE_URL.includes('10.0.2.2') ||
+      BASE_URL.startsWith('http://192.168.');
+
     const isRecoverableError =
       !(primaryErr instanceof ApiError) ||
       primaryErr.status === 404 ||
@@ -123,14 +123,14 @@ const executeRequest = async <T>(path: string, options: RequestOptions = {}): Pr
       LOCAL_HOST_URL,
     ].filter((url, idx, arr) => url !== BASE_URL && arr.indexOf(url) === idx);
 
-    if (__DEV__ && isRecoverableError && fallbackCandidates.length > 0) {
+    if (__DEV__ && isLocalBase && isRecoverableError && fallbackCandidates.length > 0) {
       for (const candidateBase of fallbackCandidates) {
         try {
           const fallbackUrl = `${candidateBase}${normalizedPath}`;
           const fallbackRes = await fetchWithTimeout(fallbackUrl, {
             ...options,
             headers,
-            timeoutMs: 4000,
+            timeoutMs: 2500,
           });
 
           if (fallbackRes.ok) {

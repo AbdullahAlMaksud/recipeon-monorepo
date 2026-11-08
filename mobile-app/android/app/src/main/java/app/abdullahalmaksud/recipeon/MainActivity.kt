@@ -1,4 +1,4 @@
-package com.abdullahalmaksud.recipeon
+package app.abdullahalmaksud.recipeon
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

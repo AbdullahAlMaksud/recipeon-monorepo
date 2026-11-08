@@ -3,8 +3,8 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { UnistylesRuntime } from 'react-native-unistyles';
 
-import splashIconDark from '@/assets/app-icon/splash-icon-dark.png';
-import splashIcon from '@/assets/app-icon/splash-icon-light.png';
+import splashIconDark from '@/public/images/app-icon/splash-icon-dark.png';
+import splashIcon from '@/public/images/app-icon/splash-icon-light.png';
 import { Text } from '@/components/shared';
 
 import { splashStyles } from './splash-screen.styles';

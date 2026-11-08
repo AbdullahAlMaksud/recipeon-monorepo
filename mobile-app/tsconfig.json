@@ -8,10 +8,10 @@
         "./src/*"
       ],
       "@/public/*": [
-        "./assets/*"
+        "./public/*"
       ],
       "@/assets/*": [
-        "./assets/*"
+        "./public/*"
       ],
       "@/mock": [
         "./src/data"

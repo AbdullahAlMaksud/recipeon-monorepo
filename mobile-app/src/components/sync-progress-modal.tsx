@@ -74,7 +74,8 @@ export const SyncProgressModal: React.FC = () => {
       }
 
       setIsFirstLaunchChecking(true);
-      const isOnline = await syncService.checkApiHealth();
+      // Give server sufficient time to respond or wake up from cold start
+      const isOnline = await syncService.checkApiHealth(3, 8000);
 
       if (!isMounted) return;
 
@@ -98,7 +99,7 @@ export const SyncProgressModal: React.FC = () => {
 
   const handleRetry = async () => {
     setIsFirstLaunchChecking(true);
-    const isOnline = await syncService.checkApiHealth();
+    const isOnline = await syncService.checkApiHealth(2, 8000);
     setIsFirstLaunchChecking(false);
 
     if (isOnline) {

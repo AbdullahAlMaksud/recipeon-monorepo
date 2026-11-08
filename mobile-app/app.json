@@ -1,60 +1,73 @@
 {
   "expo": {
     "name": "Recipeon",
+    "version": "1.0.0",
     "slug": "recipeon",
-    "version": "0.9.0",
-    "orientation": "portrait",
-    "icon": "./assets/app-icon/ios-light.png",
     "scheme": "recipeon",
+    "orientation": "portrait",
+    "icon": "./public/images/app-icon/ios-icon-default.png",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F7F6FF",
     "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.abdullahalmaksud.recipeon",
       "icon": {
-        "light": "./assets/app-icon/ios-light.png",
-        "dark": "./assets/app-icon/ios-dark.png",
-        "tinted": "./assets/app-icon/ios-tinted.png"
+        "light": "./public/images/app-icon/ios-icon-default.png",
+        "dark": "./public/images/app-icon/ios-icon-dark.png",
+        "tinted": "./public/images/app-icon/ios-icon-monochrome.png"
       },
-      "bundleIdentifier": "com.abdullahalmaksud.recipeon"
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": [
+          "en",
+          "bn"
+        ]
+      }
     },
     "android": {
+      "package": "app.abdullahalmaksud.recipeon",
       "adaptiveIcon": {
-        "backgroundColor": "#F8FAF8",
-        "foregroundImage": "./assets/app-icon/adaptive-icon.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./public/images/app-icon/android-icon-foreground.png",
+        "monochromeImage": "./public/images/app-icon/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false,
-      "package": "com.abdullahalmaksud.recipeon",
-      "usesCleartextTraffic": true
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./public/images/app-icon/ios-icon-default.png"
     },
     "plugins": [
       "expo-router",
+      "expo-sqlite",
+      "expo-font",
       [
         "expo-splash-screen",
         {
           "backgroundColor": "#F8FAF8",
-          "image": "./assets/images/splash-icon.png",
+          "image": "./public/images/splash-icon.png",
           "imageWidth": 130,
           "resizeMode": "contain",
           "dark": {
             "backgroundColor": "#101712",
-            "image": "./assets/images/splash-icon-dark.png"
+            "image": "./public/images/splash-icon-dark.png"
           }
         }
       ],
-      "expo-sqlite"
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Recipeon uses your photos only to set recipe and profile pictures. The photo stays on this device."
+        }
+      ],
+      "@react-native-vector-icons/ionicons",
+      "@react-native-vector-icons/material-design-icons"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
     "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
       "eas": {
         "projectId": "a85c3d2f-d0db-432f-b9d0-de7e782df47a"
       }
