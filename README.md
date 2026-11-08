@@ -44,7 +44,6 @@ recipeon-monorepo/
 ├── admin-portal/        # Next.js 16 + Tailwind CSS 4 admin dashboard
 ├── landing-portal/      # Next.js 16 public showcase & marketing portal
 ├── server/              # Backend sync & catalog API service (Hono / MongoDB)
-├── assets/              # Centralized high-resolution recipe & ingredient imagery
 ├── .husky/              # Git hooks (pre-commit validation, commit-msg Commitlint)
 ├── commitlint.config.mjs# Conventional Commits rules configuration
 ├── package.json         # Root monorepo orchestrator and scripts
