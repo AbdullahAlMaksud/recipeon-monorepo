@@ -61,10 +61,78 @@ export interface LocalRecipeIngredient {
 export interface LocalSyncMetadata {
   key: string;
   lastCursor: string | null;
+  lastUpdatedSince: string | null;
   schemaVersion: number;
   bootstrapComplete: boolean;
   lastSyncAt: string | null;
+  imageBaseUrl: string | null;
   metadataJson: string | null;
+}
+
+export interface BundleRecipeIngredientRef {
+  ingredientId: string;
+  qtyBn: string;
+  optional: boolean;
+  staple: boolean;
+}
+
+export interface BundleRecipeDto {
+  id: string;
+  slug: string;
+  nameBn: string;
+  nameEn: string;
+  descriptionBn: string;
+  cookTimeMin: number;
+  servings: number;
+  difficulty: Difficulty;
+  sourceType: 'manual' | 'ai';
+  isVerified: boolean;
+  averageRating: number;
+  ratingCount: number;
+  image: string | null;
+  coverImages: string[];
+  ingredientRefs: BundleRecipeIngredientRef[];
+  stepsBn: string[];
+  tipsBn?: string;
+  videoUrl?: string;
+  nutrition?: Nutrition;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface BundleIngredientDto {
+  id: string;
+  slug: string;
+  nameBn: string;
+  nameEn: string;
+  category: Category;
+  image: string | null;
+  staple: boolean;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface BundleSyncMetadataDto {
+  serverTime: string;
+  schemaVersion: number;
+  totalRecipes: number;
+  totalIngredients: number;
+  isIncremental: boolean;
+}
+
+export interface BundleResponseData {
+  recipes: BundleRecipeDto[];
+  ingredients: BundleIngredientDto[];
+  deletedRecipeIds: string[];
+  deletedIngredientIds: string[];
+  metadata: BundleSyncMetadataDto;
+}
+
+export interface AppConfigData {
+  imageBaseUrl: string;
+  schemaVersion: number;
+  minAppVersion?: string;
+  serverTime: string;
 }
 
 /**

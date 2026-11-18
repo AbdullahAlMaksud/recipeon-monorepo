@@ -5,9 +5,9 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface V2RecipeIngredient {
   ingredientId: string;
-  ingredientSlug: string;
-  nameBn: string;
-  nameEn: string;
+  ingredientSlug?: string;
+  nameBn?: string;
+  nameEn?: string;
   qtyBn: string;
   optional: boolean;
   staple: boolean;
@@ -30,7 +30,7 @@ export interface V2Recipe {
   isVerified: boolean;
   averageRating: number;
   ratingCount: number;
-  image?: string;
+  image?: string | null;
   imageUrl?: string;
   coverImage?: string;
   coverImages: string[];
@@ -42,6 +42,73 @@ export interface V2Recipe {
   nutrition?: Nutrition;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string | null;
+}
+
+export interface BundleRecipeIngredientRef {
+  ingredientId: string;
+  qtyBn: string;
+  optional: boolean;
+  staple: boolean;
+}
+
+export interface BundleRecipe {
+  id: string;
+  slug: string;
+  nameBn: string;
+  nameEn: string;
+  descriptionBn: string;
+  cookTimeMin: number;
+  servings: number;
+  difficulty: Difficulty;
+  sourceType: SourceType;
+  isVerified: boolean;
+  averageRating: number;
+  ratingCount: number;
+  image: string | null;         // key only
+  coverImages: string[];        // key-only array
+  ingredientRefs: BundleRecipeIngredientRef[];
+  stepsBn: string[];
+  tipsBn?: string;
+  videoUrl?: string;
+  nutrition?: Nutrition;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface BundleIngredient {
+  id: string;
+  slug: string;
+  nameBn: string;
+  nameEn: string;
+  category: string;
+  image: string | null;         // key only
+  staple: boolean;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface BundleSyncMetadata {
+  serverTime: string;
+  schemaVersion: number;
+  totalRecipes: number;
+  totalIngredients: number;
+  isIncremental: boolean;
+}
+
+export interface BundleResponse {
+  recipes: BundleRecipe[];
+  ingredients: BundleIngredient[];
+  deletedRecipeIds: string[];
+  deletedIngredientIds: string[];
+  metadata: BundleSyncMetadata;
+}
+
+export interface AppConfig {
+  imageBaseUrl: string;
+  schemaVersion: number;
+  minAppVersion?: string;
+  serverTime: string;
 }
 
 export interface V2Ingredient {

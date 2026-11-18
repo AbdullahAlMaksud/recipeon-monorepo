@@ -4,6 +4,9 @@ import recipesRoutes from './routes/recipes.routes';
 import ingredientsRoutes from './routes/ingredients.routes';
 import ratingsRoutes from './routes/ratings.routes';
 import adminRecipesRoutes from './routes/admin-recipes.routes';
+import { getImageBaseUrl } from './utils/image';
+import { jsonSuccess } from './utils/response';
+import type { AppConfig } from './types';
 
 const v2App = new Hono();
 
@@ -14,6 +17,8 @@ v2App.get('/', (c) => {
     version: '2.0.0',
     description: 'Rannabanna (রান্নাবান্না) V2 Modular Mobile API',
     endpoints: {
+      config: '/api/v2/config',
+      syncBundle: '/api/v2/sync/bundle',
       syncBootstrap: '/api/v2/sync/bootstrap',
       syncChanges: '/api/v2/sync/changes?cursor={cursor}',
       recipes: '/api/v2/recipes',
@@ -25,6 +30,17 @@ v2App.get('/', (c) => {
       adminVerification: '/api/v2/admin/recipes/:id/verification',
     },
   });
+});
+
+// App Configuration endpoint
+v2App.get('/config', (c) => {
+  const config: AppConfig = {
+    imageBaseUrl: getImageBaseUrl(),
+    schemaVersion: 2,
+    minAppVersion: '1.0.0',
+    serverTime: new Date().toISOString(),
+  };
+  return jsonSuccess(c, config);
 });
 
 // Mount child routes under their dedicated namespaces

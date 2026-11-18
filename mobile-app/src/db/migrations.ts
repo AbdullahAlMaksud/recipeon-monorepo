@@ -32,6 +32,18 @@ export const MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    version: 3,
+    name: 'add_sync_bundle_and_dynamic_image_columns',
+    up: async (db: IDatabase) => {
+      try {
+        await db.execAsync(`ALTER TABLE sync_metadata ADD COLUMN last_updated_since TEXT;`);
+      } catch {}
+      try {
+        await db.execAsync(`ALTER TABLE sync_metadata ADD COLUMN image_base_url TEXT;`);
+      } catch {}
+    },
+  },
 ];
 
 /**

@@ -9,9 +9,11 @@ export const SCHEMA_V1_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS sync_metadata (
     key TEXT PRIMARY KEY,
     last_cursor TEXT,
+    last_updated_since TEXT,
     schema_version INTEGER NOT NULL DEFAULT 2,
     bootstrap_complete INTEGER NOT NULL DEFAULT 0,
     last_sync_at TEXT,
+    image_base_url TEXT,
     metadata_json TEXT
   );`,
 

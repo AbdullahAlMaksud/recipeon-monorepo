@@ -1,10 +1,15 @@
 import { ObjectId, type Collection, type Document } from 'mongodb';
-import { getRecipesCollection } from '../../../db';
+import { getDb, getRecipesCollection } from '../../../db';
 import { INGREDIENTS_BY_ID, RECIPES } from '../../../catalog';
 import { youtubeSearchUrl } from '../../../match';
 import type { RecipeListQuery } from '../validators/recipes.validator';
-import type { V2Recipe, V2RecipeIngredient } from '../types';
-import { deriveImageKey, resolveImageUrl } from '../utils/image';
+import type {
+  BundleRecipe,
+  BundleRecipeIngredientRef,
+  V2Recipe,
+  V2RecipeIngredient,
+} from '../types';
+import { deriveImageKey } from '../utils/image';
 
 export class RecipesRepository {
   private getCollection(): Collection<Document> | null {
@@ -12,15 +17,12 @@ export class RecipesRepository {
   }
 
   /**
-   * Safely normalize a raw DB or catalog recipe document into a typed V2Recipe
+   * Safely normalize a raw DB or catalog recipe document into a typed V2Recipe (key-only)
    */
   mapDocToV2Recipe(doc: any): V2Recipe {
     const id = doc.slug || doc.id || doc.recipeId || String(doc._id || '');
     const slug = doc.slug || doc.id || doc.recipeId || id;
     const cover = (Array.isArray(doc.coverImages) && doc.coverImages[0]) || doc.image || '';
-    const coverImages = Array.isArray(doc.coverImages) && doc.coverImages.length > 0
-      ? doc.coverImages
-      : cover ? [cover] : [];
 
     const isAi = Boolean(
       doc.sourceType === 'ai' ||
@@ -30,35 +32,20 @@ export class RecipesRepository {
       (typeof doc.id === 'string' && doc.id.startsWith('ai-')),
     );
 
-    // Derive relative image key and resolve runtime image URL
+    // Derive relative image key (key only, NO full URL)
     const rawRecipeImage = doc.image || cover;
-    const recipeImageKey = deriveImageKey(rawRecipeImage, slug, 'recipe') || rawRecipeImage || '';
-    const resolvedRecipeImageUrl = resolveImageUrl(recipeImageKey);
+    const imageKey = deriveImageKey(rawRecipeImage, slug, 'recipe') || (rawRecipeImage && !rawRecipeImage.includes('/OWNER/') ? rawRecipeImage : null);
 
-    const enrichedIngredients: V2RecipeIngredient[] = (doc.ingredients || []).map((i: any) => {
-      const ingSlug = i.ingredientSlug || i.itemId || '';
-      const ing =
-        INGREDIENTS_BY_ID.get(ingSlug) ||
-        INGREDIENTS_BY_ID.get(ingSlug.toLowerCase()) ||
-        (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId) : undefined) ||
-        (i.itemId ? INGREDIENTS_BY_ID.get(i.itemId.toLowerCase()) : undefined);
+    const coverKeys: string[] = Array.isArray(doc.coverImages) && doc.coverImages.length > 0
+      ? doc.coverImages.map((c: any) => deriveImageKey(c, slug, 'recipe') || c).filter(Boolean)
+      : imageKey ? [imageKey] : [];
 
-      const rawImg = i.image || i.imageUrl || ing?.image || '';
-      const ingKey = deriveImageKey(rawImg, ingSlug, ing?.category || 'ingredient') || rawImg;
-      const ingUrl = resolveImageUrl(ingKey);
-
-      return {
-        ingredientId: i.itemId || ingSlug,
-        ingredientSlug: ingSlug,
-        nameBn: i.nameBn || ing?.nameBn || ingSlug,
-        nameEn: ing?.nameEn || i.nameEn || '',
-        qtyBn: i.qtyBn || '',
-        optional: Boolean(i.optional),
-        staple: Boolean(ing?.staple || i.staple),
-        image: ingKey,
-        imageUrl: ingUrl,
-      };
-    });
+    const leanIngredients: V2RecipeIngredient[] = (doc.ingredients || []).map((i: any) => ({
+      ingredientId: i.ingredientId || i.itemId || i.ingredientSlug || '',
+      qtyBn: i.qtyBn || '',
+      optional: Boolean(i.optional),
+      staple: Boolean(i.staple),
+    }));
 
     const nowIso = new Date().toISOString();
     const createdAt = doc.createdAt
@@ -90,11 +77,9 @@ export class RecipesRepository {
       isVerified: Boolean(doc.isVerified),
       averageRating: typeof doc.averageRating === 'number' ? doc.averageRating : 0,
       ratingCount: typeof doc.ratingCount === 'number' ? Math.max(0, Math.floor(doc.ratingCount)) : 0,
-      image: recipeImageKey,
-      imageUrl: resolvedRecipeImageUrl,
-      coverImage: resolvedRecipeImageUrl || cover,
-      coverImages: coverImages.length > 0 ? coverImages : (resolvedRecipeImageUrl ? [resolvedRecipeImageUrl] : []),
-      ingredients: enrichedIngredients,
+      image: imageKey,
+      coverImages: coverKeys,
+      ingredients: leanIngredients,
       stepsBn: Array.isArray(doc.stepsBn) ? doc.stepsBn : [],
       tipsBn: doc.tipsBn || '',
       videoQuery,
@@ -102,6 +87,84 @@ export class RecipesRepository {
       nutrition: doc.nutrition,
       createdAt,
       updatedAt,
+      deletedAt: doc.deletedAt
+        ? doc.deletedAt instanceof Date
+          ? doc.deletedAt.toISOString()
+          : String(doc.deletedAt)
+        : null,
+    };
+  }
+
+  /**
+   * Normalize document into clean BundleRecipe for sync bundle
+   */
+  mapDocToBundleRecipe(doc: any): BundleRecipe {
+    const id = doc.slug || doc.id || doc.recipeId || String(doc._id || '');
+    const slug = doc.slug || doc.id || doc.recipeId || id;
+    const cover = (Array.isArray(doc.coverImages) && doc.coverImages[0]) || doc.image || '';
+
+    const isAi = Boolean(
+      doc.sourceType === 'ai' ||
+      doc.source === 'ai' ||
+      doc.isAi === true ||
+      (typeof doc.recipeId === 'string' && doc.recipeId.startsWith('ai-')) ||
+      (typeof doc.id === 'string' && doc.id.startsWith('ai-')),
+    );
+
+    const rawRecipeImage = doc.image || cover;
+    const imageKey = deriveImageKey(rawRecipeImage, slug, 'recipe') || (rawRecipeImage && !rawRecipeImage.includes('/OWNER/') ? rawRecipeImage : null);
+
+    const coverKeys: string[] = Array.isArray(doc.coverImages) && doc.coverImages.length > 0
+      ? doc.coverImages.map((c: any) => deriveImageKey(c, slug, 'recipe') || c).filter(Boolean)
+      : imageKey ? [imageKey] : [];
+
+    const ingredientRefs: BundleRecipeIngredientRef[] = (doc.ingredients || []).map((i: any) => ({
+      ingredientId: i.ingredientId || i.itemId || i.ingredientSlug || '',
+      qtyBn: i.qtyBn || '',
+      optional: Boolean(i.optional),
+      staple: Boolean(i.staple),
+    }));
+
+    const nowIso = new Date().toISOString();
+    const updatedAt = doc.updatedAt
+      ? doc.updatedAt instanceof Date
+        ? doc.updatedAt.toISOString()
+        : String(doc.updatedAt)
+      : doc.createdAt
+        ? doc.createdAt instanceof Date
+          ? doc.createdAt.toISOString()
+          : String(doc.createdAt)
+        : nowIso;
+
+    const videoQuery = doc.videoQuery || `${doc.nameBn} রেসিপি`;
+    const videoUrl = doc.videoUrl || youtubeSearchUrl(videoQuery);
+
+    return {
+      id,
+      slug,
+      nameBn: doc.nameBn,
+      nameEn: doc.nameEn || '',
+      descriptionBn: doc.descriptionBn || '',
+      cookTimeMin: Number(doc.cookTimeMin) || 30,
+      servings: Number(doc.servings) || 2,
+      difficulty: doc.difficulty || 'medium',
+      sourceType: doc.sourceType === 'ai' || isAi ? 'ai' : 'manual',
+      isVerified: Boolean(doc.isVerified),
+      averageRating: typeof doc.averageRating === 'number' ? doc.averageRating : 0,
+      ratingCount: typeof doc.ratingCount === 'number' ? Math.max(0, Math.floor(doc.ratingCount)) : 0,
+      image: imageKey,
+      coverImages: coverKeys,
+      ingredientRefs,
+      stepsBn: Array.isArray(doc.stepsBn) ? doc.stepsBn : [],
+      tipsBn: doc.tipsBn || undefined,
+      videoUrl,
+      nutrition: doc.nutrition,
+      updatedAt,
+      deletedAt: doc.deletedAt
+        ? doc.deletedAt instanceof Date
+          ? doc.deletedAt.toISOString()
+          : String(doc.deletedAt)
+        : null,
     };
   }
 
@@ -177,6 +240,7 @@ export class RecipesRepository {
 
         if (selectedIngredients.length > 0) {
           filter.$or = [
+            { 'ingredients.ingredientId': { $in: selectedIngredients } },
             { 'ingredients.ingredientSlug': { $in: selectedIngredients } },
             { 'ingredients.itemId': { $in: selectedIngredients } },
           ];
@@ -239,7 +303,9 @@ export class RecipesRepository {
     if (selectedSet.size > 0) {
       list = list.filter((r) =>
         r.ingredients.some(
-          (i) => selectedSet.has(i.ingredientId.toLowerCase()) || selectedSet.has(i.ingredientSlug.toLowerCase()),
+          (i) =>
+            selectedSet.has(i.ingredientId.toLowerCase()) ||
+            Boolean(i.ingredientSlug && selectedSet.has(i.ingredientSlug.toLowerCase())),
         ),
       );
     }
@@ -424,6 +490,76 @@ export class RecipesRepository {
     // In-memory fallback
     RECIPES.push(newDoc as any);
     return this.mapDocToV2Recipe(newDoc);
+  }
+
+  /**
+   * Get recipes for bundle sync (full or incremental)
+   */
+  async getBundleRecipes(updatedSince?: Date): Promise<BundleRecipe[]> {
+    const col = this.getCollection();
+    if (col) {
+      try {
+        const filter: Record<string, any> = {};
+        if (updatedSince) {
+          filter.$or = [
+            { updatedAt: { $gte: updatedSince } },
+            { createdAt: { $gte: updatedSince } },
+          ];
+        }
+        const docs = await col.find(filter).toArray();
+        if (docs.length > 0 || updatedSince) {
+          return docs.map((doc) => this.mapDocToBundleRecipe(doc));
+        }
+      } catch (err) {
+        console.warn('[RecipesRepository] getBundleRecipes error:', (err as Error).message);
+      }
+    }
+
+    let list = RECIPES.map((r) => this.mapDocToBundleRecipe(r));
+    if (updatedSince) {
+      list = list.filter((r) => new Date(r.updatedAt).getTime() >= updatedSince.getTime());
+    }
+    return list;
+  }
+
+  /**
+   * Get deleted recipe IDs since timestamp
+   */
+  async getDeletedRecipeIds(updatedSince?: Date): Promise<string[]> {
+    if (!updatedSince) return [];
+    const db = getDb();
+    const ids = new Set<string>();
+
+    if (db) {
+      try {
+        const changesCol = db.collection('sync_changes');
+        const docs = await changesCol
+          .find({
+            entityType: 'recipe',
+            operation: 'delete',
+            timestamp: { $gte: updatedSince },
+          })
+          .toArray();
+        for (const d of docs) {
+          if (d.entityId) ids.add(String(d.entityId));
+        }
+      } catch {}
+
+      try {
+        const col = this.getCollection();
+        if (col) {
+          const tombstones = await col
+            .find({ deletedAt: { $gte: updatedSince } })
+            .project({ slug: 1, id: 1 })
+            .toArray();
+          for (const d of tombstones) {
+            ids.add(d.slug || d.id || String(d._id));
+          }
+        }
+      } catch {}
+    }
+
+    return Array.from(ids).slice(0, 500);
   }
 
   /**

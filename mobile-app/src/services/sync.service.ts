@@ -3,6 +3,10 @@ import {
   ingredientsRepository,
   recipesRepository,
   syncMetadataRepository,
+  type AppConfigData,
+  type BundleIngredientDto,
+  type BundleRecipeDto,
+  type BundleResponseData,
   type LocalIngredient,
   type LocalRecipe,
   type LocalRecipeIngredient,
@@ -12,7 +16,7 @@ import {
   type V2RecipeDto,
 } from '@/db';
 import { apiClient, ApiError } from './api-client';
-import { imageService } from './image.service';
+import { imageService, setDynamicImageBaseUrl } from './image.service';
 import { ratingsService } from './ratings.service';
 
 export type SyncState = 'idle' | 'syncing' | 'error' | 'success';
@@ -126,6 +130,82 @@ export function mapV2IngredientToLocal(dto: V2IngredientDto): LocalIngredient {
     emoji: dto.emoji || undefined,
     staple: Boolean(dto.staple),
     createdAt: dto.createdAt || new Date().toISOString(),
+    updatedAt: dto.updatedAt || new Date().toISOString(),
+    deletedAt: dto.deletedAt || null,
+  };
+}
+
+/**
+ * Map Bundle Recipe DTO to Local SQLite recipe model
+ */
+export function mapBundleRecipeToLocal(dto: BundleRecipeDto): {
+  recipe: LocalRecipe;
+  ingredients: LocalRecipeIngredient[];
+} {
+  const id = String(dto.slug || dto.id || '');
+  const slug = String(dto.slug || dto.id || id);
+  const imageKey = extractImageKey(dto.image) || undefined;
+
+  const coverList: string[] = Array.isArray(dto.coverImages)
+    ? dto.coverImages.map((c) => extractImageKey(c) || c)
+    : imageKey
+      ? [imageKey]
+      : [];
+
+  const recipe: LocalRecipe = {
+    id,
+    slug,
+    nameBn: dto.nameBn,
+    nameEn: dto.nameEn || undefined,
+    descriptionBn: dto.descriptionBn || '',
+    cookTimeMin: Number(dto.cookTimeMin) || 30,
+    servings: Number(dto.servings) || 2,
+    difficulty: dto.difficulty || 'medium',
+    sourceType: dto.sourceType === 'ai' ? 'ai' : 'manual',
+    isVerified: Boolean(dto.isVerified),
+    averageRating: Number(dto.averageRating) || 0,
+    ratingCount: Number(dto.ratingCount) || 0,
+    image: imageKey,
+    coverImages: coverList,
+    stepsBn: Array.isArray(dto.stepsBn) ? dto.stepsBn : [],
+    tipsBn: dto.tipsBn || undefined,
+    videoUrl: dto.videoUrl || undefined,
+    nutrition: dto.nutrition,
+    createdAt: dto.updatedAt || new Date().toISOString(),
+    updatedAt: dto.updatedAt || new Date().toISOString(),
+    deletedAt: dto.deletedAt || null,
+  };
+
+  const ingredients: LocalRecipeIngredient[] = Array.isArray(dto.ingredientRefs)
+    ? dto.ingredientRefs.map((ref) => ({
+        recipeId: id,
+        ingredientId: String(ref.ingredientId),
+        qtyBn: ref.qtyBn || '',
+        optional: Boolean(ref.optional),
+        staple: Boolean(ref.staple),
+      }))
+    : [];
+
+  return { recipe, ingredients };
+}
+
+/**
+ * Map Bundle Ingredient DTO to Local SQLite ingredient model
+ */
+export function mapBundleIngredientToLocal(dto: BundleIngredientDto): LocalIngredient {
+  const id = String(dto.slug || dto.id || '');
+  const slug = String(dto.slug || dto.id || id);
+  const imageKey = extractImageKey(dto.image) || undefined;
+
+  return {
+    id,
+    slug,
+    nameBn: dto.nameBn,
+    nameEn: dto.nameEn || '',
+    category: dto.category,
+    image: imageKey,
+    staple: Boolean(dto.staple),
+    createdAt: dto.updatedAt || new Date().toISOString(),
     updatedAt: dto.updatedAt || new Date().toISOString(),
     deletedAt: dto.deletedAt || null,
   };
@@ -300,17 +380,22 @@ export class SyncService {
     this.activeSyncPromise = (async () => {
       try {
         const meta = await syncMetadataRepository.getMetadata();
+        const isIncremental =
+          !options?.full &&
+          meta.bootstrapComplete &&
+          Boolean(meta.lastUpdatedSince || meta.lastCursor);
 
-        if (options?.full || !meta.bootstrapComplete || !meta.lastCursor) {
+        try {
+          await this.runBundle(isIncremental);
+        } catch (bundleErr) {
           if (__DEV__) {
-            console.log('[sync.service] Full bootstrap requested. Starting full bootstrap...');
+            console.warn('[sync.service] Bundle sync attempt encountered error, attempting fallback:', bundleErr);
           }
-          await this.runBootstrap();
-        } else {
-          if (__DEV__) {
-            console.log(`[sync.service] Incremental sync from cursor: ${meta.lastCursor.slice(0, 16)}...`);
+          if (options?.full || !meta.bootstrapComplete || !meta.lastCursor) {
+            await this.runBootstrap();
+          } else {
+            await this.runIncrementalSync(meta.lastCursor);
           }
-          await this.runIncrementalSync(meta.lastCursor);
         }
 
         // Sync any pending offline ratings
@@ -346,6 +431,118 @@ export class SyncService {
     })();
 
     return this.activeSyncPromise;
+  }
+
+  /**
+   * Unified Single-Request Bundle Sync (Phase 2.3)
+   * Fetches /config then /sync/bundle in a single gzip request,
+   * applying batch upserts and tombstones in a single SQLite transaction.
+   */
+  async runBundle(isIncremental = false): Promise<void> {
+    const db = await getDatabase();
+
+    // Step 1: Fetch config (imageBaseUrl, schemaVersion)
+    this.notify({ progress: 5, stage: 'checking', message: 'সার্ভার কনফিগ নেওয়া হচ্ছে...' });
+    let imageBaseUrl: string | undefined;
+    let schemaVersion = 2;
+
+    try {
+      const configRes = await apiClient.get<{ success: boolean; data: AppConfigData }>('/api/v2/config');
+      if (configRes.data?.success && configRes.data.data) {
+        imageBaseUrl = configRes.data.data.imageBaseUrl;
+        schemaVersion = configRes.data.data.schemaVersion;
+      }
+    } catch (err) {
+      if (__DEV__) {
+        console.warn('[sync.service] Config fetch non-fatal notice:', err);
+      }
+    }
+
+    if (imageBaseUrl) {
+      setDynamicImageBaseUrl(imageBaseUrl);
+      await syncMetadataRepository.updateImageBaseUrl(imageBaseUrl, db);
+    }
+
+    // Step 2: Check schemaVersion — if changed, force full re-sync
+    const meta = await syncMetadataRepository.getMetadata(db);
+    const needsFullSync =
+      !isIncremental ||
+      !meta.bootstrapComplete ||
+      schemaVersion !== meta.schemaVersion ||
+      !meta.lastUpdatedSince;
+
+    const url = needsFullSync
+      ? '/api/v2/sync/bundle'
+      : `/api/v2/sync/bundle?updatedSince=${encodeURIComponent(meta.lastUpdatedSince!)}`;
+
+    // Step 3: Download bundle
+    this.notify({ progress: 20, stage: 'downloading', message: 'রেসিপি ও উপকরণ ডাউনলোড হচ্ছে...' });
+    const res = await apiClient.get<{ success: boolean; data: BundleResponseData }>(url, {
+      timeoutMs: 60000,
+    });
+
+    if (!res.data?.success || !res.data.data) {
+      throw new Error('সার্ভার থেকে সঠিক বান্ডল ডেটা পাওয়া যায়নি');
+    }
+
+    const { recipes, ingredients, deletedRecipeIds, deletedIngredientIds, metadata } = res.data.data;
+
+    // Step 4: Batch upsert in SQLite
+    this.notify({
+      progress: 70,
+      stage: 'saving',
+      message: `${ingredients.length}টি উপকরণ সংরক্ষণ হচ্ছে...`,
+    });
+
+    if (ingredients.length > 0) {
+      await ingredientsRepository.batchUpsertIngredients(
+        ingredients.map(mapBundleIngredientToLocal),
+        db,
+      );
+    }
+
+    this.notify({
+      progress: 85,
+      stage: 'saving',
+      message: `${recipes.length}টি রেসিপি সংরক্ষণ হচ্ছে...`,
+    });
+
+    if (recipes.length > 0) {
+      await recipesRepository.batchUpsertRecipes(
+        recipes.map(mapBundleRecipeToLocal),
+        db,
+      );
+    }
+
+    // Apply tombstones
+    if (Array.isArray(deletedRecipeIds)) {
+      for (const id of deletedRecipeIds) {
+        await recipesRepository.deleteRecipe(id, db);
+      }
+    }
+    if (Array.isArray(deletedIngredientIds)) {
+      for (const id of deletedIngredientIds) {
+        await ingredientsRepository.deleteIngredient(id, db);
+      }
+    }
+
+    // Save sync metadata
+    await syncMetadataRepository.markBootstrapComplete(
+      {
+        lastUpdatedSince: metadata.serverTime,
+        schemaVersion: metadata.schemaVersion,
+      },
+      undefined,
+      db,
+    );
+
+    // Step 5: Background image pre-cache
+    const imageKeys = ingredients
+      .map((i) => i.image)
+      .filter((k): k is string => Boolean(k));
+    if (imageKeys.length > 0) {
+      imageService.cachePriorityIngredients(imageKeys).catch(() => {});
+    }
   }
 
   /**

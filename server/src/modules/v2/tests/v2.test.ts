@@ -6,7 +6,7 @@ import { syncRepository } from '../repositories/sync.repository';
 import { decodeCursor, encodeCursor, MAX_CURSOR_AGE_MS } from '../utils/cursor';
 import { validateImageKey, resolveImageUrl, deriveImageKey, DEFAULT_IMAGE_BASE_URL } from '../utils/image';
 import { runV2Migration } from '../services/migration.service';
-import { saveAiRecipes } from '../../../db';
+import { getDb, saveAiRecipes } from '../../../db';
 
 let passed = 0;
 let total = 0;
@@ -152,7 +152,7 @@ export async function runV2Tests() {
     assert.ok(jsonUnverified.data.every((r: any) => r.isVerified === false));
   });
 
-  await test('V2: GET /api/v2/recipes/:id returns single recipe with enriched ingredients', async () => {
+  await test('V2: GET /api/v2/recipes/:id returns single recipe with lean ingredient references', async () => {
     const res = await req('/api/v2/recipes/dimer-jhol');
     assert.equal(res.status, 200);
     const json = await res.json() as any;
@@ -163,9 +163,9 @@ export async function runV2Tests() {
 
     const egg = json.data.ingredients.find((i: any) => i.ingredientId === 'egg');
     assert.ok(egg, 'Egg ingredient relation must be present');
-    assert.equal(egg.nameBn, 'ডিম');
     assert.ok('optional' in egg);
     assert.ok('staple' in egg);
+    assert.ok('qtyBn' in egg);
   });
 
   await test('V2: GET /api/v2/recipes/:id returns 404 for unknown recipe', async () => {
@@ -222,6 +222,13 @@ export async function runV2Tests() {
   // --------------------------------------------------------------------------
   await test('V2: PUT /api/v2/recipes/:id/ratings/me submits rating and updates aggregates safely', async () => {
     ratingsRepository.clearInMemory();
+    const db = getDb();
+    if (db) {
+      try {
+        await db.collection('ratings').deleteMany({ recipeId: 'dimer-jhol' });
+        await recipesRepository.updateRatingAggregate('dimer-jhol', 0, 0);
+      } catch {}
+    }
 
     const device1 = 'device-uuid-aaaa-1111';
     const res1 = await req('/api/v2/recipes/dimer-jhol/ratings/me', {
@@ -629,20 +636,19 @@ export async function runV2Tests() {
     assert.equal(resolveImageUrl(undefined), undefined);
   });
 
-  await test('V2 Image: API responses expose relative image key and computed imageUrl', async () => {
+  await test('V2 Image: API responses expose relative image key without server URL resolution', async () => {
     const res = await req('/api/v2/recipes/dimer-jhol');
     assert.equal(res.status, 200);
     const json = await res.json() as any;
     assert.ok(json.data.image);
     assert.ok(json.data.image.startsWith('/image/'));
-    assert.ok(json.data.imageUrl);
-    assert.ok(json.data.imageUrl.startsWith('https://raw.githubusercontent.com/'));
+    assert.ok(Array.isArray(json.data.coverImages));
+    assert.equal(json.data.imageUrl, undefined);
 
-    // Check ingredients inside recipe also have image key and computed imageUrl
+    // Check ingredients inside recipe are lean refs
     const egg = json.data.ingredients.find((i: any) => i.ingredientId === 'egg');
     assert.ok(egg);
-    assert.ok(egg.image.startsWith('/image/'));
-    assert.ok(egg.imageUrl.startsWith('https://raw.githubusercontent.com/'));
+    assert.equal(egg.ingredientId, 'egg');
   });
 
   await test('V2 Image: MongoDB documents store relative image keys, not complete URLs', async () => {
@@ -759,7 +765,50 @@ export async function runV2Tests() {
     assert.equal(normalized.averageRating, 0);
     assert.equal(normalized.ratingCount, 0);
     assert.equal(normalized.image, '/image/recipe/egg-curry.png');
-    assert.ok(normalized.imageUrl);
+    assert.equal(normalized.imageUrl, undefined);
+  });
+
+  await test('V2 Config: GET /api/v2/config returns imageBaseUrl and schemaVersion', async () => {
+    const res = await req('/api/v2/config');
+    assert.equal(res.status, 200);
+    const json = (await res.json()) as any;
+    assert.equal(json.success, true);
+    assert.ok(json.data.imageBaseUrl);
+    assert.equal(json.data.schemaVersion, 2);
+    assert.ok(json.data.serverTime);
+  });
+
+  await test('V2 Sync Bundle: GET /api/v2/sync/bundle returns full lean bundle without resolved URLs', async () => {
+    const res = await req('/api/v2/sync/bundle');
+    assert.equal(res.status, 200);
+    const json = (await res.json()) as any;
+    assert.equal(json.success, true);
+    assert.ok(Array.isArray(json.data.recipes));
+    assert.ok(Array.isArray(json.data.ingredients));
+    assert.ok(json.data.recipes.length > 0);
+    assert.ok(json.data.ingredients.length > 0);
+    assert.equal(json.data.metadata.isIncremental, false);
+    assert.equal(json.data.metadata.schemaVersion, 2);
+
+    const firstRecipe = json.data.recipes[0];
+    assert.ok(firstRecipe.id);
+    assert.ok(firstRecipe.image === null || firstRecipe.image.startsWith('/image/'));
+    assert.equal(firstRecipe.imageUrl, undefined);
+    assert.ok(Array.isArray(firstRecipe.ingredientRefs));
+    if (firstRecipe.ingredientRefs.length > 0) {
+      assert.ok(firstRecipe.ingredientRefs[0].ingredientId);
+      assert.equal((firstRecipe.ingredientRefs[0] as any).nameBn, undefined);
+    }
+  });
+
+  await test('V2 Sync Bundle: GET /api/v2/sync/bundle with updatedSince returns incremental response', async () => {
+    const futureDate = new Date(Date.now() + 100000).toISOString();
+    const res = await req(`/api/v2/sync/bundle?updatedSince=${encodeURIComponent(futureDate)}`);
+    assert.equal(res.status, 200);
+    const json = (await res.json()) as any;
+    assert.equal(json.success, true);
+    assert.equal(json.data.metadata.isIncremental, true);
+    assert.equal(json.data.recipes.length, 0);
   });
 
   console.log(`\nAll ${passed} V2 tests passed!\n`);

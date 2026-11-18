@@ -12,6 +12,27 @@ mock.module('react-native', () => ({
   },
 }));
 
+mock.module('expo-constants', () => ({
+  default: {
+    expoConfig: {
+      extra: {
+        apiUrl: 'http://localhost:3000',
+      },
+    },
+  },
+}));
+
+mock.module('expo-modules-core', () => ({
+  EventEmitter: class EventEmitter {
+    addListener() { return { remove: () => {} }; }
+    removeListener() {}
+    emit() {}
+  },
+  NativeModulesProxy: {},
+  requireNativeModule: () => ({}),
+  requireOptionalNativeModule: () => null,
+}));
+
 mock.module('expo-file-system/legacy', () => ({
   documentDirectory: '/data/user/0/com.patil/files/',
   getInfoAsync: async (uri: string) => ({ exists: false, isDirectory: false }),

@@ -13,7 +13,7 @@
  *     category/ (fish.png, vegetable.png)
  */
 
-export const DEFAULT_IMAGE_BASE_URL = 'https://raw.githubusercontent.com/OWNER/rannabanna-assets/main';
+export const DEFAULT_IMAGE_BASE_URL = 'https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo/main';
 
 /**
  * Get configured image base URL (GitHub Raw or public object storage like Cloudflare R2)

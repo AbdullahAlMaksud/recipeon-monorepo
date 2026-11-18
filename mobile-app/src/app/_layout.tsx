@@ -40,9 +40,9 @@ import { UnistylesRuntime, useUnistyles } from 'react-native-unistyles';
 import { AnimatedSplashScreen } from '@/components/splash-screen';
 import { SyncProgressModal } from '@/components/sync-progress-modal';
 import { WelcomeSyncScreen } from '@/components/welcome-sync-screen';
-import { getDatabase } from '@/db';
+import { getDatabase, syncMetadataRepository } from '@/db';
 import { initializeLanguage } from '@/lib/i18n';
-import { syncService, useSync } from '@/services';
+import { setDynamicImageBaseUrl, syncService, useSync } from '@/services';
 import { useFavorites } from '@/store/favorites';
 import { applyFontPreset, applyThemePreference, useSettings } from '@/store/settings';
 
@@ -111,11 +111,20 @@ function RootLayoutContent() {
 
   useEffect(() => {
     initializeLanguage();
-    // Initialize local SQLite database, load saved recipes, and check daily sync
+    // Initialize local SQLite database, configure dynamic image base, and sync
     getDatabase()
       .then(async () => {
+        const meta = await syncMetadataRepository.getMetadata();
+        if (meta.imageBaseUrl) {
+          setDynamicImageBaseUrl(meta.imageBaseUrl);
+        }
         useFavorites.getState().loadFromDatabase().catch(() => {});
-        await syncService.checkAndRunDailySync().catch(() => {});
+
+        if (!meta.bootstrapComplete) {
+          await syncService.sync({ force: true, full: true }).catch(() => {});
+        } else {
+          await syncService.checkAndRunDailySync().catch(() => {});
+        }
       })
       .catch((err) => {
         if (__DEV__) {

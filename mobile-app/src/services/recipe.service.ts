@@ -60,9 +60,9 @@ export const mapApiRecipe = (r: any, defaultSource: 'catalog' | 'ai'): Suggested
 };
 
 /**
- * Map local SQLite recipe and ingredients to UI SuggestedRecipe
+ * Map local SQLite recipe and ingredients to UI SuggestedRecipe with async ingredient join
  */
-export const mapLocalRecipeToSuggested = (
+export const mapLocalRecipeToSuggested = async (
   recipe: LocalRecipe,
   ingredients: LocalRecipeIngredient[],
   options?: {
@@ -70,30 +70,33 @@ export const mapLocalRecipeToSuggested = (
     haveIds?: string[];
     missingIds?: string[];
   },
-): SuggestedRecipe => {
+): Promise<SuggestedRecipe> => {
   const isAi = recipe.sourceType === 'ai';
   const { primary: resolvedCover, all: resolvedCovers } = getRecipeCoverUrls(
     recipe.image,
     recipe.coverImages,
   );
 
-  const mappedIngredients = ingredients.map((ing) => {
-    const img = getIngredientPhotoUrl(ing.ingredientId);
-    const isHave = options?.haveIds ? options.haveIds.includes(ing.ingredientId) : true;
+  const mappedIngredients = await Promise.all(
+    ingredients.map(async (ing) => {
+      const ingMeta = await ingredientsRepository.getIngredientById(ing.ingredientId);
+      const photo = getIngredientPhotoUrl(ing.ingredientId, ingMeta?.image);
+      const isHave = options?.haveIds ? options.haveIds.includes(ing.ingredientId) : true;
 
-    return {
-      ingredientSlug: ing.ingredientId,
-      itemId: ing.ingredientId,
-      nameBn: ing.ingredientId,
-      nameEn: ing.ingredientId,
-      image: img,
-      imageUrl: img,
-      qtyBn: ing.qtyBn || '',
-      optional: ing.optional,
-      staple: ing.staple,
-      status: ing.staple ? 'staple' : isHave ? 'have' : 'missing',
-    };
-  });
+      return {
+        ingredientSlug: ing.ingredientId,
+        itemId: ing.ingredientId,
+        nameBn: ingMeta?.nameBn || ing.ingredientId,
+        nameEn: ingMeta?.nameEn || '',
+        image: photo,
+        imageUrl: photo,
+        qtyBn: ing.qtyBn || '',
+        optional: ing.optional,
+        staple: ing.staple,
+        status: (ing.staple ? 'staple' : isHave ? 'have' : 'missing') as 'staple' | 'have' | 'missing',
+      };
+    }),
+  );
 
   return {
     _id: recipe.id,
@@ -112,7 +115,7 @@ export const mapLocalRecipeToSuggested = (
     difficulty: recipe.difficulty,
     coverImages: resolvedCovers.length > 0 ? resolvedCovers : resolvedCover ? [resolvedCover] : [],
     image: resolvedCover || (resolvedCovers[0] ?? ''),
-    ingredients: mappedIngredients as any,
+    ingredients: mappedIngredients,
     stepsBn: recipe.stepsBn,
     tipsBn: recipe.tipsBn,
     videoUrl: recipe.videoUrl || '',
@@ -134,33 +137,7 @@ export const fetchRecipeById = async (id: string): Promise<SuggestedRecipe | nul
     // 1. Try local SQLite database first
     const local = await recipesRepository.getRecipeById(id);
     if (local) {
-      // Also look up ingredients to enrich names/images if available
-      const enrichedIngredients = await Promise.all(
-        local.ingredients.map(async (ing) => {
-          const ingMeta = await ingredientsRepository.getIngredientById(ing.ingredientId);
-          return {
-            ...ing,
-            nameBn: ingMeta?.nameBn || ing.ingredientId,
-            nameEn: ingMeta?.nameEn || ing.ingredientId,
-            image: getIngredientPhotoUrl(ing.ingredientId, ingMeta?.image),
-          };
-        }),
-      );
-
-      const result = mapLocalRecipeToSuggested(local, local.ingredients);
-      result.ingredients = enrichedIngredients.map((i) => ({
-        ingredientSlug: i.ingredientId,
-        itemId: i.ingredientId,
-        nameBn: i.nameBn,
-        nameEn: i.nameEn,
-        image: i.image,
-        imageUrl: i.image,
-        qtyBn: i.qtyBn,
-        optional: i.optional,
-        staple: i.staple,
-        status: i.staple ? 'staple' : 'have',
-      }));
-      return result;
+      return await mapLocalRecipeToSuggested(local, local.ingredients);
     }
 
     // 2. Fall back to live server API
@@ -203,38 +180,15 @@ export const fetchCatalogSuggestions = async (items: string[]): Promise<Suggeste
     const localMatches = await recipesRepository.filterByIngredients(items, 0);
 
     if (localMatches.length > 0) {
-      // Enrich ingredient labels and photos from local ingredients table
-      const enriched = await Promise.all(
-        localMatches.map(async (match) => {
-          const suggested = mapLocalRecipeToSuggested(match.recipe, match.ingredients, {
+      return await Promise.all(
+        localMatches.map((match) =>
+          mapLocalRecipeToSuggested(match.recipe, match.ingredients, {
             matchPercent: match.matchPercent,
             haveIds: match.haveIds,
             missingIds: match.missingIds,
-          });
-
-          // Enrich ingredient details
-          const enrichedIngs = await Promise.all(
-            suggested.ingredients.map(async (ing) => {
-              const slug = ing.ingredientSlug || ing.itemId || '';
-              const ingMeta = await ingredientsRepository.getIngredientById(slug);
-              const photo = getIngredientPhotoUrl(slug, ingMeta?.image || ing.image);
-
-              return {
-                ...ing,
-                nameBn: ingMeta?.nameBn || ing.nameBn,
-                nameEn: ingMeta?.nameEn || ing.nameEn,
-                image: photo,
-                imageUrl: photo,
-              };
-            }),
-          );
-
-          suggested.ingredients = enrichedIngs;
-          return suggested;
-        }),
+          }),
+        ),
       );
-
-      return enriched;
     }
 
     // 2. If SQLite returned no matches (e.g. database not yet bootstrapped), fall back to server API

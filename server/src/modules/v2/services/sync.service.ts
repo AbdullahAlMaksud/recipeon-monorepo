@@ -4,6 +4,7 @@ import { syncRepository } from '../repositories/sync.repository';
 import { decodeCursor, encodeCursor } from '../utils/cursor';
 import type {
   BootstrapResponse,
+  BundleResponse,
   ChangesResponse,
   V2Pagination,
   V2RecipeIngredientRelation,
@@ -31,7 +32,7 @@ export class SyncService {
       for (const ing of r.ingredients) {
         recipeIngredients.push({
           recipeId: r.id,
-          ingredientId: ing.ingredientId || ing.ingredientSlug,
+          ingredientId: ing.ingredientId || ing.ingredientSlug || '',
           qtyBn: ing.qtyBn,
           optional: ing.optional,
           staple: ing.staple,
@@ -131,6 +132,52 @@ export class SyncService {
         nextCursor,
         hasMore,
         serverTime: new Date().toISOString(),
+      },
+    };
+  }
+
+  /**
+   * Unified, production-grade sync bundle (full or incremental)
+   */
+  async getBundle(updatedSinceStr?: string, schemaVersionParam?: number): Promise<BundleResponse> {
+    const CURRENT_SCHEMA_VERSION = 2;
+    let updatedSince: Date | undefined;
+
+    // Check schemaVersion: if client provides schemaVersion !== 2, force full sync
+    const forceFullSync = schemaVersionParam !== undefined && schemaVersionParam !== CURRENT_SCHEMA_VERSION;
+
+    if (!forceFullSync && updatedSinceStr) {
+      const parsed = new Date(updatedSinceStr);
+      if (!isNaN(parsed.getTime())) {
+        updatedSince = parsed;
+      }
+    }
+
+    const isIncremental = Boolean(updatedSince);
+
+    const [recipes, ingredients, deletedRecipeIds, deletedIngredientIds, allRecipes, allIngredients] = await Promise.all([
+      recipesRepository.getBundleRecipes(updatedSince),
+      ingredientsRepository.getBundleIngredients(updatedSince),
+      recipesRepository.getDeletedRecipeIds(updatedSince),
+      ingredientsRepository.getDeletedIngredientIds(updatedSince),
+      isIncremental ? recipesRepository.getBundleRecipes() : Promise.resolve([]),
+      isIncremental ? ingredientsRepository.getBundleIngredients() : Promise.resolve([]),
+    ]);
+
+    const totalRecipes = isIncremental ? allRecipes.length : recipes.length;
+    const totalIngredients = isIncremental ? allIngredients.length : ingredients.length;
+
+    return {
+      recipes,
+      ingredients,
+      deletedRecipeIds,
+      deletedIngredientIds,
+      metadata: {
+        serverTime: new Date().toISOString(),
+        schemaVersion: CURRENT_SCHEMA_VERSION,
+        totalRecipes,
+        totalIngredients,
+        isIncremental,
       },
     };
   }

@@ -325,4 +325,113 @@ describe('Bootstrap and Incremental Synchronization', () => {
       apiClient.get = originalGet;
     }
   });
+
+  it('downloads single-request sync bundle and commits into SQLite transactionally', async () => {
+    const originalGet = apiClient.get;
+    let configCalled = false;
+    let bundleUrlCalled = '';
+
+    apiClient.get = (async (path: string) => {
+      if (path === '/api/v2/config') {
+        configCalled = true;
+        return {
+          data: {
+            success: true,
+            data: {
+              imageBaseUrl: 'https://cdn.example.com/assets',
+              schemaVersion: 2,
+              minAppVersion: '1.0.0',
+              serverTime: '2026-11-09T18:00:00.000Z',
+            },
+          },
+        };
+      }
+      if (path.includes('/api/v2/sync/bundle')) {
+        bundleUrlCalled = path;
+        return {
+          data: {
+            success: true,
+            data: {
+              recipes: [
+                {
+                  id: 'bundle-dimer-jhol',
+                  slug: 'bundle-dimer-jhol',
+                  nameBn: 'বান্ডল ডিম ঝোল',
+                  nameEn: 'Bundle Egg Curry',
+                  descriptionBn: 'টেস্ট বান্ডল রেসিপি',
+                  cookTimeMin: 25,
+                  servings: 3,
+                  difficulty: 'easy' as const,
+                  sourceType: 'manual' as const,
+                  isVerified: true,
+                  averageRating: 4.7,
+                  ratingCount: 10,
+                  image: '/image/recipe/egg-curry.png',
+                  coverImages: ['/image/recipe/egg-curry.png'],
+                  ingredientRefs: [
+                    { ingredientId: 'egg', qtyBn: '৩টি', optional: false, staple: false },
+                  ],
+                  stepsBn: ['ডিম ভেজে ঝোল করুন'],
+                  updatedAt: '2026-11-09T18:00:00.000Z',
+                  deletedAt: null,
+                },
+              ],
+              ingredients: [
+                {
+                  id: 'egg',
+                  slug: 'egg',
+                  nameBn: 'ডিম',
+                  nameEn: 'Egg',
+                  category: 'meat_egg' as const,
+                  image: '/image/egg/egg.png',
+                  staple: false,
+                  updatedAt: '2026-11-09T18:00:00.000Z',
+                  deletedAt: null,
+                },
+              ],
+              deletedRecipeIds: [],
+              deletedIngredientIds: [],
+              metadata: {
+                serverTime: '2026-11-09T18:00:00.000Z',
+                schemaVersion: 2,
+                totalRecipes: 1,
+                totalIngredients: 1,
+                isIncremental: false,
+              },
+            },
+          },
+        };
+      }
+      return originalGet(path);
+    }) as any;
+
+    try {
+      await syncService.runBundle(false);
+
+      expect(configCalled).toBe(true);
+      expect(bundleUrlCalled).toBe('/api/v2/sync/bundle');
+
+      // Verify SQLite state
+      const recipe = await recipesRepository.getRecipeById('bundle-dimer-jhol');
+      expect(recipe).not.toBeNull();
+      expect(recipe?.nameBn).toBe('বান্ডল ডিম ঝোল');
+      expect(recipe?.image).toBe('/image/recipe/egg-curry.png');
+      expect(recipe?.coverImages).toEqual(['/image/recipe/egg-curry.png']);
+
+      const egg = await ingredientsRepository.getIngredientById('egg');
+      expect(egg).not.toBeNull();
+      expect(egg?.nameBn).toBe('ডিম');
+
+      const meta = await syncMetadataRepository.getMetadata();
+      expect(meta.bootstrapComplete).toBe(true);
+      expect(meta.lastUpdatedSince).toBe('2026-11-09T18:00:00.000Z');
+      expect(meta.imageBaseUrl).toBe('https://cdn.example.com/assets');
+
+      // Now test incremental runBundle
+      await syncService.runBundle(true);
+      expect(bundleUrlCalled).toContain('updatedSince=');
+    } finally {
+      apiClient.get = originalGet;
+    }
+  });
 });

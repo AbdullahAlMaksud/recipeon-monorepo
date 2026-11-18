@@ -1,9 +1,34 @@
 import type { Context } from 'hono';
 import { syncService } from '../services/sync.service';
-import { SyncBootstrapQuerySchema, SyncChangesQuerySchema } from '../validators/sync.validator';
+import {
+  SyncBootstrapQuerySchema,
+  SyncBundleQuerySchema,
+  SyncChangesQuerySchema,
+} from '../validators/sync.validator';
 import { jsonError, jsonSuccess } from '../utils/response';
 
 export class SyncController {
+  async bundle(c: Context) {
+    const rawQuery = c.req.query();
+    const parsed = SyncBundleQuerySchema.safeParse(rawQuery);
+
+    if (!parsed.success) {
+      const details = parsed.error.issues.map((i) => ({
+        field: i.path.join('.'),
+        message: i.message,
+      }));
+      return jsonError(c, 'validation_error', 'Invalid bundle query parameters', 400, details);
+    }
+
+    try {
+      const data = await syncService.getBundle(parsed.data.updatedSince, parsed.data.schemaVersion);
+      return jsonSuccess(c, data);
+    } catch (err) {
+      console.error('[SyncController.bundle] Unhandled error:', err);
+      return jsonError(c, 'internal_error', 'Failed to generate sync bundle', 500);
+    }
+  }
+
   async bootstrap(c: Context) {
     const rawQuery = c.req.query();
     const parsed = SyncBootstrapQuerySchema.safeParse(rawQuery);

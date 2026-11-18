@@ -4,14 +4,25 @@ import { imageMetadataRepository } from '@/db';
 import { INGREDIENT_IMAGES } from '@/lib/ingredient-images';
 
 const DEFAULT_IMAGE_BASE_URL =
-  'https://raw.githubusercontent.com/OWNER/rannabanna-assets/main';
+  'https://raw.githubusercontent.com/AbdullahAlMaksud/recipeon-monorepo/main';
 
 const ENV_IMAGE_BASE_URL = process.env.EXPO_PUBLIC_IMAGE_BASE_URL?.trim();
+
+let _dynamicBaseUrl: string | null = null;
+
+export function setDynamicImageBaseUrl(url: string): void {
+  if (typeof url === 'string' && url.trim()) {
+    _dynamicBaseUrl = url.trim().replace(/\/+$/, '');
+  }
+}
 
 /**
  * Get active configured base URL for GitHub image hosting.
  */
 export function getImageBaseUrl(): string {
+  if (_dynamicBaseUrl) {
+    return _dynamicBaseUrl;
+  }
   if (ENV_IMAGE_BASE_URL) {
     return ENV_IMAGE_BASE_URL.replace(/\/+$/, '');
   }
@@ -76,7 +87,7 @@ export function resolveImageUrl(imageKey: string): string {
 
 /**
  * Resolves the best available recipe cover image, prioritizing working Unsplash/CDN URLs
- * over broken /OWNER/ or unhosted raw.githubusercontent URLs.
+ * and resolving relative image keys via dynamic base URL. Filters out /OWNER/ placeholders.
  */
 export function getRecipeCoverUrls(
   imageKeyOrUrl?: string,
@@ -90,24 +101,32 @@ export function getRecipeCoverUrls(
     candidates.push(imageKeyOrUrl);
   }
 
-  // Deduplicate and filter out empty, relative paths, /OWNER/, and unhosted raw GitHub URLs
-  const validHttpUrls = Array.from(
-    new Set(
-      candidates
-        .filter((c): c is string => typeof c === 'string' && Boolean(c.trim()))
-        .map((c) => c.trim()),
-    ),
-  ).filter(
-    (c) =>
-      /^https?:\/\//i.test(c) &&
-      !c.includes('/OWNER/') &&
-      !c.includes('raw.githubusercontent.com') &&
-      !c.startsWith('image/') &&
-      !c.startsWith('/image/'),
-  );
+  const resolvedUrls: string[] = [];
+  for (const item of candidates) {
+    if (typeof item !== 'string' || !item.trim()) continue;
+    const trimmed = item.trim();
 
-  const primary = validHttpUrls[0] || '';
-  return { primary, all: validHttpUrls };
+    if (trimmed.includes('/OWNER/')) continue;
+
+    if (/^https?:\/\//i.test(trimmed)) {
+      resolvedUrls.push(trimmed);
+    } else if (trimmed.startsWith('/image/') || trimmed.startsWith('image/')) {
+      const resolved = resolveImageUrl(trimmed);
+      if (resolved && !resolved.includes('/OWNER/')) {
+        resolvedUrls.push(resolved);
+      }
+    }
+  }
+
+  const uniqueUrls = Array.from(new Set(resolvedUrls));
+
+  // Prioritize working Unsplash/CDN URLs over GitHub raw URLs
+  const unsplashUrls = uniqueUrls.filter((u) => u.includes('unsplash.com'));
+  const otherUrls = uniqueUrls.filter((u) => !u.includes('unsplash.com'));
+  const ordered = [...unsplashUrls, ...otherUrls];
+
+  const primary = ordered[0] || '';
+  return { primary, all: ordered };
 }
 
 /**

@@ -22,3 +22,13 @@ export const SyncChangesQuerySchema = z.object({
 });
 
 export type SyncChangesQuery = z.infer<typeof SyncChangesQuerySchema>;
+
+export const SyncBundleQuerySchema = z.object({
+  updatedSince: z.string().trim().optional(),
+  schemaVersion: z
+    .string()
+    .optional()
+    .transform((val) => (val ? parseInt(val, 10) : undefined)),
+});
+
+export type SyncBundleQuery = z.infer<typeof SyncBundleQuerySchema>;
